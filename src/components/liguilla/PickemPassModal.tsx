@@ -57,7 +57,7 @@ export const PickemPassModal: React.FC<PickemPassModalProps> = ({
         teams[bracket.qfWinner3TeamId],
         teams[bracket.qfWinner4TeamId],
       ];
-  const thirdTierTitle = sortedRounds && lastIndex >= 2 ? roundTitleOf(sortedRounds[lastIndex - 2].code).toUpperCase() : 'SEMIFINALISTAS';
+  const thirdTierTitle = sortedRounds && lastIndex >= 2 ? (sortedRounds[lastIndex - 2].label || roundTitleOf(sortedRounds[lastIndex - 2].code)).toUpperCase() : 'SEMIFINALISTAS';
   const passTitle = sortedRounds ? "PICK'EM PLAYOFFS · BRACKET PASS" : "PICK'EM LIGUILLA · BRACKET PASS";
 
   const handleShare = async () => {
