@@ -72,6 +72,10 @@ import type {
   DuelMatchupDto,
   HallOfFameEntryDto,
   UpdateDuelCupRequest,
+  NotificationPreferencesDto,
+  UpdateNotificationPreferencesRequest,
+  QuinielaNotificationLevel,
+  NotificationInboxDto,
 } from '../types';
 
 const baseQuery = fetchBaseQuery({
@@ -203,7 +207,7 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
 export const api = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithReauth,
-  tagTypes: ['Quinielas', 'QuinielaDetail', 'Auth', 'Seasons', 'Weeks', 'Matches', 'EspnHealth', 'Leagues', 'Picks', 'Standings', 'Awards', 'Bulletin', 'CustomEvents', 'Liguilla', 'Challenges', 'Wrapped', 'Achievements', 'Duels'],
+  tagTypes: ['Quinielas', 'QuinielaDetail', 'Auth', 'Seasons', 'Weeks', 'Matches', 'EspnHealth', 'Leagues', 'Picks', 'Standings', 'Awards', 'Bulletin', 'CustomEvents', 'Liguilla', 'Challenges', 'Wrapped', 'Achievements', 'Duels', 'NotificationPreferences', 'NotificationInbox'],
   endpoints: (builder) => ({
     // ─── Leagues ─────────────────────────────────────────────────────────────
     getLeagues: builder.query<ApiResponse<League[]>, void>({
@@ -685,6 +689,68 @@ export const api = createApi({
       }),
     }),
 
+    // ─── SPEC-030 Notificaciones anti-fatiga: preferencias y bandeja ────────
+    getNotificationPreferences: builder.query<ApiResponse<NotificationPreferencesDto>, void>({
+      query: () => '/notification-preferences',
+      providesTags: ['NotificationPreferences'],
+    }),
+
+    updateNotificationPreferences: builder.mutation<
+      ApiResponse<NotificationPreferencesDto>,
+      UpdateNotificationPreferencesRequest
+    >({
+      query: (body) => ({
+        url: '/notification-preferences',
+        method: 'PUT',
+        body,
+      }),
+      invalidatesTags: ['NotificationPreferences'],
+    }),
+
+    setQuinielaNotificationLevel: builder.mutation<
+      ApiResponse<NotificationPreferencesDto>,
+      { quinielaId: number; level: QuinielaNotificationLevel }
+    >({
+      query: ({ quinielaId, level }) => ({
+        url: `/notification-preferences/quinielas/${quinielaId}`,
+        method: 'PUT',
+        body: { level },
+      }),
+      invalidatesTags: ['NotificationPreferences'],
+    }),
+
+    getNotificationInbox: builder.query<
+      ApiResponse<NotificationInboxDto>,
+      { take?: number; beforeUtc?: string | null } | void
+    >({
+      query: (arg) => {
+        const take = arg?.take;
+        const beforeUtc = arg?.beforeUtc;
+        const params = new URLSearchParams();
+        if (take != null) params.set('take', String(take));
+        if (beforeUtc) params.set('beforeUtc', beforeUtc);
+        const qs = params.toString();
+        return `/notification-inbox${qs ? `?${qs}` : ''}`;
+      },
+      providesTags: ['NotificationInbox'],
+    }),
+
+    markAllNotificationsRead: builder.mutation<ApiResponse<boolean>, void>({
+      query: () => ({
+        url: '/notification-inbox/read-all',
+        method: 'POST',
+      }),
+      invalidatesTags: ['NotificationInbox'],
+    }),
+
+    markNotificationRead: builder.mutation<ApiResponse<boolean>, number>({
+      query: (id) => ({
+        url: `/notification-inbox/${id}/read`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['NotificationInbox'],
+    }),
+
     // ─── SPEC-007 Admin Migration ───────────────────────────────────────────
     previewMigration: builder.mutation<ApiResponse<MigrationPreviewData>, FormData>({
       query: (formData) => ({
@@ -997,6 +1063,13 @@ export const {
   useUnsubscribePushMutation,
   useSendTestNotificationMutation,
   useTriggerRemindersMutation,
+  // SPEC-030 Notificaciones anti-fatiga
+  useGetNotificationPreferencesQuery,
+  useUpdateNotificationPreferencesMutation,
+  useSetQuinielaNotificationLevelMutation,
+  useGetNotificationInboxQuery,
+  useMarkAllNotificationsReadMutation,
+  useMarkNotificationReadMutation,
   // SPEC-007 Migration
   usePreviewMigrationMutation,
   useExecuteMigrationMutation,

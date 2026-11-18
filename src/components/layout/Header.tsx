@@ -7,6 +7,7 @@ import { logout } from '../../store/authSlice';
 import { useGetQuinielasQuery, api } from '../../services/api';
 import { QuinielaSelector } from '../quiniela/QuinielaSelector';
 import { UserAvatar } from '../common/UserAvatar';
+import { NotificationBell } from '../notifications/NotificationBell';
 import './Header.css';
 
 interface HeaderProps {
@@ -157,6 +158,8 @@ export const Header: React.FC<HeaderProps> = ({ onCreateClick, onJoinClick }) =>
               </div>
 
               <div className="header__user-menu">
+                {/* SPEC-030: campanita con badge de no leídas y bandeja in-app */}
+                <NotificationBell />
                 <Link to="/settings" className="header__user-avatar-link" title="Ajustes y Perfil">
                   <UserAvatar
                     src={user?.avatarUrl}
