@@ -1,0 +1,293 @@
+/* LoL Bracket Picker - Liquid Glass mobile-first BEM styles */
+
+.lol-bracket {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-bottom: calc(var(--bottom-nav-height, 68px) + var(--bottom-nav-floating-gap, 14px) + 80px + env(safe-area-inset-bottom, 0px));
+}
+.lol-bracket__rounds {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  padding: 0.25rem 1rem 1rem;
+  margin: 0 -1rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.lol-bracket__rounds::-webkit-scrollbar {
+  display: none;
+}
+.lol-bracket__round {
+  position: relative;
+  flex: 0 0 88%;
+  min-width: 280px;
+  max-width: 360px;
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-lg, 16px);
+  padding: 1.25rem;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+.lol-bracket__round-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-main, #ffffff);
+  margin: 0;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+.lol-bracket__round-points {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--color-accent, #f59e0b);
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  border-radius: 9999px;
+}
+.lol-bracket__node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: rgba(30, 41, 59, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md, 14px);
+  padding: 0.85rem;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.lol-bracket__node--upper {
+  border-top: 2px solid rgba(56, 189, 248, 0.45);
+}
+.lol-bracket__node--lower {
+  border-bottom: 2px solid rgba(245, 158, 11, 0.45);
+}
+.lol-bracket__node--resolved {
+  border-color: rgba(16, 185, 129, 0.3);
+  background: rgba(16, 185, 129, 0.08);
+}
+.lol-bracket__node--waiting {
+  opacity: 0.85;
+}
+.lol-bracket__node-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary, #94a3b8);
+  text-align: center;
+}
+.lol-bracket__node-teams {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+.lol-bracket__node-status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-muted, #94a3b8);
+  min-height: 1.25rem;
+}
+.lol-bracket__candidate {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.65rem 0.5rem;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  color: var(--text-main, #f1f5f9);
+  font: inherit;
+  cursor: pointer;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.lol-bracket__candidate:hover:not(:disabled) {
+  border-color: rgba(56, 189, 248, 0.45);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.15);
+}
+.lol-bracket__candidate:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+.lol-bracket__candidate:disabled {
+  cursor: not-allowed;
+}
+.lol-bracket__candidate[aria-pressed="true"],
+.lol-bracket__candidate--selected {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: #38bdf8;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+}
+.lol-bracket__candidate--winner {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: #10b981;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.25);
+}
+.lol-bracket__candidate--eliminated {
+  opacity: 0.45;
+  filter: grayscale(60%);
+}
+.lol-bracket__candidate--dimmed {
+  opacity: 0.4;
+  filter: grayscale(30%);
+}
+.lol-bracket__team-logo {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.lol-bracket__team-logo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.lol-bracket__team-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lol-bracket__waiting {
+  margin: 0;
+  padding: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text-secondary, #94a3b8);
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+}
+.lol-bracket__actions {
+  position: fixed;
+  bottom: calc(var(--bottom-nav-height, 68px) + var(--bottom-nav-floating-gap, 14px) + 12px + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  right: 0;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 1rem;
+  z-index: 1050;
+  pointer-events: none;
+}
+.lol-bracket__submit {
+  width: 100%;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.85rem 1.25rem;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.lol-bracket__submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(16, 185, 129, 0.5);
+}
+.lol-bracket__submit:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+.lol-bracket__submit:disabled {
+  background: #334155;
+  color: #64748b;
+  box-shadow: none;
+  cursor: not-allowed;
+  border-color: transparent;
+}
+.lol-bracket__error {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+  color: #fecaca;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 12px;
+}
+
+@media (min-width: 768px) {
+  .lol-bracket__rounds {
+    overflow-x: visible;
+    scroll-snap-type: none;
+    padding: 0.25rem 0 1rem;
+    margin: 0;
+  }
+  .lol-bracket__round {
+    flex: 1 1 0;
+    min-width: auto;
+    max-width: none;
+    scroll-snap-align: none;
+  }
+  .lol-bracket__round:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -0.65rem;
+    width: 1px;
+    height: 40%;
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-50%);
+  }
+  .lol-bracket__actions {
+    position: static;
+    max-width: none;
+    padding: 0;
+    pointer-events: auto;
+  }
+  .lol-bracket__submit {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lol-bracket__node,
+  .lol-bracket__candidate,
+  .lol-bracket__submit {
+    transition: none;
+  }
+  .lol-bracket__candidate:hover:not(:disabled),
+  .lol-bracket__submit:hover:not(:disabled) {
+    transform: none;
+  }
+}

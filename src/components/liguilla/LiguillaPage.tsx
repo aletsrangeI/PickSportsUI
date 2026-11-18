@@ -17,6 +17,9 @@ import { PickemPassModal } from './PickemPassModal';
 import { BracketReadOnlyTree } from './BracketReadOnlyTree';
 import { GenericBracketRounds, GenericPicksSummary, roundTitleOf } from './GenericBracketRounds';
 import { useLiguillaGenericBracket } from './useLiguillaGenericBracket';
+import { isLolFormat } from './lolBracketLogic';
+import { useLolBracket } from './useLolBracket';
+import { LolBracketPicker } from './LolBracketPicker';
 import { UserAvatar } from '../common/UserAvatar';
 import './LiguillaPage.css';
 
@@ -65,11 +68,14 @@ export const LiguillaPage: React.FC = () => {
 
   const overview = overviewResponse?.data;
   const userBracket = overview?.userBracket;
+  const isLol = isLolFormat(overview?.formatCode);
   const isGeneric = Boolean(overview?.formatCode) && overview?.formatCode !== FMF_FORMAT_CODE;
   const generic = useLiguillaGenericBracket(activeQuinielaId ?? undefined, overview);
+  const lol = useLolBracket(activeQuinielaId ?? undefined, overview);
 
   const handleSubmitGeneric = async () => {
-    if (await generic.submit()) {
+    const ok = isLol ? await lol.submit() : await generic.submit();
+    if (ok) {
       refetchOverview();
       setShowPassModal(true);
     }
@@ -291,7 +297,9 @@ export const LiguillaPage: React.FC = () => {
           {/* Si ya está bloqueado / en progreso, mostrar el árbol de lectura */}
           {overview?.status === 'LOCKED_IN_PROGRESS' || overview?.status === 'FINISHED' ? (
             userBracket ? (
-              isGeneric ? (
+              isLol ? (
+                <LolBracketPicker formatCode={overview?.formatCode} bracket={lol} />
+              ) : isGeneric ? (
                 <GenericPicksSummary bracket={generic} />
               ) : (
                 <BracketReadOnlyTree
@@ -309,6 +317,9 @@ export const LiguillaPage: React.FC = () => {
                 </p>
               </div>
             )
+          ) : isLol ? (
+            /* Modo interactivo LoL (grafo por profundidad) */
+            <LolBracketPicker formatCode={overview?.formatCode} bracket={lol} onSubmit={handleSubmitGeneric} />
           ) : isGeneric ? (
             /* Modo interactivo genérico (NHL / NFL / Champions) */
             <>
@@ -411,8 +422,8 @@ export const LiguillaPage: React.FC = () => {
                 <th style={{ width: '40px' }}>#</th>
                 <th>Participante</th>
                 {isGeneric ? (
-                  generic.rounds.map((round) => (
-                    <th key={round.code} style={{ textAlign: 'center' }}>{roundTitleOf(round.code)}</th>
+                  (isLol ? lol.rounds : generic.rounds).map((round) => (
+                    <th key={round.code} style={{ textAlign: 'center' }}>{round.label || roundTitleOf(round.code)}</th>
                   ))
                 ) : (
                   <>
@@ -451,7 +462,7 @@ export const LiguillaPage: React.FC = () => {
                       </div>
                     </td>
                     {isGeneric ? (
-                      generic.rounds.map((round) => (
+                      (isLol ? lol.rounds : generic.rounds).map((round) => (
                         <td key={round.code} style={{ textAlign: 'center', color: '#94a3b8' }}>
                           {item.pointsByRound?.[round.code] ?? 0}
                         </td>
@@ -480,8 +491,8 @@ export const LiguillaPage: React.FC = () => {
       {showPassModal && userBracket && (
         <PickemPassModal
           bracket={userBracket}
-          teams={isGeneric ? generic.teamMap : teamMap}
-          rounds={isGeneric ? generic.rounds : undefined}
+          teams={isLol ? lol.teamMap : isGeneric ? generic.teamMap : teamMap}
+          rounds={isLol ? lol.rounds : isGeneric ? generic.rounds : undefined}
           quinielaName={activeQuiniela?.name}
           onClose={() => setShowPassModal(false)}
         />

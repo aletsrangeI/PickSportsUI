@@ -788,6 +788,12 @@ export interface LiguillaRound {
   winnersToPick: number;
   pointsPerHit: number;
   nodeCount: number;
+  label?: string | null;
+}
+
+export interface LiguillaNodeEdge {
+  fromNodeNumber: number;
+  kind: 'winner' | 'loser';
 }
 
 export interface LiguillaNode {
@@ -801,6 +807,9 @@ export interface LiguillaNode {
   isResolved: boolean;
   resolvedAtUtc?: string;
   kickoffUtc?: string;
+  label?: string | null;
+  side?: 'upper' | 'lower' | null;
+  incoming?: LiguillaNodeEdge[];
 }
 
 export interface SubmitLiguillaBracketRequest {
