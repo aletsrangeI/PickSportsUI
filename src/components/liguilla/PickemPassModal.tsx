@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { X, Trophy, Sparkles, Shield, Lock, Share2, Download, Loader2, Check } from 'lucide-react';
-import type { LiguillaBracketDetail, LiguillaRound, LiguillaTeam } from '../../types';
+import type { LiguillaBracketDetail, LiguillaNode, LiguillaRound, LiguillaTeam } from '../../types';
 import { roundTitleOf } from './GenericBracketRounds';
+import { deriveParticipants } from './lolBracketLogic';
 import { shareElementAsImage, downloadElementAsImage } from '../../utils/shareImageUtils';
 
 interface PickemPassModalProps {
@@ -9,6 +10,8 @@ interface PickemPassModalProps {
   teams: Record<number, LiguillaTeam>;
   /** Rondas del formato genérico (NHL/NFL/Champions); si se omite, se usa el bracket Liga MX. */
   rounds?: LiguillaRound[];
+  /** Nodos de la llave de un formato de grafo (LoL): los finalistas salen de los participantes de la gran final. */
+  nodes?: LiguillaNode[];
   quinielaName?: string;
   onClose: () => void;
 }
@@ -17,6 +20,7 @@ export const PickemPassModal: React.FC<PickemPassModalProps> = ({
   bracket,
   teams,
   rounds,
+  nodes,
   quinielaName = 'Quiniela Liga MX',
   onClose,
 }) => {
@@ -34,8 +38,16 @@ export const PickemPassModal: React.FC<PickemPassModalProps> = ({
   const lastIndex = (sortedRounds?.length ?? 0) - 1;
 
   const championTeam = sortedRounds ? picksOf(lastIndex)[0] : teams[bracket.championTeamId];
+  // En llaves de grafo (doble eliminación) la penúltima ronda no trae a los dos finalistas: salen de los participantes de la gran final.
+  const graphFinalists = (): (LiguillaTeam | undefined)[] | undefined => {
+    if (!sortedRounds || !nodes || nodes.length === 0) return undefined;
+    const finalNode = nodes.find((n) => n.round === sortedRounds[lastIndex].code);
+    if (!finalNode) return undefined;
+    const participants = deriveParticipants(nodes, sortedRounds, bracket.picksByRound ?? {}).get(finalNode.nodeNumber);
+    return participants && participants.length > 0 ? participants.map((id) => teams[id]) : undefined;
+  };
   const finalists: (LiguillaTeam | undefined)[] = sortedRounds
-    ? picksOf(lastIndex - 1)
+    ? (graphFinalists() ?? picksOf(lastIndex - 1))
     : [teams[bracket.sfWinner1TeamId], teams[bracket.sfWinner2TeamId]];
   const thirdTier: (LiguillaTeam | undefined)[] = sortedRounds
     ? picksOf(lastIndex - 2)

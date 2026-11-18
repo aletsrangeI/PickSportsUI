@@ -493,6 +493,7 @@ export const LiguillaPage: React.FC = () => {
           bracket={userBracket}
           teams={isLol ? lol.teamMap : isGeneric ? generic.teamMap : teamMap}
           rounds={isLol ? lol.rounds : isGeneric ? generic.rounds : undefined}
+          nodes={isLol ? overview?.nodes : undefined}
           quinielaName={activeQuiniela?.name}
           onClose={() => setShowPassModal(false)}
         />
