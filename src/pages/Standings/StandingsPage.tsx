@@ -18,7 +18,7 @@ import {
   useGetPendingChallengesQuery,
 } from '../../services/api';
 import { StandingsTable } from './StandingsTable';
-import { Trophy, Award, Info, CheckCircle2, AlertCircle, RefreshCw, Flame, Swords, Plus, Mail, Shield } from 'lucide-react';
+import { Trophy, Award, Info, CheckCircle2, AlertCircle, RefreshCw, Flame, Swords, Plus, Mail, Shield, Crown } from 'lucide-react';
 import { AWARD_META } from '../Awards/AwardsPage';
 import { UserAvatar } from '../../components/common/UserAvatar';
 import {
@@ -31,15 +31,25 @@ import { ChallengeCard } from '../../components/challenges/ChallengeCard';
 import { CreateChallengeModal } from '../../components/challenges/CreateChallengeModal';
 import { RespondChallengeModal } from '../../components/challenges/RespondChallengeModal';
 import { DuelsTab } from '../../components/duels/DuelsTab';
-import { HallOfFame } from '../../components/duels/HallOfFame';
+import { ChampionsHall } from '../../components/champions/ChampionsHall';
+import { ChampionsAccessCard } from '../../components/champions/ChampionsAccessCard';
+import { useChampionsHall } from '../../hooks/useChampionsHall';
 import type { Challenge } from '../../types';
 import '../Awards/AwardsPage.css';
 import './StandingsPage.css';
 
+type MainTab = 'standings' | 'challenges' | 'awards' | 'duels' | 'champions';
+
+const parseMainTab = (tab: string | null): MainTab => {
+  if (tab === 'challenges' || tab === 'awards' || tab === 'duels' || tab === 'champions') {
+    return tab;
+  }
+  return 'standings';
+};
+
 export const StandingsPage: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const initialTab = searchParams.get('tab') === 'challenges' ? 'challenges' : 'standings';
-  const [mainTab, setMainTab] = useState<'standings' | 'challenges' | 'awards' | 'duels'>(initialTab);
+  const [mainTab, setMainTab] = useState<MainTab>(() => parseMainTab(searchParams.get('tab')));
   const [standingsTab, setStandingsTab] = useState<'weekly' | 'general'>('weekly');
   const [selectedSeasonId, setSelectedSeasonId] = useState<number | null>(null);
   const [selectedWeekId, setSelectedWeekId] = useState<number | null>(null);
@@ -76,7 +86,15 @@ export const StandingsPage: React.FC = () => {
   }, [isCustomEvents, eventRounds, selectedEventRoundId]);
 
   useEffect(() => {
-    if (isCustomEvents && mainTab === 'awards') {
+    const tabParam = searchParams.get('tab');
+    const parsed = parseMainTab(tabParam);
+    if (parsed !== 'standings' || tabParam === 'standings') {
+      setMainTab(parsed);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (isCustomEvents && (mainTab === 'awards' || mainTab === 'champions')) {
       setMainTab('standings');
     }
   }, [isCustomEvents, mainTab]);
@@ -100,10 +118,32 @@ export const StandingsPage: React.FC = () => {
 
   // ─── Quinielas Deportivas (Sports / ESPN) ─────────────────────────────────
   // Temporadas y jornadas
-  const { data: seasonsData } = useGetSeasonsQuery(activeQuiniela?.leagueId, {
+  const { data: seasonsData, isLoading: seasonsLoading } = useGetSeasonsQuery(activeQuiniela?.leagueId, {
     skip: !activeQuiniela?.leagueId || isCustomEvents,
   });
   const seasons = seasonsData?.data ?? [];
+
+  // Campeones: visible con gamificación activa, temporada cerrada o campeones registrados disponibles.
+  const {
+    isLoading: championsLoading,
+    hasChampionsForQuiniela,
+  } = useChampionsHall();
+  const championsAvailable =
+    !!activeQuiniela &&
+    (!!activeQuiniela.gamificationEnabled ||
+      seasons.some((s) => !!s.isFinished) ||
+      hasChampionsForQuiniela(quinielaId));
+  useEffect(() => {
+    if (
+      activeQuiniela &&
+      !seasonsLoading &&
+      !championsLoading &&
+      !championsAvailable &&
+      mainTab === 'champions'
+    ) {
+      setMainTab('standings');
+    }
+  }, [activeQuiniela, seasonsLoading, championsLoading, championsAvailable, mainTab]);
 
   useEffect(() => {
     if (seasons.length > 0 && selectedSeasonId === null) {
@@ -245,7 +285,7 @@ export const StandingsPage: React.FC = () => {
     }
   }, [searchParams, weekChallenges, pendingChallenges, selectedWeekId]);
 
-  const handleTabChange = (tab: 'standings' | 'challenges' | 'awards' | 'duels') => {
+  const handleTabChange = (tab: MainTab) => {
     setMainTab(tab);
     const weekPool = displayWeeks.length > 0 ? displayWeeks : weeks;
     if (weekPool.length === 0) return;
@@ -336,6 +376,8 @@ export const StandingsPage: React.FC = () => {
               ? 'Retos y Apuestas Sociales'
               : mainTab === 'duels'
               ? 'Duelos del Coliseo'
+              : mainTab === 'champions'
+              ? 'Salón de Campeones'
               : 'Premios y Galardones'}
           </h1>
           <p className="standings-page__subtitle">
@@ -348,6 +390,8 @@ export const StandingsPage: React.FC = () => {
               ? 'Duelos y apuestas paralelas entre compañeros'
               : mainTab === 'duels'
               ? 'Uno contra uno: gana quien acierte más cada fecha'
+              : mainTab === 'champions'
+              ? 'Podios y cartas de los campeones de cada temporada'
               : 'Reconocimientos y distinciones por jornada'}
           </p>
         </div>
@@ -465,11 +509,24 @@ export const StandingsPage: React.FC = () => {
               <span>Duelos</span>
             </button>
           )}
+          {championsAvailable && (
+            <button
+              role="tab"
+              aria-selected={mainTab === 'champions'}
+              className={`standings-page__main-tab ${
+                mainTab === 'champions' ? 'standings-page__main-tab--active' : ''
+              }`}
+              onClick={() => handleTabChange('champions')}
+            >
+              <Crown size={16} />
+              <span>Campeones</span>
+            </button>
+          )}
         </LiquidGlass>
       )}
 
       {/* Controles de Selección */}
-      {mainTab === 'duels' ? null : isCustomEvents ? (
+      {mainTab === 'duels' || mainTab === 'champions' ? null : isCustomEvents ? (
         <div className="standings-page__controls">
           <div className="standings-page__selector-group">
             <label className="standings-page__label">Ronda / Evento</label>
@@ -764,11 +821,14 @@ export const StandingsPage: React.FC = () => {
         <DuelsTab quinielaId={quinielaId} isOwnerOrAdmin={isOwnerOrAdmin} currentUserId={currentUser?.id} />
       )}
 
+      {/* VISTA: SALÓN DE CAMPEONES (SPEC-024) */}
+      {mainTab === 'champions' && <ChampionsHall />}
+
       {/* VISTA 2: PREMIOS Y GALARDONES */}
       {mainTab === 'awards' && (
         <div className="standings-page__awards-container">
-          {/* Salón de la Fama (SPEC-013 Etapa 2): arriba, y solo cuando ya hay campeón */}
-          {activeQuiniela?.gamificationEnabled && <HallOfFame hideWhenEmpty />}
+          {/* Acceso destacado al Salón de Campeones (SPEC-024) */}
+          <ChampionsAccessCard />
 
           {loadingAwards ? (
             <div className="awards-page__loading">

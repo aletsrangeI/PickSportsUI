@@ -1,0 +1,192 @@
+.champions-hall {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  width: 100%;
+}
+
+.champions-hall__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.champions-hall__icon {
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
+
+.champions-hall__title {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.champions-hall__subtitle {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.champions-hall__state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-2xl);
+  color: var(--text-secondary);
+}
+
+.champions-hall__spin {
+  animation: champions-spin 1s linear infinite;
+}
+
+@keyframes champions-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.champions-hall__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-2xl) var(--space-lg);
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(245, 158, 11, 0.1), transparent 65%),
+    var(--bg-card);
+  border: 1px dashed var(--border-medium);
+  border-radius: var(--radius-lg);
+}
+
+.champions-hall__empty-icon {
+  color: var(--color-accent);
+  opacity: 0.85;
+}
+
+.champions-hall__empty-title {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: 1.1rem;
+  color: var(--text-main);
+}
+
+.champions-hall__empty-text {
+  margin: 0;
+  max-width: 440px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.champions-hall__seasons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.champions-hall__season {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-md);
+}
+
+.champions-hall__season-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.champions-hall__quiniela {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.champions-hall__season-name {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.champions-hall__competitions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-lg);
+}
+
+.champions-hall__competition {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: var(--space-sm);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-md);
+}
+
+.champions-hall__competition--duel {
+  border-top: 2px solid rgba(232, 192, 102, 0.55);
+}
+
+.champions-hall__competition--quiniela {
+  border-top: 2px solid rgba(52, 211, 153, 0.55);
+}
+
+.champions-hall__champion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.champions-hall__punishment {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 300px;
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.champions-hall__punishment svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-danger);
+}
+
+@media (min-width: 820px) {
+  .champions-hall__competitions {
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+
+  .champions-hall__season {
+    padding: var(--space-lg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .champions-hall__spin {
+    animation: none;
+  }
+}

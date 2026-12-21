@@ -1262,3 +1262,43 @@
   margin-top: 4px;
 }
 
+
+/* ─── Avisos de Campeón (SPEC-024) ─────────────────────────────────────────── */
+
+.bulletin-champion-notices {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.08), rgba(var(--color-primary-rgb), 0.05));
+  border: 1px solid rgba(234, 179, 8, 0.3);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+}
+
+.bulletin-champion-notices__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.bulletin-champion-notices__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.bulletin-champion-notices__icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-warning);
+}
+
+.bulletin-champion-notices__text {
+  color: var(--text-main);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}

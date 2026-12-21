@@ -457,6 +457,23 @@ export const BulletinPage: React.FC = () => {
             )}
           </section>
 
+          {/* Avisos de Campeón (SPEC-024) */}
+          {bulletin.championNotices && bulletin.championNotices.length > 0 && (
+            <section className="bulletin-paper__section bulletin-champion-notices" aria-label="Avisos de Campeón">
+              <h2 className="bulletin-paper__section-title">
+                <Crown size={18} strokeWidth={2} /> Avisos de Campeón
+              </h2>
+              <ul className="bulletin-champion-notices__list">
+                {bulletin.championNotices.map((notice, idx) => (
+                  <li key={idx} className="bulletin-champion-notices__item">
+                    <Trophy size={16} strokeWidth={2} className="bulletin-champion-notices__icon" />
+                    <span className="bulletin-champion-notices__text">{notice}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {/* Portada Editorial / Crónica de la Jornada (SPEC-021) */}
           <BulletinChronicle
             headline={bulletin.headline}

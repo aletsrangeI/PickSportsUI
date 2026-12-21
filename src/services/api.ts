@@ -72,6 +72,9 @@ import type {
   DuelMatchupDto,
   HallOfFameEntryDto,
   UpdateDuelCupRequest,
+  ChampionsHallDto,
+  ChampionCardDto,
+  UpdateQuinielaCupDto,
 } from '../types';
 
 const baseQuery = fetchBaseQuery({
@@ -203,7 +206,7 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
 export const api = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithReauth,
-  tagTypes: ['Quinielas', 'QuinielaDetail', 'Auth', 'Seasons', 'Weeks', 'Matches', 'EspnHealth', 'Leagues', 'Picks', 'Standings', 'Awards', 'Bulletin', 'CustomEvents', 'Liguilla', 'Challenges', 'Wrapped', 'Achievements', 'Duels'],
+  tagTypes: ['Quinielas', 'QuinielaDetail', 'Auth', 'Seasons', 'Weeks', 'Matches', 'EspnHealth', 'Leagues', 'Picks', 'Standings', 'Awards', 'Bulletin', 'CustomEvents', 'Liguilla', 'Challenges', 'Wrapped', 'Achievements', 'Duels', 'Champions'],
   endpoints: (builder) => ({
     // ─── Leagues ─────────────────────────────────────────────────────────────
     getLeagues: builder.query<ApiResponse<League[]>, void>({
@@ -922,11 +925,27 @@ export const api = createApi({
         method: 'PUT',
         body: { cupName, punishmentText },
       }),
-      invalidatesTags: ['Duels'],
+      invalidatesTags: ['Duels', 'Champions'],
     }),
     getHallOfFame: builder.query<ApiResponse<HallOfFameEntryDto[]>, void>({
       query: () => '/duels/hall-of-fame',
       providesTags: [{ type: 'Duels', id: 'HOF' }],
+    }),
+    // ─── SPEC-024 Salón de Campeones ─────────────────────────────────────────
+    getChampionsHall: builder.query<ApiResponse<ChampionsHallDto>, void>({
+      query: () => '/champions',
+      providesTags: ['Champions'],
+    }),
+    updateQuinielaCup: builder.mutation<
+      ApiResponse<ChampionCardDto>,
+      UpdateQuinielaCupDto & { quinielaId: number }
+    >({
+      query: ({ quinielaId, seasonId, cupName, punishmentText }) => ({
+        url: `/quinielas/${quinielaId}/champion-cup`,
+        method: 'PUT',
+        body: { seasonId, cupName, punishmentText },
+      }),
+      invalidatesTags: ['Champions'],
     }),
   }),
 });
@@ -1039,6 +1058,9 @@ export const {
   useGetDuelMatchupQuery,
   useUpdateDuelCupMutation,
   useGetHallOfFameQuery,
+  // SPEC-024 Salón de Campeones
+  useGetChampionsHallQuery,
+  useUpdateQuinielaCupMutation,
 } = api;
 
 

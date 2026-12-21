@@ -554,6 +554,7 @@ export interface WeeklyBulletinData {
   pulse?: BulletinPulse | null;
   nextWeekInfo?: NextWeekInfo | null;
   challenges?: Challenge[];
+  championNotices?: string[];
 }
 
 export type WeeklyBulletin = WeeklyBulletinData;
@@ -1133,6 +1134,58 @@ export interface UpdateDuelCupRequest {
   quinielaId: number;
   cupName: string;
   punishmentText: string;
+}
+
+// ─── SPEC-024 Salón de Campeones ─────────────────────────────────────────────
+export interface PodiumEntryDto {
+  place: number;
+  memberId: number;
+  alias: string;
+  displayName?: string | null;
+  avatarUrl?: string | null;
+  points: number;
+  hits: number;
+}
+
+export interface ChampionCardDto {
+  memberId: number;
+  userId: number;
+  alias: string;
+  displayName?: string | null;
+  avatarUrl?: string | null;
+  points: number;
+  totalHits: number;
+  totalUpsets: number;
+  weeklyWins: number;
+  bestWeekHits: number;
+  bestWeekNumber?: number | null;
+  bestStreak: number;
+  leadOverSecond: number;
+  record?: string | null;
+  cupName?: string | null;
+  punishmentText?: string | null;
+  canEditCup: boolean;
+}
+
+export interface SeasonChampionsDto {
+  quinielaId: number;
+  quinielaName: string;
+  seasonId: number;
+  seasonName: string;
+  duelPodium: PodiumEntryDto[];
+  quinielaPodium: PodiumEntryDto[];
+  duelChampion: ChampionCardDto | null;
+  quinielaChampion: ChampionCardDto | null;
+}
+
+export interface ChampionsHallDto {
+  seasons: SeasonChampionsDto[];
+}
+
+export interface UpdateQuinielaCupDto {
+  seasonId: number;
+  cupName: string | null;
+  punishmentText: string | null;
 }
 
 export interface WrappedAvailabilityDto {
