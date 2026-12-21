@@ -124,7 +124,7 @@ export const ChampionCard: React.FC<ChampionCardProps> = ({
               <dt>Ventaja</dt>
               <dd>{card.leadOverSecond}</dd>
             </div>
-            <div className="toty-card__extra">
+            <div className="toty-card__extra toty-card__extra--wide">
               <dt>Mejor jornada</dt>
               <dd>{formatBestWeek(card.bestWeekHits, card.bestWeekNumber)}</dd>
             </div>

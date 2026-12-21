@@ -42,19 +42,7 @@ export const ChampionsHall: React.FC = () => {
   const { seasons, isLoading, isError } = useChampionsHall();
 
   return (
-    <section className="champions-hall" aria-labelledby="champions-hall-heading">
-      <header className="champions-hall__header">
-        <Crown size={26} className="champions-hall__icon" />
-        <div>
-          <h2 id="champions-hall-heading" className="champions-hall__title">
-            Salón de Campeones
-          </h2>
-          <p className="champions-hall__subtitle">
-            Podios y cartas de los campeones de cada temporada cerrada
-          </p>
-        </div>
-      </header>
-
+    <section className="champions-hall" aria-label="Salón de Campeones">
       {isLoading ? (
         <div className="champions-hall__state">
           <RefreshCw size={26} className="champions-hall__spin" />

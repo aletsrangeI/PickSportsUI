@@ -62,8 +62,14 @@ export const PodiumBlock: React.FC<PodiumBlockProps> = ({ title, variant, entrie
               </span>
 
               <span className="podium-block__stats">
-                <span className="podium-block__points">{entry.points} pts</span>
-                <span className="podium-block__hits">{entry.hits} aciertos</span>
+                {variant === 'quiniela' ? (
+                  <span className="podium-block__points">{entry.hits} aciertos</span>
+                ) : (
+                  <>
+                    <span className="podium-block__points">{entry.points} pts</span>
+                    <span className="podium-block__hits">{entry.hits} aciertos</span>
+                  </>
+                )}
               </span>
             </li>
           );

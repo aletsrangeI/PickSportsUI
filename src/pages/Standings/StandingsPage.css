@@ -305,3 +305,38 @@
   width: 100%;
   margin: 0 auto;
 }
+
+@media (max-width: 640px) {
+  .standings-page__main-tabs-content {
+    gap: 1px;
+    padding: 3px;
+    scroll-padding-right: 4px;
+  }
+
+  .standings-page__main-tabs-content::after {
+    display: none;
+  }
+
+  .standings-page__main-tab {
+    position: relative;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 46px;
+    padding: 5px 2px;
+    font-size: 0.6875rem;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .standings-page__main-tab svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .standings-page__main-tab .standings-page__tab-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    margin-left: 0;
+  }
+}
