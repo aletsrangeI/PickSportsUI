@@ -54,11 +54,14 @@
   --focus-ring: #3BB868;
   --crest-shadow: drop-shadow(0 0 1px rgba(244, 244, 246, 0.35));
 
-  /* 7. Glisse Glass Tuning (Dark) */
-  --glass-sidebar-tint: rgba(20, 20, 23, 0.72);
-  --glass-control-tint: rgba(28, 28, 33, 0.68);
-  --glass-modal-tint: rgba(20, 20, 23, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.14);
+  /* 7. Glisse Glass Tuning (Dark — Súper Transparente Liquid Glass) */
+  --glass-sidebar-tint: rgba(14, 14, 18, 0.24);
+  --glass-control-tint: rgba(24, 24, 30, 0.16);
+  --glass-field-tint: rgba(255, 255, 255, 0.08);
+  --glass-field-active: rgba(255, 255, 255, 0.16);
+  --glass-modal-tint: rgba(18, 18, 22, 0.44);
+  --glass-menu-tint: rgba(18, 18, 22, 0.52);
+  --glass-border: rgba(255, 255, 255, 0.22);
 
   /* Glisse Native Token Overrides (overrides :where() cleanly without !important) */
   --lg-fill: var(--accent-turf);
@@ -68,6 +71,15 @@
   --lg-surface: var(--glass-modal-tint);
   --lg-sidebar-glass: var(--glass-sidebar-tint);
   --lg-glass: var(--glass-control-tint);
+  --lg-glass-clear: rgba(255, 255, 255, 0.06);
+  --lg-field-glass: var(--glass-field-tint);
+  --lg-field-glass-active: var(--glass-field-active);
+  --lg-edge: var(--glass-border);
+  --lg-blur: 4px;
+  --lg-saturate: 1.9;
+  --lg-field-saturate: 2.0;
+  --lg-rim-shine: 0.28;
+  --lg-field-shine: 0.36;
   --lg-foreground: var(--ink-primary);
   --lg-muted: var(--ink-secondary);
   --lg-separator: var(--border-subtle);
@@ -233,11 +245,14 @@
   --focus-ring: #1D743B;
   --crest-shadow: drop-shadow(0 0 1px rgba(17, 17, 20, 0.22));
 
-  /* 7. Glisse Glass Tuning (Light) */
-  --glass-sidebar-tint: rgba(255, 255, 255, 0.74);
-  --glass-control-tint: rgba(255, 255, 255, 0.72);
-  --glass-modal-tint: rgba(255, 255, 255, 0.88);
-  --glass-border: rgba(17, 17, 20, 0.12);
+  /* 7. Glisse Glass Tuning (Light — Súper Transparente Liquid Glass) */
+  --glass-sidebar-tint: rgba(255, 255, 255, 0.26);
+  --glass-control-tint: rgba(255, 255, 255, 0.20);
+  --glass-field-tint: rgba(255, 255, 255, 0.22);
+  --glass-field-active: rgba(255, 255, 255, 0.42);
+  --glass-modal-tint: rgba(255, 255, 255, 0.56);
+  --glass-menu-tint: rgba(255, 255, 255, 0.62);
+  --glass-border: rgba(17, 17, 20, 0.16);
 
   /* Glisse Native Token Overrides (Light) */
   --lg-fill: var(--accent-turf);
@@ -247,6 +262,15 @@
   --lg-surface: var(--glass-modal-tint);
   --lg-sidebar-glass: var(--glass-sidebar-tint);
   --lg-glass: var(--glass-control-tint);
+  --lg-glass-clear: rgba(255, 255, 255, 0.14);
+  --lg-field-glass: var(--glass-field-tint);
+  --lg-field-glass-active: var(--glass-field-active);
+  --lg-edge: var(--glass-border);
+  --lg-blur: 4px;
+  --lg-saturate: 1.9;
+  --lg-field-saturate: 2.0;
+  --lg-rim-shine: 0.45;
+  --lg-field-shine: 0.55;
   --lg-foreground: var(--ink-primary);
   --lg-muted: var(--ink-secondary);
   --lg-separator: var(--border-subtle);
@@ -273,10 +297,14 @@
   [data-theme="dark"],
   [data-theme="light"] {
     --lg-glass: var(--bg-surface);
+    --lg-glass-clear: var(--bg-surface);
+    --lg-field-glass: var(--bg-surface);
     --lg-sidebar-glass: var(--bg-surface);
     --lg-surface: var(--bg-surface);
     --glass-sidebar-tint: var(--bg-surface);
     --glass-control-tint: var(--bg-surface);
+    --glass-field-tint: var(--bg-surface);
     --glass-modal-tint: var(--bg-surface);
+    --glass-menu-tint: var(--bg-surface);
   }
 }

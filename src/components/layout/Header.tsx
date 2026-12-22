@@ -44,7 +44,7 @@ export const Header: React.FC<HeaderProps> = ({ onCreateClick, onJoinClick }) =>
 
   return (
     <header className="header header--mobile-pill">
-      <Glass variant="regular" className="mobile-top-pill">
+      <Glass variant="clear" className="mobile-top-pill">
         <Wordmark />
         <div className="mobile-top-pill__selector">
           <QuinielaSelector compact onCreateClick={onCreateClick} onJoinClick={onJoinClick} />

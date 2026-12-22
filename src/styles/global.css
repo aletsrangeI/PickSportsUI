@@ -458,12 +458,13 @@ select option {
    ========================================================================== */
 [data-glisse-modal="true"] {
   --lg-surface: var(--glass-modal-tint);
+  --lg-blur: 14px;
 }
 
 [data-glisse-modal="true"] .form-group__input,
 [data-glisse-modal="true"] .form-group__textarea,
 [data-glisse-modal="true"] .form-group__select {
-  background-color: var(--bg-surface-inset);
+  background-color: color-mix(in srgb, var(--bg-surface-inset) 76%, transparent);
 }
 
 .glisse-modal__body {
@@ -523,6 +524,23 @@ select option {
 
 .lg-menu-popover,
 .lg-menu-list,
+.lg-menu-surface.lg-glass,
 [role="menu"].lg-glass {
-  --lg-glass: var(--glass-modal-tint);
+  --lg-glass: var(--glass-menu-tint);
+  --lg-blur: 10px;
+}
+
+/* Liquid Glass súper transparente: suavizar blur excesivo en sidebar, modales y sheets */
+.lg-sidebar-panel.lg-glass {
+  --lg-blur: 8px;
+}
+
+.lg-sheet-panel.lg-glass,
+.lg-dialog-card.lg-glass,
+.lg-modal-panel.lg-glass {
+  --lg-blur: 14px;
+}
+
+:is(.lg-tab-bar, .lg-segmented) > .lg-tab-bar-glass {
+  --lg-blur: 3px;
 }
