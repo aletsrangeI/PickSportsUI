@@ -3,6 +3,7 @@ import { useBulletin } from '../../hooks/useBulletin';
 import type { BulletinPulse, BulletinWinner, PodiumMember, RadarMover } from '../../types';
 import { UserAvatar } from '../../components/common/UserAvatar';
 import { BulletinChronicle } from './BulletinChronicle';
+import { useIsPandaScoreLeague } from '../../hooks/useIsPandaScoreLeague';
 import {
   Activity,
   AlertCircle,
@@ -77,7 +78,10 @@ const WinnerRow: React.FC<{ winner: BulletinWinner }> = ({ winner }) => (
   </div>
 );
 
-const PodiumCard: React.FC<{ member: PodiumMember }> = ({ member }) => {
+const PodiumCard: React.FC<{ member: PodiumMember; isPandaScore?: boolean }> = ({
+  member,
+  isPandaScore = false,
+}) => {
   const medal = MEDALS[member.position] ?? { label: `${member.position}°`, modifier: 'default' };
   return (
     <article className={`podium-card podium-card--${medal.modifier}`}>
@@ -100,7 +104,7 @@ const PodiumCard: React.FC<{ member: PodiumMember }> = ({ member }) => {
             <Sparkles size={12} strokeWidth={2} /> {member.upsetHits} sorpresa{member.upsetHits > 1 ? 's' : ''}
           </span>
         )}
-        {member.humillaciones > 0 && (
+        {!isPandaScore && member.humillaciones > 0 && (
           <span className="podium-card__chip podium-card__chip--infamy">
             <Skull size={12} strokeWidth={2} /> {member.humillaciones} goleada{member.humillaciones > 1 ? 's' : ''}
           </span>
@@ -270,6 +274,7 @@ const BulletinArchiveSelector: React.FC<BulletinArchiveSelectorProps> = ({
 export const BulletinPage: React.FC = () => {
   const {
     quinielaId,
+    activeQuiniela,
     seasons,
     weeks,
     selectedSeasonId,
@@ -298,6 +303,9 @@ export const BulletinPage: React.FC = () => {
     handleRegenerateChronicle,
     handleSaveChronicle,
   } = useBulletin();
+
+  // Ligas PandaScore (esports): nombres de jornada propios y sin términos de fútbol.
+  const isPandaScore = useIsPandaScoreLeague(activeQuiniela?.leagueId);
 
   if (!quinielaId) {
     return (
@@ -381,7 +389,7 @@ export const BulletinPage: React.FC = () => {
             </div>
             <h1 className="bulletin-paper__title">PickSports Weekly</h1>
             <p className="bulletin-paper__kicker">
-              Jornada {bulletin.weekNumber} · Análisis, Rendimiento y Sala de Trofeos
+              {isPandaScore ? bulletin.weekName : `Jornada ${bulletin.weekNumber}`} · Análisis, Rendimiento y Sala de Trofeos
             </p>
             <div className="bulletin-paper__meta">
               <span className="bulletin-paper__date">Cierre: {formatDate(bulletin.weekEndDate)}</span>
@@ -481,6 +489,7 @@ export const BulletinPage: React.FC = () => {
             generatedByAi={bulletin.generatedByAi}
             narrativeModel={bulletin.narrativeModel}
             weekNumber={bulletin.weekNumber}
+            weekLabel={isPandaScore ? bulletin.weekName : undefined}
             isOwnerOrAdmin={isOwnerOrAdmin}
             isEditing={isEditingChronicle}
             headlineDraft={headlineDraft}
@@ -509,7 +518,7 @@ export const BulletinPage: React.FC = () => {
             ) : (
               <div className="bulletin-podium">
                 {bulletin.podium.map((member) => (
-                  <PodiumCard key={member.memberId} member={member} />
+                  <PodiumCard key={member.memberId} member={member} isPandaScore={isPandaScore} />
                 ))}
               </div>
             )}
@@ -583,7 +592,8 @@ export const BulletinPage: React.FC = () => {
             </div>
           </section>
 
-          {/* Sala de la Infamia */}
+          {/* Sala de la Infamia (solo fútbol: en PandaScore no aplica) */}
+          {!isPandaScore && (
           <section className="bulletin-paper__section bulletin-infamy" aria-label="Sala de la Infamia">
             <h2 className="bulletin-paper__section-title">
               <Skull size={18} strokeWidth={2} /> Sala de la Infamia
@@ -609,6 +619,7 @@ export const BulletinPage: React.FC = () => {
               </div>
             </div>
           </section>
+          )}
 
           {/* ⚔️ Resumen de Retos de la Jornada (SPEC-022) */}
           {bulletin.challenges && bulletin.challenges.length > 0 && (

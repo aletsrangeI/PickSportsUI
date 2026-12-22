@@ -502,7 +502,7 @@ export const api = createApi({
       }),
       invalidatesTags: (_result, _error, { quinielaId, weekId }) => [
         { type: 'Picks', id: `${quinielaId}-${weekId}` },
-        { type: 'Weeks', id: quinielaId },
+        'Weeks',
       ],
     }),
 
@@ -526,11 +526,14 @@ export const api = createApi({
         method: 'POST',
       }),
       invalidatesTags: (_result, _error, { quinielaId, weekId }) => [
-        { type: 'Standings', id: `${quinielaId}-${weekId}` },
+        // La tabla general de cualquier semana cambia al calificar: invalidar todas las de Standings.
+        'Standings',
         { type: 'Awards', id: quinielaId },
         { type: 'Picks', id: `${quinielaId}-${weekId}` },
-        { type: 'Weeks', id: quinielaId },
+        'Weeks',
         { type: 'QuinielaDetail', id: quinielaId },
+        // El boletín de la quiniela se calcula con los puntajes recién guardados.
+        { type: 'Bulletin', id: quinielaId },
       ],
     }),
 

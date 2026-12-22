@@ -16,6 +16,8 @@ interface BulletinChronicleProps {
   generatedByAi?: boolean;
   narrativeModel?: string | null;
   weekNumber: number;
+  /** Nombre de la jornada para ligas PandaScore; si no se pasa, se usa "Jornada {weekNumber}". */
+  weekLabel?: string;
   isOwnerOrAdmin: boolean;
   isEditing: boolean;
   headlineDraft: string;
@@ -36,6 +38,7 @@ export const BulletinChronicle: React.FC<BulletinChronicleProps> = ({
   generatedByAi,
   narrativeModel,
   weekNumber,
+  weekLabel,
   isOwnerOrAdmin,
   isEditing,
   headlineDraft,
@@ -51,9 +54,16 @@ export const BulletinChronicle: React.FC<BulletinChronicleProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
 
+  // PandaScore usa el nombre de la jornada; el resto conserva "la Jornada N".
+  const weekText = weekLabel ? weekLabel : `la Jornada ${weekNumber}`;
+  const defaultHeadline = weekLabel
+    ? `El Recuento Oficial · ${weekLabel}`
+    : `El Recuento Oficial de la Jornada ${weekNumber}`;
+
   const handleCopyWhatsApp = () => {
     if (!chronicle) return;
-    const textToCopy = `📰 *${headline || `Crónica de la Jornada ${weekNumber}`}*\n\n${chronicle}`;
+    const copyTitle = weekLabel ? `Crónica · ${weekLabel}` : `Crónica de ${weekText}`;
+    const textToCopy = `📰 *${headline || copyTitle}*\n\n${chronicle}`;
     navigator.clipboard
       .writeText(textToCopy)
       .then(() => {
@@ -76,45 +86,71 @@ export const BulletinChronicle: React.FC<BulletinChronicleProps> = ({
     });
   };
 
+  /**
+   * Convierte el Markdown de la crónica en bloques, línea a línea:
+   * - Encabezado "##"/"###" ocupa solo su línea (no depende de líneas en blanco).
+   * - Líneas "- " o "* " consecutivas forman una sola lista.
+   * - El resto forma párrafos; una línea en blanco los separa.
+   */
   const renderFormattedParagraphs = (rawText: string) => {
-    const blocks = rawText.split(/\n\s*\n/);
+    type Block =
+      | { kind: 'heading'; text: string }
+      | { kind: 'list'; items: string[] }
+      | { kind: 'paragraph'; lines: string[] };
+
+    const blocks: Block[] = [];
+    let startNew = true;
+
+    for (const raw of rawText.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line) {
+        startNew = true;
+        continue;
+      }
+
+      const heading = line.match(/^#{2,3}\s+(.*)$/);
+      if (heading) {
+        blocks.push({ kind: 'heading', text: heading[1] });
+        startNew = true;
+        continue;
+      }
+
+      const bullet = line.match(/^[-*]\s+(.*)$/);
+      const last = blocks[blocks.length - 1];
+      if (bullet) {
+        if (!startNew && last?.kind === 'list') last.items.push(bullet[1]);
+        else blocks.push({ kind: 'list', items: [bullet[1]] });
+        startNew = false;
+        continue;
+      }
+
+      if (!startNew && last?.kind === 'paragraph') last.lines.push(line);
+      else blocks.push({ kind: 'paragraph', lines: [line] });
+      startNew = false;
+    }
+
     return blocks.map((block, idx) => {
-      const trimmed = block.trim();
-      if (!trimmed) return null;
-
-      if (trimmed.startsWith('### ')) {
+      if (block.kind === 'heading') {
         return (
           <h3 key={idx} className="bulletin-chronicle__subheading">
-            {renderInlineMarkdown(trimmed.replace(/^###\s+/, ''))}
+            <span>{renderInlineMarkdown(block.text)}</span>
           </h3>
         );
       }
-      if (trimmed.startsWith('## ')) {
-        return (
-          <h3 key={idx} className="bulletin-chronicle__subheading">
-            {renderInlineMarkdown(trimmed.replace(/^##\s+/, ''))}
-          </h3>
-        );
-      }
-
-      const lines = trimmed.split('\n').map((l) => l.trim()).filter(Boolean);
-      const isBulletList = lines.length > 0 && lines.every((l) => l.startsWith('- ') || l.startsWith('* '));
-
-      if (isBulletList) {
+      if (block.kind === 'list') {
         return (
           <ul key={idx} className="bulletin-chronicle__list">
-            {lines.map((line, lIdx) => (
+            {block.items.map((item, lIdx) => (
               <li key={lIdx} className="bulletin-chronicle__list-item">
-                {renderInlineMarkdown(line.replace(/^[-*]\s+/, ''))}
+                {renderInlineMarkdown(item)}
               </li>
             ))}
           </ul>
         );
       }
-
       return (
         <p key={idx} className="bulletin-chronicle__paragraph">
-          {lines.map((line, lIdx) => (
+          {block.lines.map((line, lIdx) => (
             <React.Fragment key={lIdx}>
               {lIdx > 0 && <br />}
               {renderInlineMarkdown(line)}
@@ -233,7 +269,7 @@ export const BulletinChronicle: React.FC<BulletinChronicleProps> = ({
       ) : chronicle ? (
         <article className="bulletin-chronicle__article">
           <h2 className="bulletin-chronicle__headline">
-            {headline || `El Recuento Oficial de la Jornada ${weekNumber}`}
+            {headline || defaultHeadline}
           </h2>
           <div className="bulletin-chronicle__body">
             {renderFormattedParagraphs(chronicle)}

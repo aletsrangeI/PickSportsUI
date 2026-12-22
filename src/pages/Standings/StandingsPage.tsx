@@ -18,6 +18,7 @@ import {
   useGetPendingChallengesQuery,
 } from '../../services/api';
 import { StandingsTable } from './StandingsTable';
+import { useIsPandaScoreLeague } from '../../hooks/useIsPandaScoreLeague';
 import { Trophy, Award, Info, CheckCircle2, AlertCircle, RefreshCw, Flame, Swords, Plus, Mail, Shield, Crown } from 'lucide-react';
 import { AWARD_META } from '../Awards/AwardsPage';
 import { UserAvatar } from '../../components/common/UserAvatar';
@@ -66,6 +67,8 @@ export const StandingsPage: React.FC = () => {
   const quinielas = quinielasResponse?.data || [];
   const activeQuiniela = quinielas.find((q) => q.id === activeQuinielaId) || quinielas[0];
   const quinielaId = activeQuiniela?.id || 0;
+  // Ligas PandaScore (esports): nombres de jornada y sin términos de fútbol.
+  const isPandaScore = useIsPandaScoreLeague(activeQuiniela?.leagueId);
 
   const isOwnerOrAdmin = activeQuiniela?.userRole === 'OWNER' || activeQuiniela?.userRole === 'ADMIN';
   const isCustomEvents = activeQuiniela?.quinielaType === 'CustomEvents';
@@ -629,7 +632,7 @@ export const StandingsPage: React.FC = () => {
                 onClick={() => setStandingsTab('weekly')}
               >
                 <Trophy size={16} />
-                <span>Jornada {currentWeek?.weekNumber || ''}</span>
+                <span>{isPandaScore ? currentWeek?.name || '' : `Jornada ${currentWeek?.weekNumber || ''}`}</span>
               </button>
               <button
                 className={`standings-page__tab ${
@@ -789,7 +792,9 @@ export const StandingsPage: React.FC = () => {
             <div className="standings-page__rules-banner">
               <Info size={18} className="standings-page__rules-icon" />
               <div className="standings-page__rules-text">
-                <strong>Regla de Desempate Oficial:</strong> 1° Más aciertos totales (Hits) → 2° Más sorpresas acertadas (Upsets ≤25%) → 3° Menos humillaciones (derrotas por 3+ goles).
+                <strong>Regla de Desempate Oficial:</strong>{isPandaScore
+                  ? ' 1° Más aciertos totales (Hits) → 2° Más sorpresas acertadas (Upsets ≤25%).'
+                  : ' 1° Más aciertos totales (Hits) → 2° Más sorpresas acertadas (Upsets ≤25%) → 3° Menos humillaciones (derrotas por 3+ goles).'}
               </div>
             </div>
 
@@ -807,6 +812,7 @@ export const StandingsPage: React.FC = () => {
                     : standingsData?.generalStandings ?? []
                 }
                 isWeeklyView={standingsTab === 'weekly'}
+                isPandaScore={isPandaScore}
               />
             )}
           </>

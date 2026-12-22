@@ -15,11 +15,17 @@ import './StandingsTable.css';
 interface StandingsTableProps {
   data: MemberStanding[];
   isWeeklyView?: boolean;
+  /** En ligas PandaScore (esports) se ocultan los términos de fútbol: Humillado, Somníferos y Empates Rotos. */
+  isPandaScore?: boolean;
 }
 
 const columnHelper = createColumnHelper<MemberStanding>();
 
-export const StandingsTable: React.FC<StandingsTableProps> = ({ data, isWeeklyView = true }) => {
+export const StandingsTable: React.FC<StandingsTableProps> = ({
+  data,
+  isWeeklyView = true,
+  isPandaScore = false,
+}) => {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [expandedRowId, setExpandedRowId] = useState<string | null>(null);
 
@@ -148,6 +154,7 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ data, isWeeklyVi
           );
         },
       }),
+      ...(isPandaScore ? [] : [
       columnHelper.accessor('humillaciones', {
           header: () => (
             <span title="Derrotas por 3+ goles apostando a perdedor">
@@ -199,6 +206,7 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ data, isWeeklyVi
           );
         },
       }),
+      ]),
       columnHelper.accessor('currentStreak', {
         header: 'Racha',
         cell: (info) => {
@@ -214,7 +222,7 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ data, isWeeklyVi
         },
       }),
     ],
-    [isWeeklyView]
+    [isWeeklyView, isPandaScore]
   );
 
   const table = useReactTable({
