@@ -33,6 +33,7 @@ import {
 } from '../../services/api';
 import { ClaimLinksModal } from '../../components/admin/ClaimLinksModal';
 import { PushNotificationPrompt } from '../../components/notifications/PushNotificationPrompt';
+import { NotificationPreferencesSection } from './NotificationPreferencesSection';
 import { UserAvatar } from '../../components/common/UserAvatar';
 import { TrophyShowcase } from '../../components/achievements/TrophyShowcase';
 import { TitlePicker } from '../../components/achievements/TitlePicker';
@@ -581,6 +582,9 @@ export const SettingsPage: React.FC = () => {
           )}
         </div>
       </div>
+
+      {/* SPEC-030: Preferencias de notificaciones anti-fatiga (presets, categorías, descanso, silencio por quiniela) */}
+      <NotificationPreferencesSection />
 
       {/* Sección de Estado de Notificaciones en este Dispositivo */}
       <div className="settings-section">

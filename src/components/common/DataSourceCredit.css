@@ -1,0 +1,16 @@
+/* Crédito del proveedor de datos (BEM + tokens existentes) */
+
+.data-source-credit {
+  margin: var(--space-sm) 0 0;
+  text-align: center;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+
+/* Variante dentro del boleto exportado como imagen (fondo oscuro fijo) */
+.data-source-credit--pass {
+  margin: 0.6rem 0 0;
+  color: #94a3b8;
+}

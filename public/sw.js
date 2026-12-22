@@ -1,5 +1,6 @@
 // Service Worker for PickSports PWA & Web Push Notifications
-const CACHE_NAME = 'picksports-v1';
+// SPEC-030: versión subida por el colapso de notificaciones (tag/renotify).
+const CACHE_NAME = 'picksports-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -61,6 +62,15 @@ self.addEventListener('push', (event) => {
       { action: 'open', title: 'Ver en PickSports' }
     ]
   };
+
+  // SPEC-030: colapso en el dispositivo. Con tag, un aviso nuevo del mismo grupo
+  // reemplaza al anterior en lugar de apilarse; renotify:false evita que el
+  // reemplazo vuelva a sonar/avisar.
+  const tag = payload.tag || (payload.data && payload.data.tag);
+  if (tag) {
+    options.tag = tag;
+    options.renotify = false;
+  }
 
   event.waitUntil(
     self.registration.showNotification(payload.title, options)

@@ -1,15 +1,21 @@
 import React, { useRef, useState } from 'react';
 import { X, Trophy, Sparkles, Shield, Lock, Share2, Download, Loader2, Check } from 'lucide-react';
-import type { LiguillaBracketDetail, LiguillaRound, LiguillaTeam } from '../../types';
+import type { LiguillaBracketDetail, LiguillaNode, LiguillaRound, LiguillaTeam } from '../../types';
 import { roundTitleOf } from './GenericBracketRounds';
+import { deriveParticipants } from './lolBracketLogic';
 import { shareElementAsImage, downloadElementAsImage } from '../../utils/shareImageUtils';
+import { DataSourceCredit } from '../common/DataSourceCredit';
 
 interface PickemPassModalProps {
   bracket: LiguillaBracketDetail;
   teams: Record<number, LiguillaTeam>;
   /** Rondas del formato genérico (NHL/NFL/Champions); si se omite, se usa el bracket Liga MX. */
   rounds?: LiguillaRound[];
+  /** Nodos de la llave de un formato de grafo (LoL): los finalistas salen de los participantes de la gran final. */
+  nodes?: LiguillaNode[];
   quinielaName?: string;
+  /** Liga de la quiniela; sirve para mostrar el crédito del proveedor de datos dentro del boleto. */
+  leagueId?: number | null;
   onClose: () => void;
 }
 
@@ -17,7 +23,9 @@ export const PickemPassModal: React.FC<PickemPassModalProps> = ({
   bracket,
   teams,
   rounds,
+  nodes,
   quinielaName = 'Quiniela Liga MX',
+  leagueId,
   onClose,
 }) => {
   const passCardRef = useRef<HTMLDivElement>(null);
@@ -34,8 +42,16 @@ export const PickemPassModal: React.FC<PickemPassModalProps> = ({
   const lastIndex = (sortedRounds?.length ?? 0) - 1;
 
   const championTeam = sortedRounds ? picksOf(lastIndex)[0] : teams[bracket.championTeamId];
+  // En llaves de grafo (doble eliminación) la penúltima ronda no trae a los dos finalistas: salen de los participantes de la gran final.
+  const graphFinalists = (): (LiguillaTeam | undefined)[] | undefined => {
+    if (!sortedRounds || !nodes || nodes.length === 0) return undefined;
+    const finalNode = nodes.find((n) => n.round === sortedRounds[lastIndex].code);
+    if (!finalNode) return undefined;
+    const participants = deriveParticipants(nodes, sortedRounds, bracket.picksByRound ?? {}).get(finalNode.nodeNumber);
+    return participants && participants.length > 0 ? participants.map((id) => teams[id]) : undefined;
+  };
   const finalists: (LiguillaTeam | undefined)[] = sortedRounds
-    ? picksOf(lastIndex - 1)
+    ? (graphFinalists() ?? picksOf(lastIndex - 1))
     : [teams[bracket.sfWinner1TeamId], teams[bracket.sfWinner2TeamId]];
   const thirdTier: (LiguillaTeam | undefined)[] = sortedRounds
     ? picksOf(lastIndex - 2)
@@ -45,7 +61,7 @@ export const PickemPassModal: React.FC<PickemPassModalProps> = ({
         teams[bracket.qfWinner3TeamId],
         teams[bracket.qfWinner4TeamId],
       ];
-  const thirdTierTitle = sortedRounds && lastIndex >= 2 ? roundTitleOf(sortedRounds[lastIndex - 2].code).toUpperCase() : 'SEMIFINALISTAS';
+  const thirdTierTitle = sortedRounds && lastIndex >= 2 ? (sortedRounds[lastIndex - 2].label || roundTitleOf(sortedRounds[lastIndex - 2].code)).toUpperCase() : 'SEMIFINALISTAS';
   const passTitle = sortedRounds ? "PICK'EM PLAYOFFS · BRACKET PASS" : "PICK'EM LIGUILLA · BRACKET PASS";
 
   const handleShare = async () => {
@@ -207,6 +223,7 @@ export const PickemPassModal: React.FC<PickemPassModalProps> = ({
                 BOLETO OFICIAL · PASS-{bracket.id.toString().padStart(6, '0')} · {bracket.submittedAtUtc ? new Date(bracket.submittedAtUtc).toLocaleDateString('es-MX') : 'ACTIVO'}
               </span>
             </div>
+            <DataSourceCredit leagueId={leagueId} className="data-source-credit--pass" />
           </div>
         </div>
 

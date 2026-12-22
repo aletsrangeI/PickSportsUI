@@ -204,6 +204,8 @@ export interface League {
   country?: string;
   logoUrl?: string;
   active?: boolean;
+  /** Proveedor de datos de la liga (p. ej. "ESPN" o "PANDASCORE"). */
+  provider?: string;
 }
 
 export interface Team {
@@ -815,6 +817,12 @@ export interface LiguillaRound {
   winnersToPick: number;
   pointsPerHit: number;
   nodeCount: number;
+  label?: string | null;
+}
+
+export interface LiguillaNodeEdge {
+  fromNodeNumber: number;
+  kind: 'winner' | 'loser';
 }
 
 export interface LiguillaNode {
@@ -828,6 +836,9 @@ export interface LiguillaNode {
   isResolved: boolean;
   resolvedAtUtc?: string;
   kickoffUtc?: string;
+  label?: string | null;
+  side?: 'upper' | 'lower' | null;
+  incoming?: LiguillaNodeEdge[];
 }
 
 export interface SubmitLiguillaBracketRequest {
@@ -1218,4 +1229,89 @@ export interface WrappedAvailabilityDto {
   isAvailable: boolean;
   seasonId?: number | null;
   seasonName?: string | null;
+}
+
+// ─── SPEC-030: Notificaciones anti-fatiga (preferencias y bandeja) ─────────
+// Espejo de DTO/Notifications/NotificationPreferenceDtos.cs (camelCase).
+
+/** Presets de notificaciones (NotificationPresets en el backend). */
+export type NotificationPreset = 'ALL' | 'BALANCED' | 'ESSENTIAL' | 'SILENT' | 'CUSTOM';
+/** Modos por categoría (NotificationModes en el backend). */
+export type NotificationMode = 'IMMEDIATE' | 'DIGEST' | 'INBOX_ONLY';
+/** Nivel de notificaciones por quiniela (QuinielaNotificationLevels en el backend). */
+export type QuinielaNotificationLevel = 'ALL' | 'ESSENTIAL' | 'MUTED';
+/** Categorías de notificación (NotificationCategories en el backend). */
+export type NotificationCategory = 'DEADLINE' | 'WEEK_OPEN' | 'STANDINGS' | 'ROUNDUP' | 'RESULT' | 'SOCIAL';
+/** Estado de push de un ítem de bandeja (NotificationPushStates en el backend). */
+export type NotificationPushState = 'SENT' | 'PENDING_DIGEST' | 'INBOX_ONLY' | 'DIGEST_SENT';
+
+export const NOTIFICATION_PRESETS = ['ALL', 'BALANCED', 'ESSENTIAL', 'SILENT', 'CUSTOM'] as const;
+export const NOTIFICATION_MODES = ['IMMEDIATE', 'DIGEST', 'INBOX_ONLY'] as const;
+export const QUINIELA_NOTIFICATION_LEVELS = ['ALL', 'ESSENTIAL', 'MUTED'] as const;
+
+export interface QuinielaNotificationSettingDto {
+  quinielaId: number;
+  quinielaName: string;
+  level: QuinielaNotificationLevel;
+}
+
+export interface NotificationPreferencesDto {
+  preset: NotificationPreset;
+  modeDeadline: NotificationMode;
+  modeWeekOpen: NotificationMode;
+  modeStandings: NotificationMode;
+  modeRoundup: NotificationMode;
+  modeResult: NotificationMode;
+  modeSocial: NotificationMode;
+  quietHoursEnabled: boolean;
+  /** Minuto del día (0-1439) en hora de México. */
+  quietStartMinute: number;
+  /** Minuto del día (0-1439) en hora de México. */
+  quietEndMinute: number;
+  /** Tope diario de pushes no críticos (1-50). */
+  dailyCap: number;
+  /** Minuto del día (0-1439) en hora de México para el resumen diario. */
+  digestHourMinute: number;
+  quinielas: QuinielaNotificationSettingDto[];
+  /** Solo lectura: true si la política de avisos nueva está activa en el servidor. */
+  policyActive?: boolean;
+}
+
+/** Body de PUT api/notification-preferences. Con Preset ≠ CUSTOM el backend aplica el preset e ignora los modos. */
+export interface UpdateNotificationPreferencesRequest {
+  preset: NotificationPreset;
+  modeDeadline?: NotificationMode | null;
+  modeWeekOpen?: NotificationMode | null;
+  modeStandings?: NotificationMode | null;
+  modeRoundup?: NotificationMode | null;
+  modeResult?: NotificationMode | null;
+  modeSocial?: NotificationMode | null;
+  quietHoursEnabled: boolean;
+  quietStartMinute: number;
+  quietEndMinute: number;
+  dailyCap: number;
+  digestHourMinute: number;
+}
+
+/** Body de PUT api/notification-preferences/quinielas/{quinielaId}. */
+export interface SetQuinielaNotificationLevelRequest {
+  level: QuinielaNotificationLevel;
+}
+
+export interface NotificationInboxItemDto {
+  id: number;
+  category: NotificationCategory;
+  title: string;
+  message: string;
+  url?: string | null;
+  quinielaId?: number | null;
+  createdUtc: string;
+  isRead: boolean;
+  pushState: NotificationPushState;
+}
+
+export interface NotificationInboxDto {
+  items: NotificationInboxItemDto[];
+  unreadCount: number;
+  nextBeforeUtc?: string | null;
 }

@@ -12,7 +12,8 @@ import { useAppVersionMonitor } from '../../hooks/useAppVersionMonitor';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../../store';
 import { updateUser } from '../../store/authSlice';
-import { useGetMeQuery } from '../../services/api';
+import { useGetMeQuery, useGetQuinielasQuery } from '../../services/api';
+import { DataSourceCredit } from '../common/DataSourceCredit';
 
 import './AppLayout.css';
 
@@ -25,6 +26,12 @@ export const AppLayout: React.FC = () => {
 
   // Sincronizar silenciosamente el perfil del usuario activo (incluyendo avatarUrl)
   const { data: meResponse } = useGetMeQuery(undefined, { skip: !isAuthenticated });
+
+  // Liga de la quiniela activa (misma regla que BottomNav) para el crédito del proveedor de datos
+  const activeQuinielaId = useSelector((state: RootState) => state.quiniela.activeQuinielaId);
+  const { data: quinielasResponse } = useGetQuinielasQuery(undefined, { skip: !isAuthenticated });
+  const quinielas = quinielasResponse?.data ?? [];
+  const activeQuiniela = quinielas.find((q) => q.id === activeQuinielaId) || quinielas[0];
 
   React.useEffect(() => {
     if (meResponse?.isSuccess && meResponse.data) {
@@ -96,6 +103,7 @@ export const AppLayout: React.FC = () => {
 
       <main className="app-main">
         <Outlet context={{ openCreateModal: handleOpenCreate, openJoinModal: handleOpenJoin }} />
+        {isAuthenticated && <DataSourceCredit leagueId={activeQuiniela?.leagueId} />}
       </main>
 
       {isAuthenticated && <BottomNav />}

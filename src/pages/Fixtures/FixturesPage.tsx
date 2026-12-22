@@ -15,6 +15,7 @@ import {
 import { MatchCard } from '../../components/matches/MatchCard';
 import { BroadcastEditor } from '../../components/matches/BroadcastEditor';
 import { ApiHealthBadge } from '../../components/admin/ApiHealthBadge';
+import { DataSourceCredit } from '../../components/common/DataSourceCredit';
 import { AlertCircle, RotateCw, DownloadCloud, FileJson, Tv } from 'lucide-react';
 import { getMostRelevantWeekForPicks } from '../../utils/weekSelection';
 import { resolveQuinielaSeason } from '../../utils/quinielaSeason';
@@ -437,6 +438,11 @@ export const FixturesPage: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Crédito del proveedor solo si la liga mostrada no es la de la quiniela activa (ya lo muestra AppLayout) */}
+      {selectedLeagueId !== activeQuiniela?.leagueId && (
+        <DataSourceCredit leagueId={selectedLeagueId} />
       )}
     </div>
   );

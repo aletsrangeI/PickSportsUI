@@ -1,0 +1,311 @@
+/* SPEC-030: Campanita y bandeja de notificaciones (BEM + tokens, Liquid Glass) */
+
+/* ── Campanita del header ────────────────────────────────────────────────── */
+.notification-bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.notification-bell:hover {
+  color: var(--text-main);
+  background-color: var(--bg-elevated);
+  border-color: var(--border-subtle);
+}
+
+.notification-bell:active {
+  transform: scale(0.94);
+}
+
+.notification-bell__badge {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-danger);
+  color: #ffffff;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  border: 2px solid var(--bg-elevated);
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
+  pointer-events: none;
+}
+
+/* ── Panel (dialog nativo; hereda .modal de global.css) ──────────────────── */
+.notification-inbox {
+  max-width: 460px;
+}
+
+.notification-inbox__header {
+  gap: var(--space-xs);
+}
+
+.notification-inbox__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.notification-inbox__refresh-icon {
+  color: var(--text-muted);
+}
+
+.notification-inbox__count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background-color: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: var(--color-accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.notification-inbox__header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.notification-inbox__mark-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+  white-space: nowrap;
+}
+
+.notification-inbox__mark-all:hover:not(:disabled) {
+  background-color: rgba(16, 185, 129, 0.12);
+}
+
+.notification-inbox__mark-all:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.notification-inbox__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.notification-inbox__state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  margin: 0;
+  padding: var(--space-lg) 0;
+}
+
+/* Estado vacío */
+.notification-inbox__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+  text-align: center;
+  padding: var(--space-xl) var(--space-md);
+  color: var(--text-muted);
+}
+
+.notification-inbox__empty-title {
+  margin: var(--space-2xs) 0 0 0;
+  font-family: var(--font-family-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.notification-inbox__empty-subtitle {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  max-width: 280px;
+}
+
+/* Agrupación por día */
+.notification-inbox__day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.notification-inbox__day-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.notification-inbox__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Ítem */
+.notification-inbox__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  border: 1px solid transparent;
+  transition: all var(--transition-fast);
+}
+
+.notification-inbox__item:hover {
+  background-color: var(--bg-card-hover);
+}
+
+.notification-inbox__item--unread {
+  background-color: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.22);
+}
+
+.notification-inbox__item--unread:hover {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+
+.notification-inbox__item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.notification-inbox__item-icon--deadline {
+  background-color: rgba(245, 158, 11, 0.16);
+  color: var(--color-accent);
+}
+
+.notification-inbox__item-icon--week_open {
+  background-color: rgba(59, 130, 246, 0.16);
+  color: var(--color-secondary);
+}
+
+.notification-inbox__item-icon--standings {
+  background-color: rgba(16, 185, 129, 0.16);
+  color: var(--color-primary);
+}
+
+.notification-inbox__item-icon--roundup {
+  background-color: rgba(168, 85, 247, 0.16);
+  color: #c084fc;
+}
+
+.notification-inbox__item-icon--result {
+  background-color: rgba(6, 182, 212, 0.16);
+  color: var(--color-info);
+}
+
+.notification-inbox__item-icon--social {
+  background-color: rgba(234, 179, 8, 0.16);
+  color: var(--color-warning);
+}
+
+.notification-inbox__item-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-inbox__item-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+}
+
+.notification-inbox__item-message {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.notification-inbox__item-time {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.notification-inbox__item-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  box-shadow: 0 0 6px var(--color-primary-glow);
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+
+/* ── Móvil: respeta safe-area y da área táctil cómoda ───────────────────── */
+@media (max-width: 768px) {
+  .notification-inbox__item {
+    padding: 12px;
+    min-height: 56px;
+  }
+
+  .notification-inbox__body {
+    padding-bottom: calc(var(--space-lg) + var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+
+  .notification-bell__badge {
+    border-color: transparent;
+  }
+}
+
+/* Tema claro */
+[data-theme='light'] .notification-inbox__item--unread {
+  background-color: rgba(5, 150, 105, 0.08);
+  border-color: rgba(5, 150, 105, 0.25);
+}
+
+[data-theme='light'] .notification-bell__badge {
+  border-color: #ffffff;
+}
