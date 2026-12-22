@@ -10,10 +10,17 @@ import {
   useRegenerateBulletinChronicleMutation,
   useUpdateBulletinChronicleMutation,
 } from '../services/api';
+import { resolveQuinielaSeason } from '../utils/quinielaSeason';
+
+/** Temporada/jornada elegidas a mano, válidas solo para la quiniela en la que se eligieron (SPEC-033). */
+interface ManualPick {
+  quinielaId: number;
+  seasonId?: number;
+  weekId?: number | null;
+}
 
 export const useBulletin = () => {
-  const [selectedSeasonId, setSelectedSeasonId] = useState<number | null>(null);
-  const [selectedWeekId, setSelectedWeekId] = useState<number | null>(null);
+  const [manualPick, setManualPick] = useState<ManualPick | null>(null);
   const [isEditingAnnouncement, setIsEditingAnnouncement] = useState(false);
   const [announcementDraft, setAnnouncementDraft] = useState('');
   const [isEditingChronicle, setIsEditingChronicle] = useState(false);
@@ -36,17 +43,12 @@ export const useBulletin = () => {
   const { data: seasonsData } = useGetSeasonsQuery(activeQuiniela?.leagueId, {
     skip: !activeQuiniela?.leagueId,
   });
-  const seasons = seasonsData?.data ?? [];
-
-  useEffect(() => {
-    if (seasons.length > 0 && selectedSeasonId === null) {
-      const current =
-        seasons.find((s) => s.isCurrent && !s.isFinished) ??
-        seasons.find((s) => s.isCurrent) ??
-        seasons[0];
-      setSelectedSeasonId(current.id);
-    }
-  }, [seasons, selectedSeasonId]);
+  // SPEC-033 (R-13): temporadas de la liga de la quiniela activa; la elegida a mano solo vale en su quiniela
+  const seasons = (seasonsData?.data ?? []).filter((s) => s.leagueId === activeQuiniela?.leagueId);
+  const pick = manualPick?.quinielaId === quinielaId ? manualPick : null;
+  const defaultSeason = resolveQuinielaSeason(seasons, activeQuiniela?.seasonId);
+  const selectedSeasonId = pick?.seasonId ?? defaultSeason?.id ?? null;
+  const selectedWeekId = pick?.weekId ?? null;
 
   const { data: weeksData } = useGetWeeksBySeasonQuery(selectedSeasonId!, {
     skip: !selectedSeasonId,
@@ -57,7 +59,7 @@ export const useBulletin = () => {
   // el selector solo fuerza un weekId cuando el usuario navega el histórico.
   useEffect(() => {
     if (weeks.length > 0 && selectedWeekId !== null && !weeks.some((w) => w.id === selectedWeekId)) {
-      setSelectedWeekId(null);
+      setManualPick((prev) => (prev ? { ...prev, weekId: null } : prev));
     }
   }, [weeks, selectedWeekId]);
 
@@ -136,10 +138,14 @@ export const useBulletin = () => {
   }, [quinielaId, bulletin, headlineDraft, chronicleDraft, updateChronicle]);
 
   const handleSelectWeek = useCallback((weekId: number | null) => {
-    setSelectedWeekId(weekId);
+    setManualPick((prev) => ({
+      quinielaId,
+      seasonId: prev?.quinielaId === quinielaId ? prev.seasonId : undefined,
+      weekId,
+    }));
     setIsEditingAnnouncement(false);
     setIsEditingChronicle(false);
-  }, []);
+  }, [quinielaId]);
 
   return {
     quinielaId,
@@ -162,8 +168,7 @@ export const useBulletin = () => {
     isRegeneratingChronicle,
     isSavingChronicle,
     setSelectedSeasonId: (seasonId: number) => {
-      setSelectedSeasonId(seasonId);
-      setSelectedWeekId(null);
+      setManualPick({ quinielaId, seasonId, weekId: null });
     },
     handleSelectWeek,
     setIsEditingAnnouncement,

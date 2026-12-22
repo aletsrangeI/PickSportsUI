@@ -27,6 +27,7 @@ const resultLabel = (f: DuelFixtureDto): string => {
 
 export const DuelsTab: React.FC<DuelsTabProps> = ({ quinielaId, isOwnerOrAdmin, currentUserId }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const reshuffleRef = useRef<HTMLDialogElement>(null);
   const [pickedWeek, setPickedWeek] = useState<number | null>(null);
   const [openFixtureId, setOpenFixtureId] = useState<number | null>(null);
   const [genError, setGenError] = useState<string | null>(null);
@@ -53,6 +54,11 @@ export const DuelsTab: React.FC<DuelsTabProps> = ({ quinielaId, isOwnerOrAdmin, 
   })();
   const selectedWeek = pickedWeek ?? defaultWeek;
 
+  // Solo se puede volver a sortear mientras ningún duelo real esté resuelto.
+  const hasResolvedDuel = fixtures.some((f) => !!f.result && f.result !== 'BYE');
+  const canReshuffle =
+    isOwnerOrAdmin && hasSchedule && !!fixturesResponse && !!schedule && !schedule.isClosed && !hasResolvedDuel;
+
   const handleGenerate = async () => {
     setGenError(null);
     try {
@@ -61,6 +67,18 @@ export const DuelsTab: React.FC<DuelsTabProps> = ({ quinielaId, isOwnerOrAdmin, 
     } catch (err) {
       const e = err as { data?: { message?: string } };
       setGenError(e?.data?.message || 'No se pudo generar el calendario.');
+    }
+  };
+
+  const handleReshuffle = async () => {
+    setGenError(null);
+    try {
+      await generate(quinielaId).unwrap();
+      reshuffleRef.current?.close();
+      setPickedWeek(null);
+    } catch (err) {
+      const e = err as { data?: { message?: string } };
+      setGenError(e?.data?.message || 'No se pudo volver a sortear el calendario.');
     }
   };
 
@@ -159,6 +177,46 @@ export const DuelsTab: React.FC<DuelsTabProps> = ({ quinielaId, isOwnerOrAdmin, 
           ))}
         </select>
       </div>
+
+      {canReshuffle && (
+        <>
+          <button
+            type="button"
+            className="duels-tab__btn duels-tab__btn--ghost duels-tab__reshuffle"
+            onClick={() => reshuffleRef.current?.showModal()}
+          >
+            <RefreshCw size={16} />
+            <span>Volver a sortear</span>
+          </button>
+
+          <dialog ref={reshuffleRef} className="duels-tab__dialog" onClose={() => setGenError(null)}>
+            <h4 className="duels-tab__dialog-title">Volver a sortear el calendario</h4>
+            <p className="duels-tab__dialog-text">
+              Se reemplazará el calendario actual por uno nuevo con los miembros de hoy. Hazlo si alguien se unió
+              después del sorteo.
+            </p>
+            {genError && (
+              <p className="duels-tab__dialog-error" role="alert">
+                <AlertCircle size={14} />
+                <span>{genError}</span>
+              </p>
+            )}
+            <div className="duels-tab__dialog-actions">
+              <button
+                type="button"
+                className="duels-tab__btn duels-tab__btn--ghost"
+                onClick={() => reshuffleRef.current?.close()}
+              >
+                Cancelar
+              </button>
+              <button type="button" className="duels-tab__btn" onClick={handleReshuffle} disabled={generating}>
+                {generating ? <RefreshCw size={16} className="duels-tab__spin" /> : <RefreshCw size={16} />}
+                <span>{generating ? 'Sorteando...' : 'Confirmar y volver a sortear'}</span>
+              </button>
+            </div>
+          </dialog>
+        </>
+      )}
 
       {isRestWeek ? (
         <div className="duels-tab__rest">

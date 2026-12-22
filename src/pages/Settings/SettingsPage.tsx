@@ -425,6 +425,22 @@ export const SettingsPage: React.FC = () => {
               <ChevronRight size={20} className="settings-tool-card__arrow" />
             </Link>
 
+            {/* SPEC-033: Temporadas (solo administrador del sistema) */}
+            {isAdmin && (
+              <Link to="/admin/temporadas" className="settings-tool-card">
+                <div className="settings-tool-card__icon settings-tool-card__icon--calendar">
+                  <CalendarDays size={24} />
+                </div>
+                <div className="settings-tool-card__content">
+                  <h4 className="settings-tool-card__title">Temporadas</h4>
+                  <p className="settings-tool-card__desc">
+                    Crea la siguiente temporada, márcala como vigente y finaliza la anterior.
+                  </p>
+                </div>
+                <ChevronRight size={20} className="settings-tool-card__arrow" />
+              </Link>
+            )}
+
             {/* Tarjeta de Gestión de Partidos / ESPN */}
             <Link to="/fixtures" className="settings-tool-card">
               <div className="settings-tool-card__icon settings-tool-card__icon--calendar">

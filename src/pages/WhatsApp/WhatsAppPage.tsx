@@ -25,13 +25,13 @@ import {
   Loader2,
 } from 'lucide-react';
 import { getMostRelevantWeekForWhatsApp } from '../../utils/weekSelection';
+import { resolveQuinielaSeason } from '../../utils/quinielaSeason';
 import './WhatsAppPage.css';
 
 type ReportType = 'reminder' | 'summary' | 'prizepool' | 'player';
 
 export const WhatsAppPage: React.FC = () => {
   const [reportType, setReportType] = useState<ReportType>('summary');
-  const [selectedSeasonId, setSelectedSeasonId] = useState<number | null>(null);
   const [selectedWeekId, setSelectedWeekId] = useState<number | null>(null);
   const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
@@ -83,17 +83,9 @@ export const WhatsAppPage: React.FC = () => {
   const { data: seasonsData } = useGetSeasonsQuery(activeQuiniela?.leagueId, {
     skip: !activeQuiniela?.leagueId,
   });
-  const seasons = seasonsData?.data ?? [];
-
-  useEffect(() => {
-    if (seasons.length > 0 && selectedSeasonId === null) {
-      const current =
-        seasons.find((s) => s.isCurrent && !s.isFinished) ??
-        seasons.find((s) => s.isCurrent) ??
-        seasons[0];
-      setSelectedSeasonId(current.id);
-    }
-  }, [seasons, selectedSeasonId]);
+  // SPEC-033 (R-13): la temporada de la quiniela activa, no la vigente de la liga
+  const seasons = (seasonsData?.data ?? []).filter((s) => s.leagueId === activeQuiniela?.leagueId);
+  const selectedSeasonId = resolveQuinielaSeason(seasons, activeQuiniela?.seasonId)?.id ?? null;
 
   const { data: weeksData } = useGetWeeksBySeasonQuery(selectedSeasonId!, {
     skip: !selectedSeasonId,

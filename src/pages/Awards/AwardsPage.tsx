@@ -12,6 +12,7 @@ import { Trophy, Sparkles, Skull, Moon, HelpCircle, Flame, AlertCircle } from 'l
 import { UserAvatar } from '../../components/common/UserAvatar';
 import { ChampionsAccessCard } from '../../components/champions/ChampionsAccessCard';
 import { getMostRelevantWeekForAwards } from '../../utils/weekSelection';
+import { resolveQuinielaSeason } from '../../utils/quinielaSeason';
 import './AwardsPage.css';
 
 export interface AwardCardMeta {
@@ -61,8 +62,9 @@ export const AWARD_META: Record<string, AwardCardMeta> = {
 };
 
 export const AwardsPage: React.FC = () => {
-  const [selectedSeasonId, setSelectedSeasonId] = useState<number | null>(null);
   const [selectedWeekId, setSelectedWeekId] = useState<number | null>(null);
+  // Temporada elegida a mano; solo vale para la quiniela en la que se eligió (SPEC-033)
+  const [pickedSeason, setPickedSeason] = useState<{ quinielaId: number; seasonId: number } | null>(null);
 
   const activeQuinielaId = useSelector((state: RootState) => state.quiniela.activeQuinielaId);
   const { data: quinielasResponse } = useGetQuinielasQuery();
@@ -70,21 +72,15 @@ export const AwardsPage: React.FC = () => {
   const activeQuiniela = quinielas.find((q) => q.id === activeQuinielaId) || quinielas[0];
   const quinielaId = activeQuiniela?.id || 0;
 
-  // Temporadas y jornadas
+  // Temporadas y jornadas (SPEC-033 R-13: la temporada de la quiniela activa por defecto)
   const { data: seasonsData } = useGetSeasonsQuery(activeQuiniela?.leagueId, {
     skip: !activeQuiniela?.leagueId,
   });
-  const seasons = seasonsData?.data ?? [];
-
-  useEffect(() => {
-    if (seasons.length > 0 && selectedSeasonId === null) {
-      const current =
-        seasons.find((s) => s.isCurrent && !s.isFinished) ??
-        seasons.find((s) => s.isCurrent) ??
-        seasons[0];
-      setSelectedSeasonId(current.id);
-    }
-  }, [seasons, selectedSeasonId]);
+  const seasons = (seasonsData?.data ?? []).filter((s) => s.leagueId === activeQuiniela?.leagueId);
+  const defaultSeason = resolveQuinielaSeason(seasons, activeQuiniela?.seasonId);
+  const selectedSeasonId =
+    pickedSeason?.quinielaId === quinielaId ? pickedSeason.seasonId : (defaultSeason?.id ?? null);
+  const setSelectedSeasonId = (seasonId: number) => setPickedSeason({ quinielaId, seasonId });
 
   const { data: weeksData } = useGetWeeksBySeasonQuery(selectedSeasonId!, {
     skip: !selectedSeasonId,

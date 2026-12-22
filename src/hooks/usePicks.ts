@@ -12,6 +12,7 @@ import {
 import type { PickItem, Match, QuinielaMemberPickInfo } from '../types';
 import { formatDeadline } from '../utils/dateUtils';
 import { getMostRelevantWeekForPicks } from '../utils/weekSelection';
+import { resolveQuinielaSeason } from '../utils/quinielaSeason';
 
 export interface UsePicksReturn {
   activeQuinielaId: number | null;
@@ -68,11 +69,9 @@ export const usePicks = (): UsePicksReturn => {
   const { data: seasonsData } = useGetSeasonsQuery(quiniela?.leagueId, {
     skip: !quiniela?.leagueId,
   });
-  const seasons = seasonsData?.data ?? [];
-  const currentSeason =
-    seasons.find((s) => s.isCurrent && !s.isFinished) ??
-    seasons.find((s) => s.isCurrent) ??
-    seasons[0];
+  const seasons = (seasonsData?.data ?? []).filter((s) => s.leagueId === quiniela?.leagueId);
+  // SPEC-033 (R-13): la temporada de la quiniela activa, no la vigente de la liga
+  const currentSeason = resolveQuinielaSeason(seasons, quiniela?.seasonId);
 
   // 3. Cargar semanas de la temporada activa
   const { data: weeksData } = useGetWeeksBySeasonQuery(currentSeason?.id!, {

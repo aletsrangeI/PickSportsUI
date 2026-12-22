@@ -23,3 +23,73 @@
 .next-season-dialog__text strong {
   color: var(--text-main);
 }
+
+.next-season-dialog__toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin-top: var(--space-md, 16px);
+}
+
+.next-season-dialog__checkbox {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.next-season-dialog__checkbox:disabled {
+  cursor: not-allowed;
+}
+
+.next-season-dialog__checkbox:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.next-season-dialog__toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.next-season-dialog__toggle-label {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.next-season-dialog__help {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.next-season-dialog__warning {
+  background-color: rgba(234, 179, 8, 0.15);
+  color: var(--text-main);
+  border: 1px solid var(--color-warning);
+}
+
+.next-season-dialog__warning svg {
+  flex-shrink: 0;
+  color: var(--color-warning);
+}
+
+.next-season-dialog .modal__footer .btn {
+  min-height: 44px;
+}
+
+@media (max-width: 420px) {
+  .next-season-dialog .modal__footer {
+    flex-wrap: wrap;
+  }
+}

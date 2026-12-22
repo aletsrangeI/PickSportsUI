@@ -34,6 +34,7 @@ import { DuelsTab } from '../../components/duels/DuelsTab';
 import { ChampionsHall } from '../../components/champions/ChampionsHall';
 import { ChampionsAccessCard } from '../../components/champions/ChampionsAccessCard';
 import { useChampionsHall } from '../../hooks/useChampionsHall';
+import { resolveQuinielaSeason } from '../../utils/quinielaSeason';
 import type { Challenge } from '../../types';
 import '../Awards/AwardsPage.css';
 import './StandingsPage.css';
@@ -51,8 +52,9 @@ export const StandingsPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const [mainTab, setMainTab] = useState<MainTab>(() => parseMainTab(searchParams.get('tab')));
   const [standingsTab, setStandingsTab] = useState<'weekly' | 'general'>('weekly');
-  const [selectedSeasonId, setSelectedSeasonId] = useState<number | null>(null);
   const [selectedWeekId, setSelectedWeekId] = useState<number | null>(null);
+  // Temporada elegida a mano; solo vale para la quiniela en la que se eligió (SPEC-033)
+  const [pickedSeason, setPickedSeason] = useState<{ quinielaId: number; seasonId: number } | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [respondingChallenge, setRespondingChallenge] = useState<Challenge | null>(null);
@@ -121,7 +123,12 @@ export const StandingsPage: React.FC = () => {
   const { data: seasonsData, isLoading: seasonsLoading } = useGetSeasonsQuery(activeQuiniela?.leagueId, {
     skip: !activeQuiniela?.leagueId || isCustomEvents,
   });
-  const seasons = seasonsData?.data ?? [];
+  const seasons = (seasonsData?.data ?? []).filter((s) => s.leagueId === activeQuiniela?.leagueId);
+  // SPEC-033 (R-13): la temporada de la quiniela activa por defecto
+  const defaultSeason = resolveQuinielaSeason(seasons, activeQuiniela?.seasonId);
+  const selectedSeasonId =
+    pickedSeason?.quinielaId === quinielaId ? pickedSeason.seasonId : (defaultSeason?.id ?? null);
+  const setSelectedSeasonId = (seasonId: number) => setPickedSeason({ quinielaId, seasonId });
 
   // Campeones: visible con gamificación activa, temporada cerrada o campeones registrados disponibles.
   const {
@@ -144,16 +151,6 @@ export const StandingsPage: React.FC = () => {
       setMainTab('standings');
     }
   }, [activeQuiniela, seasonsLoading, championsLoading, championsAvailable, mainTab]);
-
-  useEffect(() => {
-    if (seasons.length > 0 && selectedSeasonId === null) {
-      const current =
-        seasons.find((s) => s.isCurrent && !s.isFinished) ??
-        seasons.find((s) => s.isCurrent) ??
-        seasons[0];
-      setSelectedSeasonId(current.id);
-    }
-  }, [seasons, selectedSeasonId]);
 
   const formatWeekStatus = (status?: string | null): string => {
     switch (status?.toUpperCase()) {

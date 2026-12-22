@@ -10,6 +10,7 @@ import {
   useGetWeeksBySeasonQuery,
 } from '../../services/api';
 import { UserAvatar } from '../common/UserAvatar';
+import { resolveQuinielaSeason } from '../../utils/quinielaSeason';
 import './BottomNav.css';
 
 export const BottomNav: React.FC = () => {
@@ -25,11 +26,9 @@ export const BottomNav: React.FC = () => {
   const leagueId = activeQuiniela?.leagueId;
 
   const { data: seasonsData } = useGetSeasonsQuery(leagueId, { skip: !leagueId });
-  const seasons = seasonsData?.data ?? [];
-  const currentSeason =
-    seasons.find((s) => s.isCurrent && !s.isFinished) ??
-    seasons.find((s) => s.isCurrent) ??
-    seasons[0];
+  // SPEC-033 (R-13): la temporada de la quiniela activa, no la vigente de la liga
+  const seasons = (seasonsData?.data ?? []).filter((s) => s.leagueId === leagueId);
+  const currentSeason = resolveQuinielaSeason(seasons, activeQuiniela?.seasonId);
 
   const { data: weeksData } = useGetWeeksBySeasonQuery(currentSeason?.id!, {
     skip: !currentSeason?.id,

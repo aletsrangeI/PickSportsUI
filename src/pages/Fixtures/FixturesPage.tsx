@@ -10,7 +10,6 @@ import {
   useSyncFullSeasonMutation,
   useSyncWeekFromEspnMutation,
   useImportManualJsonMutation,
-  useEnsureAperturaMutation,
   useSyncWeekBroadcastersMutation,
 } from '../../services/api';
 import { MatchCard } from '../../components/matches/MatchCard';
@@ -18,13 +17,19 @@ import { BroadcastEditor } from '../../components/matches/BroadcastEditor';
 import { ApiHealthBadge } from '../../components/admin/ApiHealthBadge';
 import { AlertCircle, RotateCw, DownloadCloud, FileJson, Tv } from 'lucide-react';
 import { getMostRelevantWeekForPicks } from '../../utils/weekSelection';
+import { resolveQuinielaSeason } from '../../utils/quinielaSeason';
 import './FixturesPage.css';
 
 type ToastType = 'success' | 'warning' | 'error';
 
 export const FixturesPage: React.FC = () => {
   const [selectedLeagueId, setSelectedLeagueId] = useState<number | null>(null);
-  const [selectedSeasonId, setSelectedSeasonId] = useState<number | null>(null);
+  // Temporada elegida a mano; solo vale para la quiniela y liga en las que se eligió (SPEC-033)
+  const [pickedSeason, setPickedSeason] = useState<{
+    quinielaId: number | null;
+    leagueId: number | null;
+    seasonId: number;
+  } | null>(null);
   const [selectedWeekId, setSelectedWeekId]     = useState<number | null>(null);
   const [showImportModal, setShowImportModal]   = useState(false);
   const [importJsonText, setImportJsonText]     = useState('');
@@ -62,6 +67,20 @@ export const FixturesPage: React.FC = () => {
   // Filtro estricto por liga seleccionada
   const seasons = selectedLeagueId ? allSeasons.filter((s) => s.leagueId === selectedLeagueId) : allSeasons;
 
+  // SPEC-033 (R-13): con la liga de la quiniela activa, su temporada; con otra liga, la vigente
+  const defaultSeason = resolveQuinielaSeason(
+    seasons,
+    selectedLeagueId === activeQuiniela?.leagueId ? activeQuiniela?.seasonId : undefined
+  );
+  const selectedSeasonId =
+    pickedSeason &&
+    pickedSeason.quinielaId === activeQuinielaId &&
+    pickedSeason.leagueId === selectedLeagueId
+      ? pickedSeason.seasonId
+      : (defaultSeason?.id ?? null);
+  const setSelectedSeasonId = (seasonId: number) =>
+    setPickedSeason({ quinielaId: activeQuinielaId, leagueId: selectedLeagueId, seasonId });
+
   const { data: weeksData } = useGetWeeksBySeasonQuery(selectedSeasonId!, {
     skip: !selectedSeasonId,
   });
@@ -86,27 +105,7 @@ export const FixturesPage: React.FC = () => {
   const [syncFullSeason, { isLoading: syncingFull }]   = useSyncFullSeasonMutation();
   const [syncWeek,       { isLoading: syncingWeek }]   = useSyncWeekFromEspnMutation();
   const [triggerImport,  { isLoading: importing }]     = useImportManualJsonMutation();
-  const [ensureApertura, { isLoading: ensuringApertura }] = useEnsureAperturaMutation();
   const [syncBroadcasters, { isLoading: syncingBroadcasters }] = useSyncWeekBroadcastersMutation();
-
-  // ─── Auto-select defaults (Prioriza el torneo activo no terminado de ESTA liga)
-  useEffect(() => {
-    if (seasons.length > 0) {
-      const isValid = seasons.some((s) => s.id === selectedSeasonId);
-      if (!isValid) {
-        const current =
-          seasons.find((s) => s.isCurrent && !s.isFinished) ??
-          seasons.find((s) => s.isCurrent) ??
-          seasons.find((s) => !s.isFinished) ??
-          seasons[0];
-        setSelectedSeasonId(current.id);
-        setSelectedWeekId(null);
-      }
-    } else {
-      setSelectedSeasonId(null);
-      setSelectedWeekId(null);
-    }
-  }, [seasons, selectedSeasonId]);
 
   useEffect(() => {
     if (weeks.length > 0) {
@@ -130,7 +129,7 @@ export const FixturesPage: React.FC = () => {
   const handleLeagueChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newLeagueId = Number(e.target.value);
     setSelectedLeagueId(newLeagueId);
-    setSelectedSeasonId(null);
+    setPickedSeason(null);
     setSelectedWeekId(null);
   };
 
@@ -178,20 +177,6 @@ export const FixturesPage: React.FC = () => {
     }
   };
 
-  const handleEnsureApertura = async () => {
-    try {
-      const res = await ensureApertura().unwrap();
-      if (res.data?.id) {
-        setSelectedLeagueId(res.data.leagueId);
-        setSelectedSeasonId(res.data.id);
-        setSelectedWeekId(null);
-      }
-      showToast('Torneo Apertura 2026 configurado y activo.', 'success');
-    } catch {
-      showToast('Error al activar el Torneo Apertura.', 'error');
-    }
-  };
-
   const handleSeasonChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setSelectedSeasonId(Number(e.target.value));
     setSelectedWeekId(null); // reset semana al cambiar temporada
@@ -204,7 +189,6 @@ export const FixturesPage: React.FC = () => {
   const hasPostponed   = matches.some((m) => m.statusState === 'postponed');
   const postponedCount = matches.filter((m) => m.statusState === 'postponed').length;
   const isLigaMx       = selectedLeague?.code === 'mex.1' || selectedLeague?.name.toLowerCase().includes('liga mx');
-  const hasApertura    = isLigaMx && seasons.some((s) => s.name.toLowerCase().includes('apertura'));
 
   return (
     <div className="fixtures-page">
@@ -255,20 +239,7 @@ export const FixturesPage: React.FC = () => {
 
         {/* Selector de Temporada */}
         <div className="fixtures-page__selector-group">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
-            <label className="fixtures-page__label">Temporada</label>
-            {isOwnerOrAdmin && isLigaMx && !hasApertura && (
-              <button
-                type="button"
-                className="btn btn--outline btn--sm"
-                style={{ fontSize: '0.6875rem', padding: '1px 6px' }}
-                onClick={handleEnsureApertura}
-                disabled={ensuringApertura}
-              >
-                {ensuringApertura ? 'Activando...' : '+ Apertura 2026'}
-              </button>
-            )}
-          </div>
+          <label className="fixtures-page__label">Temporada</label>
           <select className="fixtures-page__select" value={selectedSeasonId ?? ''} onChange={handleSeasonChange}>
             {seasons.length === 0 ? (
               <option value="">No hay temporadas para esta liga</option>

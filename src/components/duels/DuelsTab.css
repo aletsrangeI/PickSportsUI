@@ -267,10 +267,20 @@
   cursor: not-allowed;
 }
 
+.duels-tab__btn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
 .duels-tab__btn--ghost {
   background: transparent;
   color: var(--text-secondary);
   border: 1px solid var(--border-subtle);
+}
+
+.duels-tab__reshuffle {
+  align-self: flex-start;
+  min-height: 44px;
 }
 
 .duels-tab__btn--ghost:hover:not(:disabled) {
@@ -318,8 +328,13 @@
 
 .duels-tab__dialog-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-xs);
+}
+
+.duels-tab__dialog-actions .duels-tab__btn {
+  min-height: 44px;
 }
 
 @media (max-width: 520px) {

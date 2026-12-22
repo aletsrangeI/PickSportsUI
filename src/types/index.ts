@@ -93,6 +93,8 @@ export interface AchievementShowcaseDto {
 
 export interface StartNextSeasonRequest {
   name?: string;
+  /** SPEC-033: activa trofeos y duelos; sin valor hereda el de la quiniela actual. */
+  gamificationEnabled?: boolean;
 }
 
 export interface QuinielaMember {
@@ -271,10 +273,32 @@ export interface SeasonSummary {
   year: number;
   isCurrent: boolean;
   isFinished?: boolean;
+  /** SPEC-033: un administrador la finalizó; isFinished también es true si solo ya pasó por fecha o año. */
+  isClosed?: boolean;
+  /** SPEC-033: finalizada sin push, aviso en el Boletín ni banner. */
+  finishedSilently?: boolean;
   status?: 'ACTIVE' | 'UPCOMING' | 'FINISHED';
   startDate?: string;
   endDate?: string;
   weeksCount: number;
+}
+
+/** SPEC-033: propuesta de la siguiente temporada. */
+export interface NextSeasonSuggestion {
+  leagueId: number;
+  name: string;
+  year: number;
+  /** 1 = Clausura, 2 = Apertura */
+  seasonType: number;
+}
+
+export type CreateSeasonRequest = NextSeasonSuggestion;
+
+export interface SeasonAdminResult {
+  season: SeasonSummary;
+  weeksCount: number;
+  matchesCount: number;
+  warning: string | null;
 }
 
 export interface EspnHealthStatus {
@@ -294,6 +318,8 @@ export interface SyncResult {
   /** 'L1_CALENDAR' | 'L2_SCOREBOARD' | 'L3_CONFIG' | 'MANUAL' | 'ERROR' */
   fallbackLevel: string;
   errorMessage?: string;
+  /** SPEC-033: hay jornadas de Liga MX incompletas. */
+  irregularCalendar?: boolean;
 }
 
 export interface PickItem {

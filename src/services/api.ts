@@ -18,6 +18,9 @@ import type {
   Match,
   WeekSummary,
   SeasonSummary,
+  NextSeasonSuggestion,
+  CreateSeasonRequest,
+  SeasonAdminResult,
   EspnHealthStatus,
   SyncResult,
   BroadcastSyncResult,
@@ -326,7 +329,7 @@ export const api = createApi({
         method: 'POST',
         body: request,
       }),
-      invalidatesTags: ['Quinielas', 'QuinielaDetail'],
+      invalidatesTags: ['Quinielas', 'QuinielaDetail', 'Duels'],
     }),
 
     updateMemberPayment: builder.mutation<
@@ -362,12 +365,20 @@ export const api = createApi({
       invalidatesTags: ['Seasons', 'Weeks', 'Matches', 'Picks', 'Standings'],
     }),
 
-    ensureApertura: builder.mutation<ApiResponse<SeasonSummary>, void>({
-      query: () => ({
-        url: '/seasons/ensure-apertura',
-        method: 'POST',
-      }),
-      invalidatesTags: ['Seasons'],
+    // SPEC-033 Temporadas desde la app
+    getNextSeasonSuggestion: builder.query<ApiResponse<NextSeasonSuggestion>, number>({
+      query: (leagueId) => `/seasons/next?leagueId=${leagueId}`,
+      providesTags: ['Seasons'],
+    }),
+
+    createSeason: builder.mutation<ApiResponse<SeasonAdminResult>, CreateSeasonRequest>({
+      query: (body) => ({ url: '/seasons', method: 'POST', body }),
+      invalidatesTags: ['Seasons', 'Weeks', 'Matches'],
+    }),
+
+    setCurrentSeason: builder.mutation<ApiResponse<SeasonSummary>, number>({
+      query: (seasonId) => ({ url: `/seasons/${seasonId}/current`, method: 'PUT' }),
+      invalidatesTags: ['Seasons', 'Weeks', 'Quinielas'],
     }),
 
     // ─── Weeks / Matches ─────────────────────────────────────────────────────
@@ -549,14 +560,14 @@ export const api = createApi({
 
     setSeasonFinished: builder.mutation<
       ApiResponse<unknown>,
-      { seasonId: number; isFinished: boolean }
+      { seasonId: number; isFinished: boolean; silent?: boolean }
     >({
-      query: ({ seasonId, isFinished }) => ({
+      query: ({ seasonId, isFinished, silent = false }) => ({
         url: `/seasons/${seasonId}/finish`,
         method: 'PUT',
-        body: { isFinished },
+        body: { isFinished, silent },
       }),
-      invalidatesTags: ['Wrapped', 'Seasons'],
+      invalidatesTags: ['Wrapped', 'Seasons', 'Champions'],
     }),
 
     getAwards: builder.query<
@@ -974,7 +985,9 @@ export const {
   useGetSeasonsQuery,
   useGetWeeksBySeasonQuery,
   useSyncFullSeasonMutation,
-  useEnsureAperturaMutation,
+  useGetNextSeasonSuggestionQuery,
+  useCreateSeasonMutation,
+  useSetCurrentSeasonMutation,
   useGetMatchesByWeekQuery,
   useSyncWeekFromEspnMutation,
   useImportManualJsonMutation,

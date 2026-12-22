@@ -1,0 +1,319 @@
+/* Pantalla Temporadas (SPEC-033). Reutiliza .btn, .modal, .form-group, .alert y .badge globales. */
+
+.seasons-admin {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-md) var(--space-2xl);
+  box-sizing: border-box;
+  color: var(--text-main);
+}
+
+.seasons-admin *,
+.seasons-admin *::before,
+.seasons-admin *::after {
+  box-sizing: border-box;
+}
+
+.seasons-admin :focus-visible,
+.seasons-admin__dialog :focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.seasons-admin__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 var(--space-xs);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.seasons-admin__back:hover {
+  color: var(--text-main);
+}
+
+.seasons-admin__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.seasons-admin__title {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.seasons-admin__subtitle {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.seasons-admin__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.seasons-admin__section-title {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.seasons-admin__league {
+  margin-bottom: 0;
+}
+
+.seasons-admin__league .form-group__select {
+  width: 100%;
+  min-height: 44px;
+}
+
+.seasons-admin__state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.seasons-admin__spinner {
+  flex-shrink: 0;
+  animation: seasons-admin-spin 1s linear infinite;
+}
+
+@keyframes seasons-admin-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasons-admin__spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+/* Crear siguiente temporada */
+.seasons-admin__create {
+  padding: var(--space-md);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.seasons-admin__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.seasons-admin__form .form-group {
+  margin-bottom: 0;
+}
+
+.seasons-admin__form .form-group__input {
+  width: 100%;
+  min-height: 44px;
+}
+
+.seasons-admin__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.seasons-admin__facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-xs) var(--space-sm);
+  background-color: var(--bg-app);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.seasons-admin__facts dt {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.seasons-admin__facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.seasons-admin__hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.seasons-admin__submit {
+  width: 100%;
+  min-height: 44px;
+  align-self: stretch;
+}
+
+.seasons-admin__feedback {
+  display: flex;
+  flex-direction: column;
+}
+
+.seasons-admin__feedback .alert {
+  margin-bottom: var(--space-xs);
+}
+
+.seasons-admin__alert--warning {
+  background-color: rgba(234, 179, 8, 0.15);
+  color: var(--color-warning);
+  border: 1px solid var(--color-warning);
+}
+
+/* Lista de temporadas */
+.seasons-admin__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seasons-admin__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.seasons-admin__card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-sm);
+}
+
+.seasons-admin__card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.seasons-admin__card-meta {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.seasons-admin__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+.seasons-admin__badges:empty {
+  display: none;
+}
+
+.seasons-admin__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.seasons-admin__action {
+  min-height: 44px;
+  flex: 1 1 160px;
+  padding-left: var(--space-sm);
+  padding-right: var(--space-sm);
+  white-space: normal;
+  text-align: center;
+}
+
+.seasons-admin__retry {
+  min-height: 44px;
+  margin-left: auto;
+}
+
+/* Diálogos de confirmación */
+.seasons-admin__dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.seasons-admin__dialog-text {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.seasons-admin__dialog-alert {
+  margin: 0;
+}
+
+.seasons-admin__check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: var(--space-xs) 0;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.seasons-admin__check input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.seasons-admin__check input:disabled {
+  cursor: not-allowed;
+}
+
+.seasons-admin__dialog .modal__footer .btn {
+  flex: 1 1 0;
+  min-height: 44px;
+}
+
+@media (max-width: 480px) {
+  .seasons-admin__facts {
+    grid-template-columns: 1fr;
+  }
+
+  .seasons-admin__action {
+    flex-basis: 100%;
+  }
+}
