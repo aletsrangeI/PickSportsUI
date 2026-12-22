@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { useDashboard } from '../../hooks/useDashboard';
 import { usePicks } from '../../hooks/usePicks';
+import { useIsPandaScoreLeague } from '../../hooks/useIsPandaScoreLeague';
 import { useGetLiguillaOverviewQuery } from '../../services/api';
 import { LiquidGlass } from '@sohumsuthar/liquid-glass';
 import { MatchCard } from '../../components/matches/MatchCard';
@@ -66,6 +67,9 @@ export const DashboardPage: React.FC = () => {
   });
   const liguillaOverview = liguillaData?.data;
   const showLiguillaHero = isOwnerOrAdmin || (liguillaOverview && (liguillaOverview.isAvailable || liguillaOverview.status !== 'HIDDEN'));
+  // Liga MX conserva los textos de Liguilla; el resto de formatos usa lenguaje genérico de playoffs
+  const liguillaIsFmf = !liguillaOverview?.formatCode || liguillaOverview.formatCode === 'FMF_LIGUILLA';
+  const isPandaScoreLeague = useIsPandaScoreLeague(quiniela?.leagueId);
 
   const {
     selectedWeekId,
@@ -281,7 +285,7 @@ export const DashboardPage: React.FC = () => {
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
               >
                 <CalendarDays size={14} />
-                <span>Ver Calendario & Sync ESPN</span>
+                <span>{isPandaScoreLeague ? 'Ver Calendario' : 'Ver Calendario & Sync ESPN'}</span>
               </Link>
             </div>
           )}
@@ -431,7 +435,7 @@ export const DashboardPage: React.FC = () => {
                           color: '#eab308',
                         }}
                       >
-                        Fiesta Grande
+                        {liguillaIsFmf ? 'Fiesta Grande' : 'Playoffs'}
                       </span>
                       {liguillaOverview?.userBracket && (
                         <span
@@ -457,7 +461,7 @@ export const DashboardPage: React.FC = () => {
                         color: '#f8fafc',
                       }}
                     >
-                      Pick'em Liguilla
+                      {liguillaIsFmf ? "Pick'em Liguilla" : "Pick'em Playoffs"}
                     </h3>
                     <p
                       style={{
@@ -468,7 +472,9 @@ export const DashboardPage: React.FC = () => {
                     >
                       {liguillaOverview?.userBracket
                         ? `Tu pronóstico está listo (${liguillaOverview.userBracket.totalScore} pts). Toca para ver tu árbol.`
-                        : 'Pronostica el camino al título desde Cuartos de Final hasta la Gran Final.'}
+                        : liguillaIsFmf
+                        ? 'Pronostica el camino al título desde Cuartos de Final hasta la Gran Final.'
+                        : 'Pronostica el camino al título, ronda por ronda.'}
                     </p>
                   </div>
                 </div>

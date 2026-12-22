@@ -113,7 +113,7 @@ export const Header: React.FC<HeaderProps> = ({ onCreateClick, onJoinClick }) =>
                     `header__nav-link ${isActive ? 'header__nav-link--active' : ''}`
                   }
                   style={{ color: '#fef08a' }}
-                  title="Pick'em Liguilla"
+                  title="Pick'em"
                 >
                   <Flame size={15} color="#eab308" />
                   <span>Pick'em</span>
@@ -124,6 +124,7 @@ export const Header: React.FC<HeaderProps> = ({ onCreateClick, onJoinClick }) =>
                     `header__nav-link header__nav-link--admin ${isActive ? 'header__nav-link--active' : ''}`
                   }
                   title="Migración de datos desde Excel / XLSX"
+                  aria-label="Migración de datos desde Excel / XLSX"
                 >
                   <FileSpreadsheet size={15} />
                   <span>Migración</span>
@@ -142,6 +143,7 @@ export const Header: React.FC<HeaderProps> = ({ onCreateClick, onJoinClick }) =>
                   className="btn btn--outline btn--sm header__quick-action-btn"
                   onClick={onCreateClick}
                   title="Crear nueva quiniela"
+                  aria-label="Crear nueva quiniela"
                 >
                   <Plus size={15} />
                   <span>Crear</span>
@@ -151,6 +153,7 @@ export const Header: React.FC<HeaderProps> = ({ onCreateClick, onJoinClick }) =>
                   className="btn btn--outline btn--sm header__quick-action-btn"
                   onClick={onJoinClick}
                   title="Unirse a una quiniela"
+                  aria-label="Unirse a una quiniela"
                 >
                   <UserPlus size={15} />
                   <span>Unirse</span>

@@ -67,10 +67,18 @@
 .header__nav {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: 6px;
   flex: 1;
   min-width: 0;
+  position: relative;
+  overflow-x: auto;
+  scrollbar-width: none;
+  isolation: isolate;
+}
+
+.header__nav::-webkit-scrollbar {
+  display: none;
 }
 
 .header__nav-link {
@@ -219,15 +227,27 @@
   gap: 8px;
 }
 
+/* Escritorio: solo iconos en Crear, Unirse y Migración; sin nombre de usuario ni etiqueta liga/temporada */
+@media (min-width: 769px) {
+  .header__quick-action-btn span,
+  .header__nav-link--admin span {
+    display: none;
+  }
+
+  .header__user-name-link {
+    display: none;
+  }
+
+  .header .quiniela-selector__trigger .quiniela-selector__badge {
+    display: none;
+  }
+}
+
 /* Tablet / Intermediate Laptop Screen Adjustments */
-@media (max-width: 1180px) and (min-width: 769px) {
+@media (max-width: 1360px) and (min-width: 769px) {
   .header__main {
     padding: 0 var(--space-md);
     gap: var(--space-sm);
-  }
-
-  .header__quick-action-btn span {
-    display: none;
   }
 
   .header__quick-action-btn {
@@ -245,6 +265,40 @@
 
   .header__user-name {
     max-width: 100px;
+  }
+}
+
+/* Laptop pequeña: se ocultan logo y iconos de los enlaces con texto (Migración conserva su icono) */
+@media (max-width: 1220px) and (min-width: 769px) {
+  .header__logo-text {
+    display: none;
+  }
+
+  .header__nav-link:not(.header__nav-link--admin) > svg {
+    display: none;
+  }
+
+  .header .quiniela-selector__name {
+    max-width: 120px;
+  }
+}
+
+/* Laptop muy estrecha: Crear y Unirse quedan en el desplegable del selector de quiniela */
+@media (max-width: 1000px) and (min-width: 769px) {
+  .header__actions-desktop {
+    display: none;
+  }
+
+  .header .quiniela-selector__name {
+    max-width: 80px;
+  }
+
+  .header__nav {
+    gap: 2px;
+  }
+
+  .header__nav-link {
+    padding: 6px 5px;
   }
 }
 

@@ -15,6 +15,7 @@ import {
 import { MatchCard } from '../../components/matches/MatchCard';
 import { BroadcastEditor } from '../../components/matches/BroadcastEditor';
 import { ApiHealthBadge } from '../../components/admin/ApiHealthBadge';
+import { useIsPandaScoreLeague } from '../../hooks/useIsPandaScoreLeague';
 import { DataSourceCredit } from '../../components/common/DataSourceCredit';
 import { AlertCircle, RotateCw, DownloadCloud, FileJson, Tv } from 'lucide-react';
 import { getMostRelevantWeekForPicks } from '../../utils/weekSelection';
@@ -190,6 +191,8 @@ export const FixturesPage: React.FC = () => {
   const hasPostponed   = matches.some((m) => m.statusState === 'postponed');
   const postponedCount = matches.filter((m) => m.statusState === 'postponed').length;
   const isLigaMx       = selectedLeague?.code === 'mex.1' || selectedLeague?.name.toLowerCase().includes('liga mx');
+  // Ligas de PandaScore se actualizan solas: no se ofrecen sincronizaciones manuales de ESPN
+  const isPandaScoreLeague = useIsPandaScoreLeague(selectedLeagueId);
 
   return (
     <div className="fixtures-page">
@@ -204,7 +207,7 @@ export const FixturesPage: React.FC = () => {
               : 'Selecciona una jornada'}
           </p>
         </div>
-        {isOwnerOrAdmin && (
+        {isOwnerOrAdmin && !isPandaScoreLeague && (
           <ApiHealthBadge onContingencyClick={() => setShowImportModal(true)} />
         )}
       </div>
@@ -213,11 +216,11 @@ export const FixturesPage: React.FC = () => {
       <div className="fixtures-page__selectors">
         {/* Selector de Liga / Deporte */}
         <div className="fixtures-page__selector-group">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
+          <div className="fixtures-page__league-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
             <label className="fixtures-page__label">Liga / Deporte</label>
             {activeQuiniela && selectedLeagueId === activeQuiniela.leagueId && (
               <span
-                className="badge badge--accent"
+                className="badge badge--accent fixtures-page__quiniela-badge"
                 style={{ fontSize: '0.625rem', padding: '1px 5px', fontWeight: 600 }}
                 title={`Quiniela activa: ${activeQuiniela.name}`}
               >
@@ -270,7 +273,13 @@ export const FixturesPage: React.FC = () => {
           </select>
         </div>
 
-        {isOwnerOrAdmin && (
+        {isOwnerOrAdmin && isPandaScoreLeague && (
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0, alignSelf: 'center' }}>
+            El calendario de esta liga se actualiza automáticamente.
+          </p>
+        )}
+
+        {isOwnerOrAdmin && !isPandaScoreLeague && (
           <div className="fixtures-page__actions">
             <button
               type="button"
@@ -375,7 +384,7 @@ export const FixturesPage: React.FC = () => {
       ) : matches.length === 0 ? (
         <div className="fixtures-page__empty">
           <p>No hay partidos en esta jornada.</p>
-          {isOwnerOrAdmin ? (
+          {isOwnerOrAdmin && !isPandaScoreLeague ? (
             <p>
               Usa <strong>Sync Jornada</strong> o <strong>Cargar Temporada Completa</strong> para
               obtener los partidos desde ESPN.

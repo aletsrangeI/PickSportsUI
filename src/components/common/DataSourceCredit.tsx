@@ -1,7 +1,5 @@
 import React from 'react';
-import { useSelector } from 'react-redux';
-import type { RootState } from '../../store';
-import { useGetLeaguesQuery } from '../../services/api';
+import { useIsPandaScoreLeague } from '../../hooks/useIsPandaScoreLeague';
 import './DataSourceCredit.css';
 
 interface DataSourceCreditProps {
@@ -16,15 +14,9 @@ interface DataSourceCreditProps {
  * Solo se muestra cuando la liga es de PandaScore.
  */
 export const DataSourceCredit: React.FC<DataSourceCreditProps> = ({ leagueId, className }) => {
-  const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
-  const { data: leaguesResponse } = useGetLeaguesQuery(undefined, {
-    skip: !isAuthenticated || leagueId == null,
-  });
+  const isPandaScore = useIsPandaScoreLeague(leagueId);
 
-  if (leagueId == null) return null;
-
-  const league = leaguesResponse?.data?.find((l) => l.id === leagueId);
-  if (league?.provider !== 'PANDASCORE') return null;
+  if (leagueId == null || !isPandaScore) return null;
 
   const classes = ['data-source-credit', className].filter(Boolean).join(' ');
   return <p className={classes}>Source: PandaScore</p>;

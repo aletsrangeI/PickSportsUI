@@ -70,6 +70,14 @@ export const LiguillaPage: React.FC = () => {
   const userBracket = overview?.userBracket;
   const isLol = isLolFormat(overview?.formatCode);
   const isGeneric = Boolean(overview?.formatCode) && overview?.formatCode !== FMF_FORMAT_CODE;
+  // Liga MX conserva los textos de Liguilla; el resto de formatos usa lenguaje genérico de playoffs
+  const isLiguillaText = !overview?.formatCode || overview.formatCode === FMF_FORMAT_CODE;
+  const isBracketNotReady =
+    !userBracket &&
+    (overview?.nodes?.length ?? 0) === 0 &&
+    overview?.status !== 'WAITING_FIELD' &&
+    overview?.status !== 'LOCKED_IN_PROGRESS' &&
+    overview?.status !== 'FINISHED';
   const generic = useLiguillaGenericBracket(activeQuinielaId ?? undefined, overview);
   const lol = useLolBracket(activeQuinielaId ?? undefined, overview);
 
@@ -184,7 +192,7 @@ export const LiguillaPage: React.FC = () => {
     return (
       <div className="liguilla-loading-state">
         <div className="liguilla-spinner" />
-        <p>Cargando Pick'em Liguilla...</p>
+        <p>Cargando Pick'em...</p>
       </div>
     );
   }
@@ -231,9 +239,11 @@ export const LiguillaPage: React.FC = () => {
 
       {/* Header */}
       <div className="liguilla-header">
-        <h1 className="liguilla-header__title">Pick'em Liguilla</h1>
+        <h1 className="liguilla-header__title">{isLiguillaText ? "Pick'em Liguilla" : "Pick'em Playoffs"}</h1>
         <p className="liguilla-header__desc">
-          Predice la ruta completa al campeonato. Acumula puntos y gana el trofeo de la Fiesta Grande.
+          {isLiguillaText
+            ? 'Predice la ruta completa al campeonato. Acumula puntos y gana el trofeo de la Fiesta Grande.'
+            : 'Predice la ruta completa al campeonato y acumula puntos en cada ronda.'}
         </p>
       </div>
 
@@ -259,10 +269,21 @@ export const LiguillaPage: React.FC = () => {
       {overview?.status === 'WAITING_FIELD' && activeTab === 'bracket' && (
         <div className="liguilla-status-card">
           <Clock size={40} className="liguilla-status-card__icon" />
-          <h3 className="liguilla-status-card__title">Esperando a los 8 clasificados</h3>
-          <p className="liguilla-status-card__desc">
-            La fase regular terminó. En cuanto ESPN publique los cruces de Cuartos de Final, se abrirá el Arena Clash para armar y confirmar tu pronóstico.
-          </p>
+          {isLiguillaText ? (
+            <>
+              <h3 className="liguilla-status-card__title">Esperando a los 8 clasificados</h3>
+              <p className="liguilla-status-card__desc">
+                La fase regular terminó. En cuanto ESPN publique los cruces de Cuartos de Final, se abrirá el Arena Clash para armar y confirmar tu pronóstico.
+              </p>
+            </>
+          ) : (
+            <>
+              <h3 className="liguilla-status-card__title">Esperando los cruces</h3>
+              <p className="liguilla-status-card__desc">
+                En cuanto se publiquen los cruces podrás armar y confirmar tu pronóstico.
+              </p>
+            </>
+          )}
         </div>
       )}
 
@@ -313,10 +334,21 @@ export const LiguillaPage: React.FC = () => {
                 <Lock size={36} className="text-slate-500 mb-2" />
                 <h3 className="liguilla-status-card__title">Pronósticos Cerrados</h3>
                 <p className="liguilla-status-card__desc">
-                  La Liguilla ya comenzó y no registraste tu árbol a tiempo. Sigue la tabla en la pestaña de posiciones.
+                  {isLiguillaText
+                    ? 'La Liguilla ya comenzó y no registraste tu árbol a tiempo. Sigue la tabla en la pestaña de posiciones.'
+                    : 'Los playoffs ya comenzaron y no registraste tu árbol a tiempo. Sigue la tabla en la pestaña de posiciones.'}
                 </p>
               </div>
             )
+          ) : isGeneric && isBracketNotReady ? (
+            /* Formato genérico sin cruces publicados todavía: no hay nada que armar */
+            <div className="liguilla-status-card">
+              <Clock size={40} className="liguilla-status-card__icon" />
+              <h3 className="liguilla-status-card__title">La llave aún no está lista</h3>
+              <p className="liguilla-status-card__desc">
+                Cuando se publiquen los cruces de los playoffs podrás armar tu pronóstico aquí.
+              </p>
+            </div>
           ) : isLol ? (
             /* Modo interactivo LoL (grafo por profundidad) */
             <LolBracketPicker formatCode={overview?.formatCode} bracket={lol} onSubmit={handleSubmitGeneric} />

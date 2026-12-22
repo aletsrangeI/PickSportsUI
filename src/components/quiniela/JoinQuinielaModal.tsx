@@ -17,7 +17,8 @@ export const JoinQuinielaModal = forwardRef<HTMLDialogElement, JoinQuinielaModal
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
     const [joinQuiniela, { isLoading }] = useJoinQuinielaMutation();
-    const { refetch: refetchQuinielas } = useGetQuinielasQuery();
+    const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
+    const { refetch: refetchQuinielas } = useGetQuinielasQuery(undefined, { skip: !isAuthenticated });
     const dispatch = useDispatch();
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -31,8 +32,15 @@ export const JoinQuinielaModal = forwardRef<HTMLDialogElement, JoinQuinielaModal
         }).unwrap();
 
         if (result.isSuccess && result.data) {
+          // Primero refrescar la lista para que la quiniela nueva exista antes de activarla
+          if (isAuthenticated) {
+            try {
+              await refetchQuinielas();
+            } catch {
+              // Si el refetch falla, la activación igual se hace; la lista se recarga después
+            }
+          }
           dispatch(setActiveQuinielaId(result.data.quinielaId));
-          await refetchQuinielas();
           setInviteCode('');
           onClose();
         } else {

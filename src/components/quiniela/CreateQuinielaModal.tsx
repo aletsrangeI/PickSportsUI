@@ -1,8 +1,9 @@
 import React, { useState, useEffect, forwardRef } from 'react';
 import { X, Trophy, AlertCircle, Sparkles } from 'lucide-react';
-import { useCreateQuinielaMutation, useGetLeaguesQuery, useGetSeasonsQuery } from '../../services/api';
-import { useDispatch } from 'react-redux';
+import { useCreateQuinielaMutation, useGetLeaguesQuery, useGetSeasonsQuery, useGetQuinielasQuery } from '../../services/api';
+import { useDispatch, useSelector } from 'react-redux';
 import { setActiveQuinielaId } from '../../store/quinielaSlice';
+import type { RootState } from '../../store';
 
 interface CreateQuinielaModalProps {
   onClose: () => void;
@@ -40,6 +41,8 @@ export const CreateQuinielaModal = forwardRef<HTMLDialogElement, CreateQuinielaM
     }, [leagues, leagueId]);
 
     const [createQuiniela, { isLoading }] = useCreateQuinielaMutation();
+    const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
+    const { refetch: refetchQuinielas } = useGetQuinielasQuery(undefined, { skip: !isAuthenticated });
     const dispatch = useDispatch();
 
     const sumPcts = Number(firstPlacePct) + Number(secondPlacePct) + Number(thirdPlacePct);
@@ -71,6 +74,14 @@ export const CreateQuinielaModal = forwardRef<HTMLDialogElement, CreateQuinielaM
         }).unwrap();
 
         if (result.isSuccess && result.data) {
+          // Primero refrescar la lista para que la nueva quiniela exista antes de activarla
+          if (isAuthenticated) {
+            try {
+              await refetchQuinielas();
+            } catch {
+              // Si el refetch falla, la activación igual se hace; la lista se recarga después
+            }
+          }
           dispatch(setActiveQuinielaId(result.data.id));
           // Reset form
           setName('');
@@ -134,7 +145,7 @@ export const CreateQuinielaModal = forwardRef<HTMLDialogElement, CreateQuinielaM
                 >
                   <span style={{ fontSize: '1.25rem' }}>🏆</span>
                   <strong style={{ fontSize: '0.875rem' }}>Deportiva</strong>
-                  <span style={{ fontSize: '0.6875rem', opacity: 0.85 }}>Liga MX / NFL / ESPN</span>
+                  <span style={{ fontSize: '0.6875rem', opacity: 0.85 }}>Liga MX, NFL y más</span>
                 </button>
                 <button
                   type="button"

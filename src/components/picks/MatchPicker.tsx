@@ -243,7 +243,11 @@ export const MatchPicker: React.FC<MatchPickerProps> = ({
 
       {!isMatchFinished && !isMatchLive && !isLocked && !hasPick && (
         <div className="match-picker__status-empty">
-          <span>Selecciona un equipo o empate para registrar tu pick</span>
+          <span>
+            {allowsDraw
+              ? 'Selecciona un equipo o empate para registrar tu pick'
+              : 'Selecciona un equipo para registrar tu pick'}
+          </span>
         </div>
       )}
     </div>

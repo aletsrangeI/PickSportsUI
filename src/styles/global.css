@@ -448,4 +448,14 @@ dialog.modal::backdrop {
   }
 }
 
+/* Logos de PandaScore (negros en su mayoría): contorno blanco para que se lean sobre fondo oscuro.
+   Las reglas de atenuado (grayscale/opacity) van en el contenedor, no en la img, así que no chocan. */
+img[src*="pandascore.co"] {
+  filter:
+    drop-shadow(1px 0 0 #ffffff)
+    drop-shadow(-1px 0 0 #ffffff)
+    drop-shadow(0 1px 0 #ffffff)
+    drop-shadow(0 -1px 0 #ffffff);
+}
+
 

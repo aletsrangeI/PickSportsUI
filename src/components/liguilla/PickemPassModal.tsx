@@ -63,6 +63,7 @@ export const PickemPassModal: React.FC<PickemPassModalProps> = ({
       ];
   const thirdTierTitle = sortedRounds && lastIndex >= 2 ? (sortedRounds[lastIndex - 2].label || roundTitleOf(sortedRounds[lastIndex - 2].code)).toUpperCase() : 'SEMIFINALISTAS';
   const passTitle = sortedRounds ? "PICK'EM PLAYOFFS · BRACKET PASS" : "PICK'EM LIGUILLA · BRACKET PASS";
+  const pickemName = sortedRounds ? "Pick'em Playoffs" : "Pick'em Liguilla";
 
   const handleShare = async () => {
     if (!passCardRef.current || isSharing) return;
@@ -70,8 +71,8 @@ export const PickemPassModal: React.FC<PickemPassModalProps> = ({
     setFeedbackMsg(null);
     try {
       const result = await shareElementAsImage(passCardRef.current, {
-        title: "Mi Boleto - Pick'em Liguilla",
-        text: `¡Mira mi pronóstico oficial de Pick'em Liguilla en PickSports! 🏆 Participante: ${bracket.alias}`,
+        title: `Mi Boleto - ${pickemName}`,
+        text: `¡Mira mi pronóstico oficial de ${pickemName} en PickSports! 🏆 Participante: ${bracket.alias}`,
         filename: `boleto-liguilla-${bracket.alias}.png`,
         pixelRatio: 2,
       });
