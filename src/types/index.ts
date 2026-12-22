@@ -59,6 +59,8 @@ export interface AchievementDto {
   tier: AchievementTier;
   gamerscore: number;
   titleName: string | null;
+  /** Familia del nivel (SPEC-025); null en los trofeos únicos. */
+  family: string | null;
   seasonId: number;
   unlockedAt: string;
   isSeen: boolean;
@@ -70,6 +72,22 @@ export interface LockedAchievementDto {
   description: string;
   tier: AchievementTier;
   gamerscore: number;
+  /** Familia del nivel (SPEC-025); null en los trofeos únicos. */
+  family: string | null;
+  /** Valor que otorga el nivel; null en los trofeos únicos. */
+  target: number | null;
+}
+
+/** Progreso de una familia de trofeos en la temporada consultada (SPEC-025). */
+export interface FamilyProgressDto {
+  key: string;
+  name: string;
+  metric: string;
+  unit: string;
+  current: number;
+  /** Meta del siguiente nivel sin ganar; null si ya tiene todos. */
+  nextTarget: number | null;
+  nextTier: AchievementTier | null;
 }
 
 export interface SeasonScoreDto {
@@ -89,6 +107,7 @@ export interface AchievementShowcaseDto {
   availableSeasons: SeasonScoreDto[];
   unlocked: AchievementDto[];
   locked: LockedAchievementDto[];
+  families: FamilyProgressDto[];
 }
 
 export interface StartNextSeasonRequest {

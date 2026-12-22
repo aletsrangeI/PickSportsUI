@@ -95,10 +95,10 @@ export const AchievementToastHost: React.FC = () => {
       <div key={current.id} className={`achievement-toast achievement-toast--${tierClass}`}>
         <AchievementMedal tier={current.tier} size="md" />
         <div className="achievement-toast__body">
-          <span className="achievement-toast__kicker mono">
-            Trofeo desbloqueado // {TIER_LABEL[current.tier]}
-          </span>
-          <strong className="achievement-toast__name">{current.name}</strong>
+          <span className="achievement-toast__kicker mono">Trofeo desbloqueado</span>
+          <strong className="achievement-toast__name">
+            {current.family !== null ? `${current.name} · ${TIER_LABEL[current.tier]}` : current.name}
+          </strong>
           <span className="achievement-toast__desc">{current.description}</span>
         </div>
         <span className="achievement-toast__score mono tabular-nums">+{current.gamerscore} G</span>

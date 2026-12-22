@@ -36,9 +36,10 @@
 }
 
 .achievement-medal--silver {
-  background-color: var(--bg-surface-elevated);
-  border: 1.5px solid var(--border-strong);
-  color: var(--ink-primary);
+  /* Gris metálico igual en ambos temas: no debe confundirse con una medalla bloqueada. */
+  background-color: color-mix(in srgb, var(--ink-on-accent) 72%, var(--ink-on-gold));
+  border: 1px solid color-mix(in srgb, var(--ink-on-accent) 58%, var(--ink-on-gold));
+  color: var(--ink-on-gold);
 }
 
 .achievement-medal--gold {

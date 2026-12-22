@@ -151,19 +151,37 @@
   min-width: 0;
 }
 
-/* ─── Tiers y lista de trofeos ───────────────────────────────────────── */
+/* ─── Cuadrícula de familias ─────────────────────────────────────────── */
 
-.trophy-showcase__tier {
+.trophy-showcase__families {
+  min-width: 0;
+}
+
+.trophy-showcase__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trophy-showcase__grid-item {
+  min-width: 0;
+}
+
+/* ─── Trofeos únicos y lista ─────────────────────────────────────────── */
+
+.trophy-showcase__unique {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  min-width: 0;
 }
 
-.trophy-showcase__tier-title {
+.trophy-showcase__unique-title {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
   margin: 0;
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--border-subtle);
@@ -172,30 +190,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-warning);
-}
-
-.trophy-showcase__tier-title--bronze {
-  color: var(--ink-warning);
-}
-
-.trophy-showcase__tier-title--silver {
   color: var(--ink-secondary);
-}
-
-.trophy-showcase__tier-title--gold {
-  color: var(--ink-gold);
-}
-
-.trophy-showcase__tier-title--platinum {
-  color: var(--ink-info);
-}
-
-.trophy-showcase__tier-count {
-  font-size: var(--text-xs);
-  letter-spacing: 0;
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
 }
 
 .trophy-showcase__list {
@@ -309,6 +304,18 @@
 
   .trophy-showcase__season {
     flex: 0 0 240px;
+  }
+}
+
+@media (min-width: 640px) {
+  .trophy-showcase__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .trophy-showcase__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

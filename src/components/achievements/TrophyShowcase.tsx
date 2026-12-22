@@ -1,8 +1,9 @@
 import React from 'react';
 import { Select } from 'glisse';
 import { Crosshair, Trophy } from 'lucide-react';
-import type { AchievementShowcaseDto, AchievementTier } from '../../types';
-import { AchievementMedal, TIER_LABEL, TIER_ORDER } from './AchievementMedal';
+import type { AchievementShowcaseDto } from '../../types';
+import { AchievementMedal } from './AchievementMedal';
+import { FamilyCard } from './FamilyCard';
 import './TrophyShowcase.css';
 
 // Umbrales de Nivel de Cazador (SPEC-013 §3.1), solo para dibujar la barra de progreso.
@@ -29,6 +30,9 @@ export const TrophyShowcase: React.FC<TrophyShowcaseProps> = ({
 }) => {
   const progress = levelProgress(showcase.gamerscore, showcase.nextLevelAt);
   const remaining = showcase.nextLevelAt !== null ? showcase.nextLevelAt - showcase.gamerscore : 0;
+  const families = showcase.families ?? [];
+  const uniqueUnlocked = showcase.unlocked.filter((a) => a.family === null);
+  const uniqueLocked = showcase.locked.filter((a) => a.family === null);
   const totalCount = showcase.unlocked.length + showcase.locked.length;
 
   const seasonOptions =
@@ -47,11 +51,6 @@ export const TrophyShowcase: React.FC<TrophyShowcaseProps> = ({
     value: String(s.seasonId),
     label: `${s.seasonName} (${s.gamerscore} G)`,
   }));
-
-  const byTier = (tier: AchievementTier) => ({
-    unlocked: showcase.unlocked.filter((a) => a.tier === tier),
-    locked: showcase.locked.filter((a) => a.tier === tier),
-  });
 
   return (
     <div className={`trophy-showcase${isFetching ? ' trophy-showcase--loading' : ''}`}>
@@ -120,49 +119,54 @@ export const TrophyShowcase: React.FC<TrophyShowcaseProps> = ({
         )}
       </div>
 
-      {TIER_ORDER.map((tier) => {
-        const { unlocked, locked } = byTier(tier);
-        if (unlocked.length === 0 && locked.length === 0) return null;
-        return (
-          <section
-            key={tier}
-            className="trophy-showcase__tier"
-            aria-label={`Trofeos de ${TIER_LABEL[tier]}`}
-          >
-            <h4 className={`trophy-showcase__tier-title trophy-showcase__tier-title--${tier.toLowerCase()}`}>
-              <span>{TIER_LABEL[tier]}</span>
-              <span className="trophy-showcase__tier-count mono tabular-nums">
-                {unlocked.length}/{unlocked.length + locked.length}
-              </span>
-            </h4>
-            <ul className="trophy-showcase__list">
-              {unlocked.map((a) => (
-                <li key={a.id} className={`trophy-row trophy-row--${tier.toLowerCase()}`}>
-                  <AchievementMedal tier={tier} size="md" />
-                  <div className="trophy-row__body">
-                    <strong className="trophy-row__name">{a.name}</strong>
-                    <span className="trophy-row__desc">{a.description}</span>
-                    {a.titleName && (
-                      <span className="trophy-row__title mono">Título: {a.titleName}</span>
-                    )}
-                  </div>
-                  <span className="trophy-row__score mono tabular-nums">+{a.gamerscore} G</span>
-                </li>
-              ))}
-              {locked.map((a) => (
-                <li key={a.code} className="trophy-row trophy-row--locked">
-                  <AchievementMedal tier={tier} size="md" locked />
-                  <div className="trophy-row__body">
-                    <strong className="trophy-row__name">{a.name}</strong>
-                    <span className="trophy-row__desc">{a.description}</span>
-                  </div>
-                  <span className="trophy-row__score mono tabular-nums">{a.gamerscore} G</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+      {families.length > 0 && (
+        <section className="trophy-showcase__families" aria-label="Familias de trofeos">
+          <ul className="trophy-showcase__grid">
+            {families.map((family) => (
+              <li key={family.key} className="trophy-showcase__grid-item">
+                <FamilyCard
+                  family={family}
+                  unlocked={showcase.unlocked.filter((a) => a.family === family.key)}
+                  locked={showcase.locked.filter((a) => a.family === family.key)}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {(uniqueUnlocked.length > 0 || uniqueLocked.length > 0) && (
+        <section className="trophy-showcase__unique" aria-labelledby="trophy-unique-heading">
+          <h4 id="trophy-unique-heading" className="trophy-showcase__unique-title">
+            Trofeos únicos
+          </h4>
+          <ul className="trophy-showcase__list">
+            {uniqueUnlocked.map((a) => (
+              <li key={a.id} className={`trophy-row trophy-row--${a.tier.toLowerCase()}`}>
+                <AchievementMedal tier={a.tier} size="md" />
+                <div className="trophy-row__body">
+                  <strong className="trophy-row__name">{a.name}</strong>
+                  <span className="trophy-row__desc">{a.description}</span>
+                  {a.titleName && (
+                    <span className="trophy-row__title mono">Título: {a.titleName}</span>
+                  )}
+                </div>
+                <span className="trophy-row__score mono tabular-nums">+{a.gamerscore} G</span>
+              </li>
+            ))}
+            {uniqueLocked.map((a) => (
+              <li key={a.code} className={`trophy-row trophy-row--${a.tier.toLowerCase()} trophy-row--locked`}>
+                <AchievementMedal tier={a.tier} size="md" locked />
+                <div className="trophy-row__body">
+                  <strong className="trophy-row__name">{a.name}</strong>
+                  <span className="trophy-row__desc">{a.description}</span>
+                </div>
+                <span className="trophy-row__score mono tabular-nums">{a.gamerscore} G</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 };

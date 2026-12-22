@@ -101,7 +101,7 @@ export const DuelsTab: React.FC<DuelsTabProps> = ({ quinielaId, isOwnerOrAdmin, 
     return (
       <div className="duels-tab__empty">
         <Swords size={30} className="duels-tab__empty-icon" aria-hidden="true" />
-        <h3 className="duels-tab__empty-title">El Coliseo aún no abre sus puertas</h3>
+        <h3 className="duels-tab__empty-title">Los duelos aún no comienzan</h3>
         {isOwnerOrAdmin ? (
           <>
             <p className="duels-tab__empty-text">

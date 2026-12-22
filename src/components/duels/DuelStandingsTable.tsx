@@ -26,7 +26,7 @@ export const DuelStandingsTable: React.FC<DuelStandingsTableProps> = ({ standing
           <thead>
             <tr>
               <th scope="col" className="duel-standings__th duel-standings__th--rank">#</th>
-              <th scope="col" className="duel-standings__th duel-standings__th--player">Gladiador</th>
+              <th scope="col" className="duel-standings__th duel-standings__th--player">Jugador</th>
               <th scope="col" className="duel-standings__th" title="Duelos jugados">PJ</th>
               <th scope="col" className="duel-standings__th" title="Ganados">G</th>
               <th scope="col" className="duel-standings__th" title="Empatados">E</th>

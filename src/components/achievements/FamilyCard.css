@@ -1,0 +1,156 @@
+/* ==========================================================================
+   FamilyCard.css — Tarjeta de familia de trofeos (SPEC-025 / SPEC-034 Arena / BEM)
+   Tokens only. Flat solid opaque surfaces, zero glow, zero hex.
+   ========================================================================== */
+
+.family-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  color: var(--ink-primary);
+}
+
+.family-card__header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.family-card__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink-primary);
+}
+
+.family-card__metric {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--ink-secondary);
+}
+
+/* ─── Medallas ───────────────────────────────────────────────────────── */
+
+.family-card__medals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.family-card__medal {
+  position: relative;
+  display: inline-flex;
+}
+
+.family-card__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ─── Progreso ───────────────────────────────────────────────────────── */
+
+.family-card__progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.family-card__progress-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.family-card__progress-text {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.family-card__next {
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.family-card__bar {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-inset);
+}
+
+.family-card__bar-fill {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+  background: var(--accent-turf);
+  transform-origin: left center;
+  transition: transform var(--duration-normal) var(--ease-enter);
+}
+
+.family-card__next-desc {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--ink-secondary);
+}
+
+.family-card__title {
+  margin: 0;
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-gold);
+}
+
+/* ─── Familia completa ───────────────────────────────────────────────── */
+
+.family-card--complete .family-card__bar-fill {
+  background: var(--arena-gold);
+}
+
+.family-card--complete .family-card__progress-text {
+  color: var(--ink-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .family-card__bar-fill {
+    transition: none;
+  }
+}

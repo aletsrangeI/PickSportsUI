@@ -147,7 +147,9 @@ export const TitlePicker: React.FC<TitlePickerProps> = ({
                       {TIER_LABEL[a.tier]}
                     </span>
                     <span className="title-picker__option-name">{a.titleName}</span>
-                    <span className="title-picker__option-source">{a.name}</span>
+                    <span className="title-picker__option-source">
+                      {a.family !== null ? `${a.name} · ${TIER_LABEL[a.tier]}` : a.name}
+                    </span>
                   </div>
                   {isEquipped && (
                     <span className="title-picker__option-state mono">
