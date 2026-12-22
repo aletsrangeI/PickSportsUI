@@ -8,11 +8,15 @@ import './PendingChallengesBanner.css';
 interface PendingChallengesBannerProps {
   quinielaId: number;
   weekMatches?: Match[];
+  isLoL?: boolean;
+  allowsDraw?: boolean;
 }
 
 export const PendingChallengesBanner: React.FC<PendingChallengesBannerProps> = ({
   quinielaId,
   weekMatches = [],
+  isLoL = false,
+  allowsDraw = true,
 }) => {
   const { data: response } = useGetPendingChallengesQuery(quinielaId, {
     skip: !quinielaId,
@@ -73,6 +77,8 @@ export const PendingChallengesBanner: React.FC<PendingChallengesBannerProps> = (
           onClose={() => setSelectedChallenge(null)}
           challenge={selectedChallenge}
           weekMatches={weekMatches}
+          isLoL={isLoL}
+          allowsDraw={allowsDraw}
         />
       )}
     </>

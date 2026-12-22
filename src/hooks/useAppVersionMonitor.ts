@@ -49,6 +49,8 @@ export const useAppVersionMonitor = () => {
   const isUpdateAvailableRef = useRef<boolean>(false);
   const isForceUpdateRequiredRef = useRef<boolean>(false);
   const lastCheckTimeRef = useRef<number>(0);
+  // true entre 'pagehide' y 'pageshow': la página se está abandonando, no recargar
+  const isLeavingRef = useRef<boolean>(false);
 
   const applyUpdate = useCallback(async () => {
     try {
@@ -157,10 +159,22 @@ export const useAppVersionMonitor = () => {
 
   // Monitoreo de visibilidad (móviles/PWA y cambio de pestaña)
   useEffect(() => {
+    // Al navegar a otra URL el navegador dispara 'hidden' justo después de 'pagehide'.
+    // Esa recarga cancelaría la navegación, así que no se recarga mientras la página se va.
+    // 'pageshow' (restauración desde bfcache) vuelve a habilitar el refresco.
+    const handlePageHide = () => {
+      isLeavingRef.current = true;
+    };
+
+    const handlePageShow = () => {
+      isLeavingRef.current = false;
+    };
+
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
         // Si hay una actualización disponible (no forzada), y la app va a segundo plano,
         // ejecutamos un refresco silencioso automático para que al volver esté actualizada.
+        if (isLeavingRef.current) return;
         if (isUpdateAvailableRef.current && !isForceUpdateRequiredRef.current) {
           console.info('PickSports en segundo plano con actualización pendiente: aplicando recarga silenciosa.');
           window.location.reload();
@@ -177,10 +191,14 @@ export const useAppVersionMonitor = () => {
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('focus', handleFocus);
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
     };
   }, [checkForUpdates]);
 

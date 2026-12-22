@@ -24,7 +24,7 @@ export const PickemPassModal: React.FC<PickemPassModalProps> = ({
   teams,
   rounds,
   nodes,
-  quinielaName = 'Quiniela Liga MX',
+  quinielaName = 'Mi Quiniela',
   leagueId,
   onClose,
 }) => {

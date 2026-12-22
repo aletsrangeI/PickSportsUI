@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { getMostRelevantWeekForWhatsApp } from '../../utils/weekSelection';
 import { resolveQuinielaSeason } from '../../utils/quinielaSeason';
+import { formatWeekStatus } from '../../utils/weekStatus';
 import './WhatsAppPage.css';
 
 type ReportType = 'reminder' | 'summary' | 'prizepool' | 'player';
@@ -263,7 +264,7 @@ export const WhatsAppPage: React.FC = () => {
             >
               {weeks.map((w) => (
                 <option key={w.id} value={w.id}>
-                  {w.name} ({w.status})
+                  {w.name}{formatWeekStatus(w.status) ? ` · ${formatWeekStatus(w.status)}` : ''}
                 </option>
               ))}
             </select>

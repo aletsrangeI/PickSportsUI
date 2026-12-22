@@ -35,8 +35,8 @@ export const WrappedPage: React.FC = () => {
       data && !data.isSuccess && data.message
         ? data.message
         : isError
-          ? 'No pudimos cargar tu Wrapped. Intenta de nuevo mas tarde.'
-          : 'Tu Wrapped aun no esta disponible.';
+          ? 'No pudimos cargar tu Wrapped. Intenta de nuevo más tarde.'
+          : 'Tu Wrapped aún no está disponible.';
     return (
       <div className="wrapped-page-state">
         <p className="wrapped-page-state__text">{message}</p>

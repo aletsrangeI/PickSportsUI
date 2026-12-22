@@ -12,6 +12,8 @@ interface PicksMatrixProps {
   members: QuinielaMemberPickInfo[];
   picks: PickItem[];
   currentUserMemberId?: number;
+  /** Falso en ligas sin empate (NFL, NHL, LoL): se oculta la barra Empate */
+  allowsDraw?: boolean;
 }
 
 type ViewMode = 'by-match' | 'cards' | 'matrix';
@@ -21,6 +23,7 @@ export const PicksMatrix: React.FC<PicksMatrixProps> = ({
   members,
   picks,
   currentUserMemberId,
+  allowsDraw = true,
 }) => {
   const currentUser = useSelector((state: RootState) => state.auth.user);
   const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -255,10 +258,12 @@ export const PicksMatrix: React.FC<PicksMatrixProps> = ({
                     <span className="picks-by-match__dist-label">{currentMatch.homeTeam.abbreviation}</span>
                     <span className="picks-by-match__dist-val">{currentMatchStats.homeCount}</span>
                   </div>
-                  <div className="picks-by-match__dist-item">
-                    <span className="picks-by-match__dist-label">Empate</span>
-                    <span className="picks-by-match__dist-val">{currentMatchStats.drawCount}</span>
-                  </div>
+                  {allowsDraw && (
+                    <div className="picks-by-match__dist-item">
+                      <span className="picks-by-match__dist-label">Empate</span>
+                      <span className="picks-by-match__dist-val">{currentMatchStats.drawCount}</span>
+                    </div>
+                  )}
                   <div className="picks-by-match__dist-item">
                     <span className="picks-by-match__dist-label">{currentMatch.awayTeam.abbreviation}</span>
                     <span className="picks-by-match__dist-val">{currentMatchStats.awayCount}</span>

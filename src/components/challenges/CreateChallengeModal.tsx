@@ -31,6 +31,10 @@ interface CreateChallengeModalProps {
   members: QuinielaMember[];
   currentMemberId?: number;
   weekMatches: Match[];
+  /** Liga PandaScore (LoL): los marcadores son mapas, no goles */
+  isLoL?: boolean;
+  /** Fuente: picks de la jornada (mismo dato que usa MatchPicker). Falso en NFL/NHL/LoL */
+  allowsDraw?: boolean;
 }
 
 const CHALLENGE_TYPES = [
@@ -92,8 +96,12 @@ export const CreateChallengeModal: React.FC<CreateChallengeModalProps> = ({
   members,
   currentMemberId,
   weekMatches,
+  isLoL = false,
+  allowsDraw = true,
 }) => {
   const [createChallenge, { isLoading }] = useCreateChallengeMutation();
+  const unit = isLoL ? 'mapas' : 'goles';
+  const outcomesHint = allowsDraw ? 'Local, Empate o Visita' : 'Local o Visita';
 
   const [selectedMembers, setSelectedMembers] = useState<number[]>([]);
   const [challengeType, setChallengeType] = useState<ChallengeType>('WEEKLY_RANK');
@@ -112,6 +120,15 @@ export const CreateChallengeModal: React.FC<CreateChallengeModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   if (!isOpen) return null;
+
+  // Copys que dependen de la liga: LoL (mapas) y ligas sin empate
+  const challengeTypes = CHALLENGE_TYPES.map((t) => {
+    if (t.type === 'TOTAL_GOALS' && isLoL) return { ...t, title: 'Total de Mapas' };
+    if (t.type === 'MATCH_WINNER') {
+      return { ...t, desc: `Elige un partido estelar (${outcomesHint}). Máximo 3 retados.` };
+    }
+    return t;
+  });
 
   // Filtrar miembros para no incluirse a uno mismo
   const availableMembers = members.filter((m) => m.id !== currentMemberId);
@@ -146,7 +163,7 @@ export const CreateChallengeModal: React.FC<CreateChallengeModalProps> = ({
         return;
       }
       if (!predictedWinnerAbbr) {
-        setErrorMsg('Elige tu pronóstico para el partido (Local, Empate o Visita).');
+        setErrorMsg(`Elige tu pronóstico para el partido (${outcomesHint}).`);
         return;
       }
       if (selectedMembers.length > 2) {
@@ -168,7 +185,7 @@ export const CreateChallengeModal: React.FC<CreateChallengeModalProps> = ({
 
     if (challengeType === 'TOTAL_GOALS') {
       if (predictedTotalGoals === '' || Number(predictedTotalGoals) < 0) {
-        setErrorMsg('Ingresa tu pronóstico de goles totales de la jornada.');
+        setErrorMsg(`Ingresa tu pronóstico de ${unit} totales de la jornada.`);
         return;
       }
     }
@@ -278,7 +295,7 @@ export const CreateChallengeModal: React.FC<CreateChallengeModalProps> = ({
           <div className="challenge-form-group">
             <label className="challenge-form-label">2. Tipo de Reto</label>
             <div className="challenge-type-grid">
-              {CHALLENGE_TYPES.map((t) => {
+              {challengeTypes.map((t) => {
                 const isSelected = challengeType === t.type;
                 const IconComponent = t.icon;
                 return (
@@ -410,17 +427,19 @@ export const CreateChallengeModal: React.FC<CreateChallengeModalProps> = ({
                     >
                       {selectedMatch.homeTeam.abbreviation || 'Local'}
                     </button>
-                    <button
-                      type="button"
-                      className={`challenge-match-btn ${
-                        predictedWinnerAbbr === 'EMPATE'
-                          ? 'challenge-match-btn--selected'
-                          : ''
-                      }`}
-                      onClick={() => setPredictedWinnerAbbr('EMPATE')}
-                    >
-                      EMPATE
-                    </button>
+                    {allowsDraw && (
+                      <button
+                        type="button"
+                        className={`challenge-match-btn ${
+                          predictedWinnerAbbr === 'EMPATE'
+                            ? 'challenge-match-btn--selected'
+                            : ''
+                        }`}
+                        onClick={() => setPredictedWinnerAbbr('EMPATE')}
+                      >
+                        EMPATE
+                      </button>
+                    )}
                     <button
                       type="button"
                       className={`challenge-match-btn ${
@@ -486,7 +505,7 @@ export const CreateChallengeModal: React.FC<CreateChallengeModalProps> = ({
           {challengeType === 'TOTAL_GOALS' && (
             <div className="challenge-prediction-box">
               <label className="challenge-form-label" htmlFor="goals-input">
-                Tu pronóstico de goles totales en la jornada:
+                Tu pronóstico de {unit} totales en la jornada:
               </label>
               <input
                 id="goals-input"
@@ -503,7 +522,7 @@ export const CreateChallengeModal: React.FC<CreateChallengeModalProps> = ({
                 }
               />
               <span className="challenge-form-label-hint">
-                Recuerda la regla *Price is Right*: si la suma final de goles es menor a lo que pronosticaste, ¡te pasas y quedas descalificado!
+                Recuerda la regla *Price is Right*: si la suma final de {unit} es menor a lo que pronosticaste, ¡te pasas y quedas descalificado!
               </span>
             </div>
           )}

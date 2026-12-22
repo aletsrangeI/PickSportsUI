@@ -373,7 +373,9 @@ export const FixturesPage: React.FC = () => {
           <AlertCircle size={18} color="#f59e0b" style={{ flexShrink: 0, marginTop: '2px' }} />
           <span>
             Esta jornada tiene <strong>{postponedCount} partido{postponedCount > 1 ? 's' : ''} pospuesto{postponedCount > 1 ? 's' : ''}</strong>.
-            {' '}Estos partidos <strong>no cuentan como empate</strong> y serán evaluados cuando se jueguen.
+            {' '}{isPandaScoreLeague
+              ? 'Estos partidos se evaluarán cuando se jueguen.'
+              : <>Estos partidos <strong>no cuentan como empate</strong> y serán evaluados cuando se jueguen.</>}
           </span>
         </div>
       )}

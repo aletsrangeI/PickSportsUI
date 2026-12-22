@@ -23,7 +23,7 @@ export const LiguillaRouteGuard: React.FC<LiguillaRouteGuardProps> = ({ children
     return (
       <div className="liguilla-loading-state">
         <div className="liguilla-spinner" />
-        <p>Cargando Liguilla...</p>
+        <p>Cargando Pick'em...</p>
       </div>
     );
   }

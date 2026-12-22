@@ -650,7 +650,7 @@ export const BulletinPage: React.FC = () => {
                           {challenge.challengeType === 'MATCH_WINNER' && <><Swords size={13} color="#f97316" /><span>Directo al Partido</span></>}
                           {challenge.challengeType === 'EXACT_SCORE' && <><Target size={13} color="#ec4899" /><span>Marcador Exacto</span></>}
                           {challenge.challengeType === 'SUDDEN_DEATH' && <><Skull size={13} color="#94a3b8" /><span>Muerte Súbita</span></>}
-                          {challenge.challengeType === 'TOTAL_GOALS' && <><CircleDot size={13} color="#10b981" /><span>Total de Goles</span></>}
+                          {challenge.challengeType === 'TOTAL_GOALS' && <><CircleDot size={13} color="#10b981" /><span>{isPandaScore ? 'Total de Mapas' : 'Total de Goles'}</span></>}
                         </span>
                         <span className="bulletin-challenge-card__mode" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                           {challenge.payoutMode === 'WINNER_TAKES_ALL' ? (
@@ -680,7 +680,7 @@ export const BulletinPage: React.FC = () => {
                             <strong>¡Nadie le atinó!</strong>
                             <p>
                               {challenge.resolutionSummary ||
-                                'Todos los participantes fallaron su pronóstico o se pasaron de goles.'}
+                                `Todos los participantes fallaron su pronóstico o se pasaron de ${isPandaScore ? 'mapas' : 'goles'}.`}
                             </p>
                           </div>
                         </div>

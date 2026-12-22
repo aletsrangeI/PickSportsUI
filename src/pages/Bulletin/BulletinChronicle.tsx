@@ -9,6 +9,7 @@ import {
   Share2,
   Cpu,
 } from 'lucide-react';
+import { toWhatsAppText } from '../../utils/whatsappFormat';
 
 interface BulletinChronicleProps {
   headline?: string | null;
@@ -63,7 +64,8 @@ export const BulletinChronicle: React.FC<BulletinChronicleProps> = ({
   const handleCopyWhatsApp = () => {
     if (!chronicle) return;
     const copyTitle = weekLabel ? `Crónica · ${weekLabel}` : `Crónica de ${weekText}`;
-    const textToCopy = `📰 *${headline || copyTitle}*\n\n${chronicle}`;
+    // Markdown → formato WhatsApp (negrita *x*, cursiva _x_, viñetas •)
+    const textToCopy = toWhatsAppText(`📰 **${headline || copyTitle}**\n\n${chronicle}`);
     navigator.clipboard
       .writeText(textToCopy)
       .then(() => {

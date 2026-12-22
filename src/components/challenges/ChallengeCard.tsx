@@ -28,10 +28,16 @@ interface ChallengeCardProps {
   currentMemberId?: number;
   isOwnerOrAdmin?: boolean;
   onRespond?: (challenge: Challenge) => void;
+  /** Liga PandaScore (LoL): los marcadores son mapas, no goles */
+  isLoL?: boolean;
 }
 
 /** Configuración clara de criterios de victoria en lenguaje humano */
-function getChallengeCriteria(type: string, matchLabel?: string | null): {
+function getChallengeCriteria(
+  type: string,
+  matchLabel: string | null | undefined,
+  isLoL: boolean
+): {
   title: string;
   description: string;
   Icon: React.ElementType;
@@ -66,14 +72,18 @@ function getChallengeCriteria(type: string, matchLabel?: string | null): {
         title: 'Marcador exacto',
         description: matchLabel
           ? `Acierta el marcador exacto de ${matchLabel}.`
-          : 'Acierta los goles exactos del encuentro.',
+          : isLoL
+            ? 'Acierta el marcador exacto de mapas del encuentro.'
+            : 'Acierta los goles exactos del encuentro.',
         Icon: Target,
         color: '#ec4899',
       };
     case 'TOTAL_GOALS':
       return {
-        title: 'Total de goles (Sin pasarse)',
-        description: 'Quien más se acerque a los goles totales sin pasarse.',
+        title: isLoL ? 'Total de mapas (Sin pasarse)' : 'Total de goles (Sin pasarse)',
+        description: isLoL
+          ? 'Quien más se acerque al total de mapas sin pasarse.'
+          : 'Quien más se acerque a los goles totales sin pasarse.',
         Icon: CircleDot,
         color: '#10b981',
       };
@@ -122,12 +132,15 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
   currentMemberId,
   isOwnerOrAdmin = false,
   onRespond,
+  isLoL = false,
 }) => {
   const [settleDebt, { isLoading: isSettling }] = useSettleChallengeDebtMutation();
   const [cancelChallenge, { isLoading: isCancelling }] = useCancelChallengeMutation();
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  const criteria = getChallengeCriteria(challenge.challengeType, challenge.targetMatchLabel);
+  // En LoL los marcadores son mapas; en el resto de ligas, goles
+  const unit = isLoL ? 'mapas' : 'goles';
+  const criteria = getChallengeCriteria(challenge.challengeType, challenge.targetMatchLabel, isLoL);
   const payout = getPayoutModeInfo(challenge.payoutMode);
 
   // Participantes organizados
@@ -288,7 +301,7 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
           <div className="challenge-card__thermometer-goals">
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
               <CircleDot size={13} color="#10b981" />
-              <span>Goles acumulados en la jornada:</span>
+              <span>{isLoL ? 'Mapas' : 'Goles'} acumulados en la jornada:</span>
             </span>
             <strong>{currentGoals}</strong>
           </div>
@@ -405,7 +418,7 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
                           {p.predictedTotalGoals !== null &&
                             p.predictedTotalGoals !== undefined && (
                               <span className="challenge-card__pick-pill">
-                                Predijo: <strong>{p.predictedTotalGoals} goles</strong>
+                                Predijo: <strong>{p.predictedTotalGoals} {unit}</strong>
                               </span>
                             )}
 
@@ -492,7 +505,7 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
             <strong>¡Nadie le atinó!</strong>
             <p>
               {challenge.resolutionSummary ||
-                'Todos los participantes fallaron su pronóstico o se pasaron de goles.'}
+                `Todos los participantes fallaron su pronóstico o se pasaron de ${unit}.`}
             </p>
           </div>
         </div>

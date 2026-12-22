@@ -12,6 +12,7 @@ import {
   useGetAwardsQuery,
   useScoreWeekMutation,
   useGetEventStandingsQuery,
+  useGetPicksQuery,
   useGetEventRoundsQuery,
   useGetLiguillaOverviewQuery,
   useGetWeekChallengesQuery,
@@ -20,7 +21,7 @@ import {
 import { StandingsTable } from './StandingsTable';
 import { useIsPandaScoreLeague } from '../../hooks/useIsPandaScoreLeague';
 import { Trophy, Award, Info, CheckCircle2, AlertCircle, RefreshCw, Flame, Swords, Plus, Mail, Shield, Crown } from 'lucide-react';
-import { AWARD_META } from '../Awards/AwardsPage';
+import { AWARD_META, FOOTBALL_ONLY_AWARD_TYPES } from '../Awards/AwardsPage';
 import { UserAvatar } from '../../components/common/UserAvatar';
 import {
   getMostRelevantWeekForStandings,
@@ -36,6 +37,7 @@ import { ChampionsHall } from '../../components/champions/ChampionsHall';
 import { ChampionsAccessCard } from '../../components/champions/ChampionsAccessCard';
 import { useChampionsHall } from '../../hooks/useChampionsHall';
 import { resolveQuinielaSeason } from '../../utils/quinielaSeason';
+import { formatWeekStatus } from '../../utils/weekStatus';
 import type { Challenge } from '../../types';
 import '../Awards/AwardsPage.css';
 import './StandingsPage.css';
@@ -155,22 +157,6 @@ export const StandingsPage: React.FC = () => {
     }
   }, [activeQuiniela, seasonsLoading, championsLoading, championsAvailable, mainTab]);
 
-  const formatWeekStatus = (status?: string | null): string => {
-    switch (status?.toUpperCase()) {
-      case 'SCORED':
-        return 'Finalizada';
-      case 'LOCKED':
-      case 'IN_PROGRESS':
-        return 'En Juego';
-      case 'PUBLISHED':
-        return 'Abierta';
-      case 'DRAFT':
-        return 'Próxima';
-      default:
-        return '';
-    }
-  };
-
   const { data: weeksData } = useGetWeeksBySeasonQuery(selectedSeasonId!, {
     skip: !selectedSeasonId || isCustomEvents,
   });
@@ -222,7 +208,10 @@ export const StandingsPage: React.FC = () => {
   const [scoreWeek, { isLoading: scoringWeek }] = useScoreWeekMutation();
 
   const standingsData = standingsResponse?.data;
-  const awards = awardsResponse?.data ?? [];
+  // En LoL no se muestran Humillado, Somnífero ni Empate Fallido (ni aunque haya ganadores)
+  const awards = (awardsResponse?.data ?? []).filter(
+    (a) => !(isPandaScore && FOOTBALL_ONLY_AWARD_TYPES.has(a.awardType))
+  );
   const currentWeek = weeks.find((w) => w.id === selectedWeekId);
   const isWeekAlreadyScored = currentWeek?.status?.toUpperCase() === 'SCORED';
   const isWeekLocked =
@@ -245,6 +234,12 @@ export const StandingsPage: React.FC = () => {
     skip: !selectedWeekId,
   });
   const weekMatches = matchesResponse?.data || [];
+  // Empate: mismo dato que usa MatchPicker (allowsDraw de los picks de la jornada); misma caché RTK
+  const { data: challengePicksResponse } = useGetPicksQuery(
+    { quinielaId, weekId: selectedWeekId! },
+    { skip: !quinielaId || !selectedWeekId || isCustomEvents || mainTab !== 'challenges' }
+  );
+  const allowsDraw = challengePicksResponse?.data?.allowsDraw ?? true;
 
   const {
     data: weekChallengesResponse,
@@ -953,6 +948,7 @@ export const StandingsPage: React.FC = () => {
                     currentMemberId={currentMember?.id}
                     isOwnerOrAdmin={isOwnerOrAdmin}
                     onRespond={(ch) => setRespondingChallenge(ch)}
+                    isLoL={isPandaScore}
                   />
                 ))}
               </div>
@@ -1033,6 +1029,7 @@ export const StandingsPage: React.FC = () => {
                     currentMemberId={currentMember?.id}
                     isOwnerOrAdmin={isOwnerOrAdmin}
                     onRespond={(ch) => setRespondingChallenge(ch)}
+                    isLoL={isPandaScore}
                   />
                 ))}
               </div>
@@ -1051,6 +1048,8 @@ export const StandingsPage: React.FC = () => {
           members={quinielaMembers}
           currentMemberId={currentMember?.id}
           weekMatches={weekMatches}
+          isLoL={isPandaScore}
+          allowsDraw={allowsDraw}
         />
       )}
 
@@ -1060,6 +1059,8 @@ export const StandingsPage: React.FC = () => {
           onClose={() => setRespondingChallenge(null)}
           challenge={respondingChallenge}
           weekMatches={weekMatches}
+          isLoL={isPandaScore}
+          allowsDraw={allowsDraw}
         />
       )}
     </div>

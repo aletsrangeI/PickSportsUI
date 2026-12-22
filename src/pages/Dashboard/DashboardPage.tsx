@@ -371,6 +371,8 @@ export const DashboardPage: React.FC = () => {
             <PendingChallengesBanner
               quinielaId={quiniela.id}
               weekMatches={matches}
+              isLoL={isPandaScoreLeague}
+              allowsDraw={allowsDraw}
             />
           )}
 
@@ -780,6 +782,7 @@ export const DashboardPage: React.FC = () => {
               members={pickMembers}
               picks={allPicks}
               currentUserMemberId={effectiveCurrentUserMemberId}
+              allowsDraw={allowsDraw}
             />
           )}
         </div>
