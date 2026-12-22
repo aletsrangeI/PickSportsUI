@@ -2,9 +2,9 @@ import React, { useState, useMemo, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../store';
 import type { Match, PickItem, QuinielaMemberPickInfo } from '../../types';
-import { Bot, Check, X, Shield, Table as TableIcon, Layers, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
+import { SegmentedControl } from 'glisse';
+import { Bot, Check, X, Shield, ChevronLeft, ChevronRight } from 'lucide-react';
 import { UserAvatar } from '../common/UserAvatar';
-import { LiquidGlass } from '@sohumsuthar/liquid-glass';
 import './PicksMatrix.css';
 
 interface PicksMatrixProps {
@@ -95,50 +95,17 @@ export const PicksMatrix: React.FC<PicksMatrixProps> = ({
     <div className="picks-matrix-wrapper">
       {/* ─── Selector de Vista (Ideal para teléfonos) ───────────────────────── */}
       <div className="picks-matrix-toolbar">
-        <LiquidGlass 
-          className="picks-matrix-view-switcher" 
-          contentClassName="picks-matrix-view-switcher-content"
-          macro={true}
-          variant="clear"
-          role="tablist" 
+        <SegmentedControl
+          size="sm"
           aria-label="Modalidad de vista"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={viewMode === 'by-match'}
-            className={`picks-matrix-view-btn ${viewMode === 'by-match' ? 'picks-matrix-view-btn--active' : ''}`}
-            onClick={() => setViewMode('by-match')}
-            title="Ver pronósticos partido a partido sin scroll horizontal"
-          >
-            <Calendar size={15} />
-            <span>Por Partido</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={viewMode === 'cards'}
-            className={`picks-matrix-view-btn ${viewMode === 'cards' ? 'picks-matrix-view-btn--active' : ''}`}
-            onClick={() => setViewMode('cards')}
-            title="Ver tarjetas individuales por participante"
-          >
-            <Layers size={15} />
-            <span>Por Rival</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={viewMode === 'matrix'}
-            className={`picks-matrix-view-btn ${viewMode === 'matrix' ? 'picks-matrix-view-btn--active' : ''}`}
-            onClick={() => setViewMode('matrix')}
-            title="Ver tabla completa de matriz"
-          >
-            <TableIcon size={15} />
-            <span>Tabla Matriz</span>
-          </button>
-        </LiquidGlass>
+          value={viewMode}
+          onValueChange={(v) => setViewMode(v as ViewMode)}
+          items={[
+            { value: 'by-match', label: 'Por Partido' },
+            { value: 'cards', label: 'Por Rival' },
+            { value: 'matrix', label: 'Tabla Matriz' },
+          ]}
+        />
 
         {/* Controles de flecha rápida si estamos en modo tabla */}
         {viewMode === 'matrix' && (
@@ -151,7 +118,7 @@ export const PicksMatrix: React.FC<PicksMatrixProps> = ({
               title="Desplazar partidos a la izquierda"
               aria-label="Desplazar a la izquierda"
             >
-              <ChevronLeft size={16} />
+              <ChevronLeft size={16} aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -160,7 +127,7 @@ export const PicksMatrix: React.FC<PicksMatrixProps> = ({
               title="Desplazar partidos a la derecha"
               aria-label="Desplazar a la derecha"
             >
-              <ChevronRight size={16} />
+              <ChevronRight size={16} aria-hidden="true" />
             </button>
           </div>
         )}
@@ -196,7 +163,7 @@ export const PicksMatrix: React.FC<PicksMatrixProps> = ({
                     </span>
                   )}
                   {isLive && (
-                    <span className="picks-by-match__pill-live">● EN VIVO</span>
+                    <span className="picks-by-match__pill-live"><span className="status-dot status-dot--live" aria-hidden="true" /> EN VIVO</span>
                   )}
                   {!isFinished && !isLive && (
                     <span className="picks-by-match__pill-status">vs</span>
@@ -227,7 +194,7 @@ export const PicksMatrix: React.FC<PicksMatrixProps> = ({
                     <div className="picks-by-match__score picks-by-match__score--live">
                       {currentMatch.homeScore} - {currentMatch.awayScore}
                     </div>
-                    <span className="picks-matrix__live-dot">● EN VIVO</span>
+                    <span className="picks-matrix__live-dot"><span className="status-dot status-dot--live" aria-hidden="true" /> EN VIVO</span>
                   </>
                 ) : (
                   <>
@@ -305,7 +272,7 @@ export const PicksMatrix: React.FC<PicksMatrixProps> = ({
                         {isCurrentUser && <span className="picks-matrix__you-tag">(Tú)</span>}
                         {member.role === 'OWNER' && (
                           <span className="badge badge--accent picks-matrix__role-badge">
-                            <Shield size={10} /> Creador
+                            <Shield size={10} aria-hidden="true" /> Creador
                           </span>
                         )}
                       </div>
@@ -328,12 +295,12 @@ export const PicksMatrix: React.FC<PicksMatrixProps> = ({
                             className="picks-matrix__autofill-icon"
                             title="Pronóstico generado aleatoriamente (Autollenado seguro)"
                           >
-                            <Bot size={13} />
+                            <Bot size={13} aria-hidden="true" />
                           </span>
                         )}
                         {isFinished && hasWinner && (
                           <span className="picks-matrix__hit-icon">
-                            {isWinnerMatch ? <Check size={13} /> : <X size={13} />}
+                            {isWinnerMatch ? <Check size={13} aria-hidden="true" /> : <X size={13} aria-hidden="true" />}
                           </span>
                         )}
                       </div>
@@ -355,7 +322,7 @@ export const PicksMatrix: React.FC<PicksMatrixProps> = ({
               onClick={() => setSelectedMatchIndex((curr) => Math.max(0, curr - 1))}
               aria-label="Partido anterior"
             >
-              <ChevronLeft size={16} />
+              <ChevronLeft size={16} aria-hidden="true" />
               <span>Anterior</span>
             </button>
             <span className="picks-by-match__nav-index">
@@ -369,7 +336,7 @@ export const PicksMatrix: React.FC<PicksMatrixProps> = ({
               aria-label="Siguiente partido"
             >
               <span>Siguiente</span>
-              <ChevronRight size={16} />
+              <ChevronRight size={16} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -405,7 +372,7 @@ export const PicksMatrix: React.FC<PicksMatrixProps> = ({
                         {isCurrentUser && <span className="picks-matrix__you-tag">(Tú)</span>}
                         {member.role === 'OWNER' && (
                           <span className="badge badge--accent picks-matrix__role-badge">
-                            <Shield size={10} /> Creador
+                            <Shield size={10} aria-hidden="true" /> Creador
                           </span>
                         )}
                       </div>
@@ -443,8 +410,8 @@ export const PicksMatrix: React.FC<PicksMatrixProps> = ({
                         <span className="picks-member-card__pick-val">
                           {pick ? pick.pickAbbr : '-'}
                         </span>
-                        {isHit && <Check size={11} className="picks-member-card__icon" />}
-                        {isMiss && <X size={11} className="picks-member-card__icon" />}
+                        {isHit && <Check size={11} className="picks-member-card__icon" aria-hidden="true" />}
+                        {isMiss && <X size={11} className="picks-member-card__icon" aria-hidden="true" />}
                       </div>
                     );
                   })}
@@ -478,7 +445,7 @@ export const PicksMatrix: React.FC<PicksMatrixProps> = ({
                       </div>
                     )}
                     {m.statusState === 'in' && (
-                      <span className="picks-matrix__live-dot">● EN VIVO</span>
+                      <span className="picks-matrix__live-dot"><span className="status-dot status-dot--live" aria-hidden="true" /> EN VIVO</span>
                     )}
                   </th>
                 ))}
@@ -513,7 +480,7 @@ export const PicksMatrix: React.FC<PicksMatrixProps> = ({
                           </span>
                           {member.role === 'OWNER' && (
                             <span className="badge badge--accent picks-matrix__role-badge">
-                              <Shield size={10} /> Creador
+                              <Shield size={10} aria-hidden="true" /> Creador
                             </span>
                           )}
                         </div>
@@ -548,12 +515,12 @@ export const PicksMatrix: React.FC<PicksMatrixProps> = ({
                                   className="picks-matrix__autofill-icon"
                                   title="Pronóstico generado aleatoriamente (Autollenado seguro)"
                                 >
-                                  <Bot size={12} />
+                                  <Bot size={12} aria-hidden="true" />
                                 </span>
                               )}
                               {isFinished && hasWinner && (
                                 <span className="picks-matrix__hit-icon">
-                                  {isWinnerMatch ? <Check size={12} /> : <X size={12} />}
+                                  {isWinnerMatch ? <Check size={12} aria-hidden="true" /> : <X size={12} aria-hidden="true" />}
                                 </span>
                               )}
                             </div>

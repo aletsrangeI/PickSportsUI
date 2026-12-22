@@ -1,17 +1,20 @@
-/* ---- Contenedor con acciones ---- */
+/* ==========================================================================
+   WrappedShareCard.css — Tarjeta 9:16 opaca para html-to-image
+   SPEC-034 — Pure CSS / BEM (Flat Opaque Surface, Zero Neon)
+   ========================================================================== */
+
 .wrapped-share {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-sm);
+  justify-content: center;
+  gap: var(--space-3);
   width: 100%;
   height: 100%;
-  justify-content: center;
 }
 
 .wrapped-share__preview {
-  /* escala la tarjeta 360x640 para que quepa en el visor sin alterar su tamano de exportacion */
-  --fit: min(1, calc((100dvh - 230px - var(--safe-area-top) - var(--safe-area-bottom)) / 640));
+  --fit: min(1, calc((100dvh - 260px - var(--safe-top) - var(--safe-bottom)) / 640));
   width: calc(360px * var(--fit));
   height: calc(640px * var(--fit));
   flex: none;
@@ -20,57 +23,31 @@
 .wrapped-share__preview > .wrapped-card {
   transform: scale(var(--fit));
   transform-origin: top left;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 
 .wrapped-share__actions {
   display: flex;
-  gap: var(--space-xs);
+  align-items: center;
+  gap: var(--space-2);
   width: min(360px, 100%);
 }
 
 .wrapped-share__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-xs);
-  height: 48px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: var(--radius-full);
-  font: 700 0.98rem var(--font-family-sans);
-  color: #fff;
-  cursor: pointer;
-  transition: transform var(--transition-fast), opacity var(--transition-fast);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-.wrapped-share__btn:active {
-  transform: scale(0.97);
-}
-
-.wrapped-share__btn:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-
-.wrapped-share__btn--primary {
   flex: 1;
-  background: #fff;
-  color: #0d1117;
-  border-color: #fff;
+  min-height: 44px;
 }
 
-.wrapped-share__btn--ghost {
-  width: 48px;
-  background: rgba(255, 255, 255, 0.14);
+.wrapped-share__download {
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
 }
 
 .wrapped-share__message {
-  margin: 0;
-  min-height: 1.2em;
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.8);
+  min-height: 1.25em;
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+  text-align: center;
 }
 
 .wrapped-share__spin {
@@ -83,169 +60,161 @@
   }
 }
 
-/* ---- Tarjeta 9:16 (360x640, exportada x3 = 1080x1920) ---- */
 .wrapped-card {
-  --wrapped-theme: #10b981;
+  --wrapped-theme: var(--arena-gold);
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 28px 24px 22px;
-  border-radius: 28px;
-  color: #fff;
-  font-family: var(--font-family-sans);
-  background:
-    radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--wrapped-theme) 55%, transparent) 0%, transparent 70%),
-    linear-gradient(170deg, #0d1117 0%, color-mix(in srgb, var(--wrapped-theme) 28%, #0d1117) 100%);
-  box-sizing: border-box;
-}
-
-.wrapped-card__glow {
-  position: absolute;
-  width: 260px;
-  height: 260px;
-  border-radius: 50%;
-  filter: blur(50px);
-  opacity: 0.45;
-  background: var(--wrapped-theme);
-  pointer-events: none;
-}
-
-.wrapped-card__glow--top {
-  top: -90px;
-  right: -80px;
-}
-
-.wrapped-card__glow--bottom {
-  bottom: -110px;
-  left: -90px;
-  opacity: 0.3;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
 }
 
 .wrapped-card__header {
-  position: relative;
+  width: 100%;
+  padding: var(--space-5) var(--space-6);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
+  text-align: center;
+  background: var(--arena-gold);
+  color: var(--ink-on-gold);
 }
 
 .wrapped-card__brand {
-  font: 800 0.72rem var(--font-family-heading);
-  letter-spacing: 0.22em;
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--ink-on-gold);
 }
 
 .wrapped-card__season {
-  font-size: 0.85rem;
+  position: relative;
+  z-index: 1;
+  font-size: var(--text-sm);
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--ink-on-gold);
+  opacity: 0.86;
 }
 
 .wrapped-card__hero {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  margin-top: 26px;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  padding: 0 var(--space-6);
 }
 
 .wrapped-card__avatar-ring {
-  padding: 4px;
-  border-radius: 50%;
-  background: conic-gradient(from 200deg, #fff, var(--wrapped-theme), #fff);
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--wrapped-theme);
+  background: var(--bg-surface);
 }
 
 .wrapped-card__name {
-  margin: 8px 0 0;
-  font: 800 1.45rem var(--font-family-heading);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
   text-align: center;
-  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+  margin-top: var(--space-1);
 }
 
 .wrapped-card__position {
-  margin: 0;
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .wrapped-card__position-number {
-  font: 800 3.6rem/1 var(--font-family-heading);
-  font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, #fff, color-mix(in srgb, var(--wrapped-theme) 60%, #fff));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-size: 3.25rem;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--arena-gold);
 }
 
 .wrapped-card__position-total {
-  font-size: 0.95rem;
-  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
 }
 
 .wrapped-card__archetype {
-  position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 18px;
-  padding: 10px 18px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.26);
-}
-
-.wrapped-card__archetype-emoji {
-  font-size: 1.4rem;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  color: var(--ink-gold);
 }
 
 .wrapped-card__archetype-title {
-  font-weight: 800;
-  font-size: 1rem;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink-primary);
 }
 
 .wrapped-card__stats {
-  position: relative;
   list-style: none;
-  margin: 22px 0 0;
-  padding: 0;
+  margin: var(--space-5) 0 0;
+  padding: 0 var(--space-6);
   width: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .wrapped-card__stat {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: var(--space-3);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
 }
 
 .wrapped-card__stat-value {
-  font: 800 1.5rem/1.1 var(--font-family-heading);
-  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink-primary);
 }
 
 .wrapped-card__stat-label {
-  font-size: 0.72rem;
+  font-size: var(--text-micro);
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.65);
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
 }
 
 .wrapped-card__footer {
-  position: relative;
   margin-top: auto;
-  font-size: 0.7rem;
-  letter-spacing: 0.2em;
+  width: 100%;
+  padding: var(--space-3) var(--space-6);
+  border-top: 1px solid var(--border-subtle);
+  text-align: center;
+  font-size: var(--text-micro);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-share__spin {
+    animation: none;
+  }
 }

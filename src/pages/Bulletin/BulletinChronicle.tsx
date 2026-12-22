@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import {
-  Sparkles,
-  Newspaper,
-  RefreshCw,
-  Pencil,
   Check,
-  X,
-  Share2,
   Cpu,
+  Newspaper,
+  Pencil,
+  PenLine,
+  RefreshCw,
+  Share2,
+  X,
 } from 'lucide-react';
 
 interface BulletinChronicleProps {
@@ -33,7 +33,6 @@ interface BulletinChronicleProps {
 export const BulletinChronicle: React.FC<BulletinChronicleProps> = ({
   headline,
   chronicle,
-  generatedByAi,
   narrativeModel,
   weekNumber,
   isOwnerOrAdmin,
@@ -53,12 +52,12 @@ export const BulletinChronicle: React.FC<BulletinChronicleProps> = ({
 
   const handleCopyWhatsApp = () => {
     if (!chronicle) return;
-    const textToCopy = `📰 *${headline || `Crónica de la Jornada ${weekNumber}`}*\n\n${chronicle}`;
+    const textToCopy = `*${headline || `Crónica de la Jornada ${weekNumber}`}*\n\n${chronicle}`;
     navigator.clipboard
       .writeText(textToCopy)
       .then(() => {
         setCopied(true);
-        setTimeout(() => setCopied(false), 2500);
+        window.setTimeout(() => setCopied(false), 2500);
       })
       .catch((err) => console.error('Error al copiar crónica:', err));
   };
@@ -98,7 +97,22 @@ export const BulletinChronicle: React.FC<BulletinChronicleProps> = ({
       }
 
       const lines = trimmed.split('\n').map((l) => l.trim()).filter(Boolean);
-      const isBulletList = lines.length > 0 && lines.every((l) => l.startsWith('- ') || l.startsWith('* '));
+      const isBlockquote = lines.length > 0 && lines.every((l) => l.startsWith('> '));
+      if (isBlockquote) {
+        return (
+          <blockquote key={idx} className="bulletin-chronicle__quote">
+            {lines.map((line, lIdx) => (
+              <React.Fragment key={lIdx}>
+                {lIdx > 0 && <br />}
+                {renderInlineMarkdown(line.replace(/^>\s+/, ''))}
+              </React.Fragment>
+            ))}
+          </blockquote>
+        );
+      }
+
+      const isBulletList =
+        lines.length > 0 && lines.every((l) => l.startsWith('- ') || l.startsWith('* '));
 
       if (isBulletList) {
         return (
@@ -126,30 +140,30 @@ export const BulletinChronicle: React.FC<BulletinChronicleProps> = ({
   };
 
   return (
-    <section className="bulletin-paper__section bulletin-chronicle" aria-label="Crónica de la Jornada">
+    <section className="bulletin-section bulletin-chronicle" aria-label="Crónica de la Jornada">
       <div className="bulletin-chronicle__top-bar">
-        <div className="bulletin-chronicle__tags">
-          <span className="bulletin-chronicle__tag bulletin-chronicle__tag--primary">
-            <Newspaper size={13} strokeWidth={2.5} />
-            Crónica de la Jornada
-          </span>
-        </div>
+        <span className="telemetry-tag telemetry-tag--arena">
+          <Newspaper size={12} strokeWidth={1.75} aria-hidden="true" />
+          Crónica de la Jornada
+        </span>
 
         <div className="bulletin-chronicle__actions">
           {chronicle && !isEditing && (
             <button
               type="button"
-              className="bulletin-chronicle__btn bulletin-chronicle__btn--copy"
+              className="btn btn--secondary btn--sm"
               onClick={handleCopyWhatsApp}
               title="Copiar texto para compartir en WhatsApp"
             >
               {copied ? (
                 <>
-                  <Check size={13} strokeWidth={2.5} /> Copiado
+                  <Check size={14} strokeWidth={1.75} aria-hidden="true" />
+                  Copiado
                 </>
               ) : (
                 <>
-                  <Share2 size={13} strokeWidth={2} /> WhatsApp
+                  <Share2 size={14} strokeWidth={1.75} aria-hidden="true" />
+                  Copiar texto
                 </>
               )}
             </button>
@@ -159,21 +173,27 @@ export const BulletinChronicle: React.FC<BulletinChronicleProps> = ({
             <>
               <button
                 type="button"
-                className="bulletin-chronicle__btn bulletin-chronicle__btn--regen"
+                className="btn btn--ghost btn--sm"
                 onClick={onRegenerate}
                 disabled={isRegenerating}
-                title="Regenerar la crónica con Gemini"
+                title="Regenerar la crónica automáticamente"
               >
-                <RefreshCw size={13} strokeWidth={2} className={isRegenerating ? 'animate-spin' : ''} />
-                {isRegenerating ? 'Generando...' : 'Regenerar con IA'}
+                <RefreshCw
+                  size={14}
+                  strokeWidth={1.75}
+                  className={isRegenerating ? 'bulletin-spin' : ''}
+                  aria-hidden="true"
+                />
+                {isRegenerating ? 'Generando...' : 'Regenerar'}
               </button>
               <button
                 type="button"
-                className="bulletin-chronicle__btn bulletin-chronicle__btn--edit"
+                className="btn btn--ghost btn--sm"
                 onClick={onStartEdit}
                 title="Editar titular y crónica manualmente"
               >
-                <Pencil size={13} strokeWidth={2} /> Editar
+                <Pencil size={14} strokeWidth={1.75} aria-hidden="true" />
+                Editar
               </button>
             </>
           )}
@@ -182,29 +202,29 @@ export const BulletinChronicle: React.FC<BulletinChronicleProps> = ({
 
       {isEditing ? (
         <div className="bulletin-chronicle__editor">
-          <div className="bulletin-chronicle__input-group">
-            <label className="bulletin-chronicle__label" htmlFor="chronicle-headline-input">
+          <div className="form-group">
+            <label className="form-group__label" htmlFor="chronicle-headline-input">
               Titular de Portada
             </label>
             <input
               id="chronicle-headline-input"
               type="text"
-              className="bulletin-chronicle__input"
+              className="form-group__input"
               maxLength={250}
               value={headlineDraft}
               onChange={(e) => onChangeHeadlineDraft(e.target.value)}
-              placeholder="Ej: Masacre en la Jornada: Dani reina en el caos..."
+              placeholder="Ej: Caos en la Jornada: el líder resiste..."
             />
           </div>
 
-          <div className="bulletin-chronicle__input-group">
-            <label className="bulletin-chronicle__label" htmlFor="chronicle-textarea">
-              Cuerpo de la Crónica (soporta **negritas** y saltos de párrafo)
+          <div className="form-group">
+            <label className="form-group__label" htmlFor="chronicle-textarea">
+              Cuerpo de la Crónica (**negritas**, &gt; citas, saltos de párrafo)
             </label>
             <textarea
               id="chronicle-textarea"
-              className="bulletin-chronicle__textarea"
-              rows={8}
+              className="form-group__textarea bulletin-chronicle__textarea"
+              rows={9}
               value={chronicleDraft}
               onChange={(e) => onChangeChronicleDraft(e.target.value)}
               placeholder="Escribe o afina la crónica deportiva..."
@@ -214,19 +234,21 @@ export const BulletinChronicle: React.FC<BulletinChronicleProps> = ({
           <div className="bulletin-chronicle__editor-actions">
             <button
               type="button"
-              className="bulletin-chronicle__btn bulletin-chronicle__btn--save"
-              onClick={onSaveEdit}
-              disabled={isSaving}
-            >
-              <Check size={14} strokeWidth={2.5} /> {isSaving ? 'Guardando...' : 'Guardar Crónica'}
-            </button>
-            <button
-              type="button"
-              className="bulletin-chronicle__btn bulletin-chronicle__btn--cancel"
+              className="btn btn--ghost btn--sm"
               onClick={onCancelEdit}
               disabled={isSaving}
             >
-              <X size={14} strokeWidth={2.5} /> Cancelar
+              <X size={14} strokeWidth={1.75} aria-hidden="true" />
+              Cancelar
+            </button>
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={onSaveEdit}
+              disabled={isSaving}
+            >
+              <Check size={14} strokeWidth={1.75} aria-hidden="true" />
+              {isSaving ? 'Guardando...' : 'Guardar Crónica'}
             </button>
           </div>
         </div>
@@ -239,8 +261,8 @@ export const BulletinChronicle: React.FC<BulletinChronicleProps> = ({
             {renderFormattedParagraphs(chronicle)}
           </div>
           {narrativeModel && (
-            <footer className="bulletin-chronicle__footer">
-              <Cpu size={12} strokeWidth={2} />
+            <footer className="bulletin-chronicle__footer mono">
+              <Cpu size={12} strokeWidth={1.75} aria-hidden="true" />
               <span>Edición generada por {narrativeModel}</span>
             </footer>
           )}
@@ -251,11 +273,12 @@ export const BulletinChronicle: React.FC<BulletinChronicleProps> = ({
           {isOwnerOrAdmin && (
             <button
               type="button"
-              className="bulletin-chronicle__btn bulletin-chronicle__btn--regen"
+              className="btn btn--primary btn--sm"
               onClick={onRegenerate}
               disabled={isRegenerating}
             >
-              <Sparkles size={14} /> {isRegenerating ? 'Generando...' : 'Generar Crónica con IA'}
+              <PenLine size={14} strokeWidth={1.75} aria-hidden="true" />
+              {isRegenerating ? 'Generando...' : 'Generar Crónica'}
             </button>
           )}
         </div>

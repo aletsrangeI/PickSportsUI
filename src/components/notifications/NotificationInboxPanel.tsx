@@ -1,8 +1,7 @@
-import React, { useId, useRef } from 'react';
+import React from 'react';
 import {
   AlarmClock,
   AlertCircle,
-  Bell,
   CalendarCheck,
   CheckCheck,
   Clapperboard,
@@ -11,13 +10,13 @@ import {
   Megaphone,
   Trophy,
   Users,
-  X,
   Zap,
   type LucideIcon,
 } from 'lucide-react';
 import type { NotificationInboxDayGroup } from '../../hooks/useNotificationInbox';
 import type { NotificationInboxItemDto } from '../../types';
 import { parseUtcDate } from '../../utils/dateUtils';
+import { GlisseModal } from '../common/GlisseModal';
 import './NotificationInbox.css';
 
 interface CategoryIconMeta {
@@ -42,7 +41,8 @@ const formatInboxTime = (createdUtc: string): string => {
 };
 
 export interface NotificationInboxPanelProps {
-  ref?: React.Ref<HTMLDialogElement>;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   groups: NotificationInboxDayGroup[];
   unreadCount: number;
   isLoading: boolean;
@@ -55,7 +55,8 @@ export interface NotificationInboxPanelProps {
 }
 
 export const NotificationInboxPanel: React.FC<NotificationInboxPanelProps> = ({
-  ref,
+  open,
+  onOpenChange,
   groups,
   unreadCount,
   isLoading,
@@ -66,73 +67,39 @@ export const NotificationInboxPanel: React.FC<NotificationInboxPanelProps> = ({
   onMarkAllRead,
   onOpenItem,
 }) => {
-  const innerRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-
-  // React 19: la prop ref llega directa, sin forwardRef.
-  const setRefs = (node: HTMLDialogElement | null) => {
-    innerRef.current = node;
-    if (typeof ref === 'function') ref(node);
-    else if (ref) (ref as React.RefObject<HTMLDialogElement | null>).current = node;
-  };
-
-  const handleClose = () => innerRef.current?.close();
-
   const hasContent = groups.length > 0;
 
+  const title = (
+    <span className="notification-inbox__heading">
+      Notificaciones
+      {isFetching && !isLoading && (
+        <Loader2 size={14} className="notification-inbox__spinner" aria-hidden="true" />
+      )}
+      {unreadCount > 0 && (
+        <span className="notification-inbox__count-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
+      )}
+    </span>
+  );
+
   return (
-    <dialog
-      ref={setRefs}
-      className="modal notification-inbox"
-      aria-labelledby={titleId}
-      onClick={(e) => {
-        // Clic en el backdrop (target == dialog) cierra el panel.
-        if (e.target === innerRef.current) handleClose();
-      }}
-    >
-      <div className="modal__handle" />
-      <div className="modal__header notification-inbox__header">
-        <div className="notification-inbox__heading">
-          <Bell size={18} className="text-primary" />
-          <h2 className="modal__title" id={titleId}>
-            Notificaciones
-          </h2>
-          {isFetching && !isLoading && (
-            <Loader2 size={14} className="spin notification-inbox__refresh-icon" aria-hidden="true" />
-          )}
-          {unreadCount > 0 && (
-            <span className="notification-inbox__count-badge">
-              {unreadCount > 99 ? '99+' : unreadCount}
-            </span>
-          )}
-        </div>
-        <div className="notification-inbox__header-actions">
+    <GlisseModal open={open} onOpenChange={onOpenChange} title={title} className="notification-inbox">
+      <div className="notification-inbox__body">
+        <div className="notification-inbox__toolbar">
           <button
             type="button"
-            className="notification-inbox__mark-all"
+            className="btn btn--ghost notification-inbox__mark-all"
             onClick={onMarkAllRead}
             disabled={isMarkingAll || unreadCount === 0}
           >
             {isMarkingAll ? (
-              <Loader2 size={14} className="spin" aria-hidden="true" />
+              <Loader2 size={14} className="notification-inbox__spinner" aria-hidden="true" />
             ) : (
               <CheckCheck size={14} />
             )}
             <span>Marcar todo como leído</span>
           </button>
-          <button
-            type="button"
-            className="modal__close"
-            onClick={handleClose}
-            aria-label="Cerrar bandeja"
-            title="Cerrar"
-          >
-            <X size={20} />
-          </button>
         </div>
-      </div>
 
-      <div className="modal__body notification-inbox__body">
         {errorMessage && (
           <div className="alert alert--error" role="alert">
             <AlertCircle size={18} />
@@ -148,7 +115,7 @@ export const NotificationInboxPanel: React.FC<NotificationInboxPanelProps> = ({
 
         {isLoading ? (
           <p className="notification-inbox__state">
-            <Loader2 size={18} className="spin" aria-hidden="true" />
+            <Loader2 size={18} className="notification-inbox__spinner" aria-hidden="true" />
             <span>Cargando notificaciones...</span>
           </p>
         ) : !hasContent ? (
@@ -177,12 +144,11 @@ export const NotificationInboxPanel: React.FC<NotificationInboxPanelProps> = ({
                         onClick={() => onOpenItem(item)}
                         title={item.url ? 'Abrir' : undefined}
                       >
-                        <span
+                        <CategoryIcon
+                          size={18}
                           className={`notification-inbox__item-icon notification-inbox__item-icon--${meta.modifier}`}
                           aria-hidden="true"
-                        >
-                          <CategoryIcon size={16} />
-                        </span>
+                        />
                         <span className="notification-inbox__item-content">
                           <span className="notification-inbox__item-title">{item.title}</span>
                           <span className="notification-inbox__item-message">{item.message}</span>
@@ -202,6 +168,6 @@ export const NotificationInboxPanel: React.FC<NotificationInboxPanelProps> = ({
           ))
         )}
       </div>
-    </dialog>
+    </GlisseModal>
   );
 };

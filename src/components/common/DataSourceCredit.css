@@ -1,16 +1,17 @@
-/* Crédito del proveedor de datos (BEM + tokens existentes) */
+/* Crédito del proveedor de datos (BEM + tokens SPEC-034) */
 
 .data-source-credit {
-  margin: var(--space-sm) 0 0;
+  margin: var(--space-3) 0 0;
   text-align: center;
-  font-size: 0.6875rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
   font-weight: 500;
   letter-spacing: 0.02em;
-  color: var(--text-secondary);
+  color: var(--ink-muted);
 }
 
 /* Variante dentro del boleto exportado como imagen (fondo oscuro fijo) */
 .data-source-credit--pass {
   margin: 0.6rem 0 0;
-  color: #94a3b8;
+  color: var(--ink-muted);
 }

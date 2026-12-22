@@ -1,30 +1,26 @@
 .champion-card {
-  aspect-ratio: auto;
-  min-height: 430px;
   max-width: 300px;
+  min-height: 430px;
+  background-color: var(--bg-surface);
+  border-color: var(--arena-gold);
 }
 
 .champion-card--duel {
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.6),
-    0 14px 40px rgba(0, 0, 0, 0.55),
-    0 0 30px rgba(232, 192, 102, 0.22);
+  border-top-color: var(--arena-gold);
 }
 
 .champion-card--quiniela {
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.6),
-    0 14px 40px rgba(0, 0, 0, 0.55),
-    0 0 30px rgba(52, 211, 153, 0.24);
+  border-top-color: var(--arena-gold);
 }
 
 .champion-card--quiniela .toty-card__badge {
-  border-color: #34d399;
-  color: #a7f3d0;
+  background-color: var(--accent-turf-tint);
+  border-color: var(--accent-turf);
+  color: var(--ink-turf);
 }
 
 .champion-card--quiniela .toty-card__title {
-  color: #6ee7b7;
+  color: var(--ink-turf);
 }
 
 .champion-card--quiniela .toty-card__extras {
@@ -32,17 +28,11 @@
 }
 
 .champion-card__display-name {
-  margin: -8px 0 10px;
   max-width: 100%;
-  font-size: 0.7rem;
-  color: rgba(255, 241, 194, 0.68);
+  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
   overflow: hidden;
+  color: var(--ink-secondary);
+  font-size: var(--text-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .champion-card {
-    transform: none;
-  }
 }

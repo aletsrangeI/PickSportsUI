@@ -1,103 +1,150 @@
-/* SPEC-015 · Editor rápido de canales (admin) */
-.broadcast-editor__toggle {
-  align-self: center;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  font-size: 0.6875rem;
-  cursor: pointer;
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
-}
-
-.broadcast-editor__toggle:hover {
-  color: var(--color-primary);
-}
+/* ==========================================================================
+   BroadcastEditor.css — Editor de Canales de TV (SPEC-034 · ui-broadcast)
+   Vanilla CSS + BEM · 100% design tokens (Dark & Light AA)
+   Inputs 16px / 44px · ZERO hex · ZERO backdrop-filter · ZERO glow
+   ========================================================================== */
 
 .broadcast-editor {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-xs);
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3);
+  background: var(--bg-surface-inset);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  border-radius: var(--radius-control);
+}
+
+.broadcast-editor__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition:
+    color var(--duration-fast) var(--ease-enter),
+    border-color var(--duration-fast) var(--ease-enter);
+}
+
+.broadcast-editor__toggle:hover {
+  color: var(--ink-primary);
+  border-color: var(--border-subtle);
 }
 
 .broadcast-editor__chips {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
-}
-
-.broadcast-editor__empty {
-  font-size: 0.6875rem;
-  color: var(--text-muted);
+  gap: var(--space-2);
 }
 
 .broadcast-editor__chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.6875rem;
+  padding: 2px 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
   font-weight: 600;
-  padding: 3px 4px 3px 8px;
-  border-radius: var(--radius-full);
-  background: var(--bg-elevated);
-  color: var(--text-main);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
 }
 
 .broadcast-editor__chip button {
   display: inline-flex;
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  padding: 2px;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-control);
+  color: var(--ink-muted);
+  transition: color var(--duration-fast) var(--ease-enter);
 }
 
+.broadcast-editor__chip button:hover {
+  color: var(--ink-loss);
+}
+
+.broadcast-editor__empty {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+/* Input de canal: 16px evita auto-zoom iOS · touch target 44px */
 .broadcast-editor__input {
   width: 100%;
-  font-size: 0.8125rem;
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-card);
-  color: var(--text-main);
+  min-height: 44px;
+  padding: 10px var(--space-3);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  color: var(--ink-primary);
+  font-size: var(--text-base);
+  line-height: 1.4;
+  transition: border-color var(--duration-fast) var(--ease-enter);
+}
+
+.broadcast-editor__input::placeholder {
+  color: var(--ink-muted);
 }
 
 .broadcast-editor__input:focus {
-  outline: none;
-  border-color: var(--border-focus);
+  border-color: var(--focus-ring);
 }
 
 .broadcast-editor__suggestions {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--space-2);
 }
 
 .broadcast-editor__suggestion {
-  font-size: 0.625rem;
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
-  border: 1px dashed var(--border-medium);
-  background: none;
-  color: var(--text-secondary);
-  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition:
+    background-color var(--duration-fast) var(--ease-enter),
+    border-color var(--duration-fast) var(--ease-enter),
+    color var(--duration-fast) var(--ease-enter);
 }
 
 .broadcast-editor__suggestion:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+  background: var(--bg-surface-elevated);
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
 }
 
 .broadcast-editor__actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-2);
 }

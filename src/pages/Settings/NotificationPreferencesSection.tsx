@@ -123,7 +123,7 @@ export const NotificationPreferencesSection: React.FC = () => {
     <div className="settings-section">
       <div className="settings-section__header">
         <div className="settings-section__title-row">
-          <BellRing size={18} className="text-primary" />
+          <BellRing size={18} className="text-primary" aria-hidden="true" />
           <h3 className="settings-section__title">Notificaciones</h3>
         </div>
       </div>
@@ -131,7 +131,7 @@ export const NotificationPreferencesSection: React.FC = () => {
       <div className="notification-preferences">
         {prefs.isError && (
           <div className="alert alert--error" role="alert">
-            <AlertCircle size={18} />
+            <AlertCircle size={18} aria-hidden="true" />
             <span>{prefs.errorMessage || 'No se pudieron cargar tus preferencias.'}</span>
           </div>
         )}
@@ -195,7 +195,7 @@ export const NotificationPreferencesSection: React.FC = () => {
                   return (
                     <li key={row.key} className="notification-preferences__category">
                       <div className="notification-preferences__category-head">
-                        <Icon size={16} className="notification-preferences__category-icon" />
+                        <Icon size={16} className="notification-preferences__category-icon" aria-hidden="true" />
                         <span className="notification-preferences__category-name">{row.label}</span>
                       </div>
                       <div
@@ -231,7 +231,7 @@ export const NotificationPreferencesSection: React.FC = () => {
 
               <div className="notification-preferences__setting">
                 <div className="notification-preferences__setting-head">
-                  <Moon size={16} className="notification-preferences__setting-icon" />
+                  <Moon size={16} className="notification-preferences__setting-icon" aria-hidden="true" />
                   <div className="notification-preferences__setting-copy">
                     <span className="notification-preferences__setting-name">Horario de descanso</span>
                     <span className="notification-preferences__setting-desc">
@@ -255,7 +255,7 @@ export const NotificationPreferencesSection: React.FC = () => {
                       <span>De</span>
                       <input
                         type="time"
-                        className="notification-preferences__time-input"
+                        className="form-group__input notification-preferences__time-input"
                         value={minuteOfDayToTimeString(prefs.draft.quietStartMinute)}
                         onChange={handleQuietStartChange}
                       />
@@ -264,7 +264,7 @@ export const NotificationPreferencesSection: React.FC = () => {
                       <span>a</span>
                       <input
                         type="time"
-                        className="notification-preferences__time-input"
+                        className="form-group__input notification-preferences__time-input"
                         value={minuteOfDayToTimeString(prefs.draft.quietEndMinute)}
                         onChange={handleQuietEndChange}
                       />
@@ -285,7 +285,7 @@ export const NotificationPreferencesSection: React.FC = () => {
                     </div>
                     <input
                       type="number"
-                      className="notification-preferences__number-input"
+                      className="form-group__input notification-preferences__number-input"
                       min={1}
                       max={50}
                       step={1}
@@ -306,7 +306,7 @@ export const NotificationPreferencesSection: React.FC = () => {
                     </div>
                     <input
                       type="time"
-                      className="notification-preferences__time-input"
+                      className="form-group__input notification-preferences__time-input"
                       value={minuteOfDayToTimeString(prefs.draft.digestHourMinute)}
                       onChange={handleDigestHourChange}
                       aria-label="Hora del resumen diario"
@@ -391,11 +391,11 @@ export const NotificationPreferencesSection: React.FC = () => {
                 {prefs.isDirty && (
                   <button
                     type="button"
-                    className="btn btn--outline btn--sm"
+                    className="btn btn--secondary btn--sm"
                     onClick={prefs.discardChanges}
                     disabled={prefs.isSaving}
                   >
-                    <RotateCcw size={14} />
+                    <RotateCcw size={14} aria-hidden="true" />
                     <span>Descartar</span>
                   </button>
                 )}
@@ -408,7 +408,7 @@ export const NotificationPreferencesSection: React.FC = () => {
                   {prefs.isSaving ? (
                     <Loader2 size={14} className="spin" aria-hidden="true" />
                   ) : (
-                    <Save size={14} />
+                    <Save size={14} aria-hidden="true" />
                   )}
                   <span>{prefs.isSaving ? 'Guardando...' : 'Guardar cambios'}</span>
                 </button>

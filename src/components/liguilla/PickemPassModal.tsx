@@ -1,10 +1,11 @@
 import React, { useRef, useState } from 'react';
-import { X, Trophy, Sparkles, Shield, Lock, Share2, Download, Loader2, Check } from 'lucide-react';
+import { Trophy, Shield, Lock, Share2, Download, Loader2, Check } from 'lucide-react';
 import type { LiguillaBracketDetail, LiguillaNode, LiguillaRound, LiguillaTeam } from '../../types';
 import { roundTitleOf } from './GenericBracketRounds';
 import { deriveParticipants } from './lolBracketLogic';
 import { shareElementAsImage, downloadElementAsImage } from '../../utils/shareImageUtils';
 import { DataSourceCredit } from '../common/DataSourceCredit';
+import { GlisseModal } from '../common/GlisseModal';
 
 interface PickemPassModalProps {
   bracket: LiguillaBracketDetail;
@@ -72,7 +73,7 @@ export const PickemPassModal: React.FC<PickemPassModalProps> = ({
     try {
       const result = await shareElementAsImage(passCardRef.current, {
         title: `Mi Boleto - ${pickemName}`,
-        text: `¡Mira mi pronóstico oficial de ${pickemName} en PickSports! 🏆 Participante: ${bracket.alias}`,
+        text: `¡Mira mi pronóstico oficial de ${pickemName} en PickSports. Participante: ${bracket.alias}`,
         filename: `boleto-liguilla-${bracket.alias}.png`,
         pixelRatio: 2,
       });
@@ -109,22 +110,72 @@ export const PickemPassModal: React.FC<PickemPassModalProps> = ({
     }
   };
 
-  return (
-    <div className="pickem-modal-overlay" onClick={onClose}>
-      <div className="pickem-modal-content" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="pickem-modal-close" onClick={onClose} aria-label="Cerrar">
-          <X size={20} />
+  const footer = (
+    <div className="pickem-modal-footer">
+      <div className="pickem-modal-actions">
+        <button
+          type="button"
+          className="btn btn--primary pickem-share-btn"
+          onClick={handleShare}
+          disabled={isSharing || isDownloading}
+        >
+          {isSharing ? (
+            <>
+              <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+              <span>Generando Imagen...</span>
+            </>
+          ) : (
+            <>
+              <Share2 size={18} aria-hidden="true" />
+              <span>Compartir Imagen</span>
+            </>
+          )}
         </button>
 
-        {/* Boleto estilo Apple Wallet (Capturado en alta resolución para compartir) */}
-        <div ref={passCardRef} className="pickem-pass">
+        <button
+          type="button"
+          className="btn btn--secondary pickem-download-btn"
+          onClick={handleDownload}
+          disabled={isSharing || isDownloading}
+          title="Descargar imagen en formato PNG"
+        >
+          {isDownloading ? (
+            <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+          ) : (
+            <Download size={18} aria-hidden="true" />
+          )}
+          <span>Descargar PNG</span>
+        </button>
+      </div>
+
+      {feedbackMsg && (
+        <div className="pickem-feedback-toast" role="status">
+          <Check size={14} aria-hidden="true" />
+          <span>{feedbackMsg}</span>
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <GlisseModal
+      open={true}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      title="Boleto Pick'em"
+      footer={footer}
+    >
+      <div className="pickem-modal-content">
+        {/* Boleto (nodo exportable PNG): superficie 100% opaca, sin backdrop-filter ni componentes glisse */}
+        <div ref={passCardRef} className="pickem-pass export-opaque-surface">
           <div className="pickem-pass__header">
             <div className="pickem-pass__logo-group">
-              <Sparkles size={16} className="pickem-pass__sparkle" />
+              <Trophy size={16} className="pickem-pass__sparkle" aria-hidden="true" />
               <span className="pickem-pass__badge-text">{passTitle}</span>
             </div>
             <span className="pickem-pass__secure-tag">
-              <Lock size={12} /> CONFIRMADO
+              <Lock size={12} aria-hidden="true" /> CONFIRMADO
             </span>
           </div>
 
@@ -227,51 +278,7 @@ export const PickemPassModal: React.FC<PickemPassModalProps> = ({
             <DataSourceCredit leagueId={leagueId} className="data-source-credit--pass" />
           </div>
         </div>
-
-        {/* Botones de Compartir y Descargar Imagen Oficial */}
-        <div className="pickem-modal-actions">
-          <button
-            type="button"
-            className="pickem-share-btn"
-            onClick={handleShare}
-            disabled={isSharing || isDownloading}
-          >
-            {isSharing ? (
-              <>
-                <Loader2 size={18} className="animate-spin" />
-                <span>Generando Imagen...</span>
-              </>
-            ) : (
-              <>
-                <Share2 size={18} />
-                <span>Compartir Imagen</span>
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            className="pickem-download-btn"
-            onClick={handleDownload}
-            disabled={isSharing || isDownloading}
-            title="Descargar imagen en formato PNG"
-          >
-            {isDownloading ? (
-              <Loader2 size={18} className="animate-spin" />
-            ) : (
-              <Download size={18} />
-            )}
-            <span>Descargar PNG</span>
-          </button>
-        </div>
-
-        {feedbackMsg && (
-          <div className="pickem-feedback-toast">
-            <Check size={14} />
-            <span>{feedbackMsg}</span>
-          </div>
-        )}
       </div>
-    </div>
+    </GlisseModal>
   );
 };

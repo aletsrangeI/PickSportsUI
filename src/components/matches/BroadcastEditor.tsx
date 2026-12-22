@@ -76,7 +76,7 @@ export const BroadcastEditor: React.FC<BroadcastEditorProps> = ({ match, onResul
           <span key={c} className="broadcast-editor__chip">
             {c}
             <button type="button" onClick={() => removeChannel(c)} aria-label={`Quitar ${c}`}>
-              <X size={10} />
+              <X size={10} aria-hidden="true" />
             </button>
           </span>
         ))}
@@ -106,12 +106,12 @@ export const BroadcastEditor: React.FC<BroadcastEditorProps> = ({ match, onResul
       </div>
 
       <div className="broadcast-editor__actions">
-        <button type="button" className="btn btn--outline btn--sm" onClick={() => setOpen(false)} disabled={isLoading}>
+        <button type="button" className="btn btn--secondary btn--sm" onClick={() => setOpen(false)} disabled={isLoading}>
           Cancelar
         </button>
         <button
           type="button"
-          className="btn btn--outline btn--sm"
+          className="btn btn--secondary btn--sm"
           onClick={() => save([])}
           disabled={isLoading}
           title="Quitar el ajuste manual y volver a los canales por localía"

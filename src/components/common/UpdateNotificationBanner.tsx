@@ -1,5 +1,6 @@
 import React from 'react';
-import { Sparkles, RefreshCw, X } from 'lucide-react';
+import { Glass } from 'glisse';
+import { ArrowUpCircle, RefreshCw, X } from 'lucide-react';
 import './UpdateNotificationBanner.css';
 
 interface UpdateNotificationBannerProps {
@@ -14,35 +15,33 @@ export const UpdateNotificationBanner: React.FC<UpdateNotificationBannerProps> =
   onDismiss,
 }) => {
   return (
-    <aside className="update-banner-container" aria-label="Notificación de actualización de la aplicación">
-      <div className="update-banner-capsule">
-        <div className="update-banner-icon">
-          <Sparkles size={18} className="sparkle-icon" />
+    <aside className="update-banner" aria-label="Notificación de actualización de la aplicación">
+      <Glass variant="regular" className="update-banner__pill">
+        <ArrowUpCircle size={18} className="update-banner__icon" aria-hidden="true" />
+        <div className="update-banner__content">
+          <span className="update-banner__title">Nueva versión disponible</span>
+          {version && <span className="update-banner__version">v{version}</span>}
         </div>
-        <div className="update-banner-content">
-          <span className="update-banner-title">Nueva versión disponible</span>
-          {version && <span className="update-banner-version">v{version}</span>}
-        </div>
-        <div className="update-banner-actions">
+        <div className="update-banner__actions">
           <button
             type="button"
-            className="update-banner-button"
+            className="btn btn--primary btn--sm update-banner__update"
             onClick={onUpdate}
             aria-label="Actualizar ahora"
           >
-            <RefreshCw size={14} className="refresh-icon" />
-            <span>Actualizar</span>
+            <RefreshCw size={14} aria-hidden="true" />
+            <span className="update-banner__update-label">Actualizar</span>
           </button>
           <button
             type="button"
-            className="update-banner-dismiss"
+            className="btn btn--ghost btn--icon update-banner__dismiss"
             onClick={onDismiss}
             aria-label="Cerrar notificación de actualización"
           >
             <X size={16} />
           </button>
         </div>
-      </div>
+      </Glass>
     </aside>
   );
 };

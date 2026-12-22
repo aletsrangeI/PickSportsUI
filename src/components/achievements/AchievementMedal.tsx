@@ -1,5 +1,5 @@
 import React from 'react';
-import { Medal, Trophy, Lock } from 'lucide-react';
+import { Lock, Medal, Trophy } from 'lucide-react';
 import type { AchievementTier } from '../../types';
 import './AchievementMedal.css';
 
@@ -18,9 +18,15 @@ interface AchievementMedalProps {
   locked?: boolean;
 }
 
-/** Medalla con relieve metálico por nivel de trofeo (Bronce, Plata, Oro, Platino). */
-export const AchievementMedal: React.FC<AchievementMedalProps> = ({ tier, size = 'md', locked = false }) => {
+/** Medalla Arena sobria por nivel de trofeo (Bronce, Plata, Oro, Platino). */
+export const AchievementMedal: React.FC<AchievementMedalProps> = ({
+  tier,
+  size = 'md',
+  locked = false,
+}) => {
   const iconSize = size === 'lg' ? 28 : size === 'md' ? 22 : 16;
+  const lockSize = size === 'lg' ? 22 : size === 'md' ? 18 : 13;
+
   return (
     <span
       className={`achievement-medal achievement-medal--${tier.toLowerCase()} achievement-medal--${size}${locked ? ' achievement-medal--locked' : ''}`}
@@ -28,11 +34,11 @@ export const AchievementMedal: React.FC<AchievementMedalProps> = ({ tier, size =
       aria-label={`Trofeo ${TIER_LABEL[tier]}${locked ? ' bloqueado' : ''}`}
     >
       {locked ? (
-        <Lock size={iconSize - 4} aria-hidden="true" />
+        <Lock size={lockSize} strokeWidth={1.75} aria-hidden="true" />
       ) : tier === 'PLATINUM' ? (
-        <Trophy size={iconSize} aria-hidden="true" />
+        <Trophy size={iconSize} strokeWidth={1.75} aria-hidden="true" />
       ) : (
-        <Medal size={iconSize} aria-hidden="true" />
+        <Medal size={iconSize} strokeWidth={1.75} aria-hidden="true" />
       )}
     </span>
   );

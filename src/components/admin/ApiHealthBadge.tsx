@@ -18,16 +18,20 @@ export const ApiHealthBadge: React.FC<ApiHealthBadgeProps> = ({ onContingencyCli
   }
 
   if (!health) {
-    return <div className="api-health-badge api-health-badge--yellow">🟡 ESPN</div>;
+    return (
+      <div className="api-health-badge api-health-badge--yellow">
+        <span className="status-dot status-dot--warning" aria-hidden="true" /> ESPN
+      </div>
+    );
   }
 
-  const statusMap: Record<'GREEN' | 'YELLOW' | 'RED', { emoji: string; label: string; className: string }> = {
-    GREEN:  { emoji: '🟢', label: 'ESPN OK',    className: 'api-health-badge--green'  },
-    YELLOW: { emoji: '🟡', label: 'ESPN Lento', className: 'api-health-badge--yellow' },
-    RED:    { emoji: '🔴', label: 'ESPN Caído', className: 'api-health-badge--red'    },
+  const statusMap: Record<'GREEN' | 'YELLOW' | 'RED', { dot: string; label: string; className: string }> = {
+    GREEN:  { dot: 'status-dot--turf',    label: 'ESPN OK',    className: 'api-health-badge--green'  },
+    YELLOW: { dot: 'status-dot--warning', label: 'ESPN LENTO', className: 'api-health-badge--yellow' },
+    RED:    { dot: 'status-dot--loss',    label: 'ESPN CAÍDO', className: 'api-health-badge--red'    },
   };
 
-  const { emoji, label, className } = statusMap[health.status] ?? statusMap.YELLOW;
+  const { dot, label, className } = statusMap[health.status] ?? statusMap.YELLOW;
   const checkedAt = new Date(health.checkedAt).toLocaleTimeString('es-MX', {
     hour: '2-digit',
     minute: '2-digit',
@@ -36,7 +40,7 @@ export const ApiHealthBadge: React.FC<ApiHealthBadgeProps> = ({ onContingencyCli
   return (
     <div className={`api-health-badge ${className}`}>
       <span className="api-health-badge__indicator">
-        {emoji} {label}
+        <span className={`status-dot ${dot}`} aria-hidden="true" /> {label}
         {health.latencyMs > 0 && (
           <span className="api-health-badge__latency"> · {health.latencyMs}ms</span>
         )}

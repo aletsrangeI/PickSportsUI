@@ -1,85 +1,67 @@
 .champions-access {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-md);
-  color: inherit;
+  gap: var(--space-3);
+  min-height: 44px;
+  overflow: hidden;
+  padding: var(--space-4);
+  background-color: var(--arena-gold);
+  border: 1px solid var(--arena-gold);
+  border-radius: var(--radius-card);
+  color: var(--ink-on-gold);
   text-decoration: none;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(255, 255, 255, 0.04));
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  border-radius: var(--radius-lg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: var(--shadow-sm);
-  transition:
-    transform var(--transition-fast),
-    border-color var(--transition-fast),
-    box-shadow var(--transition-fast);
+  transition: transform var(--duration-fast) var(--ease-enter);
 }
 
 .champions-access:hover {
+  color: var(--ink-on-gold);
+  text-decoration: none;
   transform: translateY(-1px);
-  border-color: rgba(245, 158, 11, 0.6);
-  box-shadow: var(--shadow-md);
-}
-
-.champions-access:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
-}
-
-.champions-access__icon {
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-md);
-  color: var(--color-accent);
-  background: rgba(245, 158, 11, 0.14);
-  border: 1px solid rgba(245, 158, 11, 0.3);
 }
 
 .champions-access__content {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
   flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
   min-width: 0;
+  color: var(--ink-on-gold);
 }
 
 .champions-access__title {
-  font-family: var(--font-family-heading);
-  font-size: 1rem;
+  color: var(--ink-on-gold);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
   font-weight: 700;
-  color: var(--text-main);
 }
 
 .champions-access__text {
-  font-size: 0.8rem;
+  max-width: 52ch;
+  color: var(--ink-on-gold);
+  font-size: var(--text-sm);
   line-height: 1.4;
-  color: var(--text-secondary);
 }
 
 .champions-access__arrow {
+  position: relative;
   flex-shrink: 0;
-  color: var(--color-accent);
-  transition: transform var(--transition-fast);
+  color: var(--ink-on-gold);
+  transition: transform var(--duration-fast) var(--ease-enter);
 }
 
 .champions-access:hover .champions-access__arrow {
   transform: translateX(3px);
 }
 
+.champions-access .arena-banner__watermark {
+  color: var(--ink-on-gold);
+}
+
 @media (max-width: 480px) {
   .champions-access {
-    padding: var(--space-sm);
-  }
-
-  .champions-access__icon {
-    width: 38px;
-    height: 38px;
+    padding: var(--space-3);
   }
 }
 
@@ -88,7 +70,6 @@
   .champions-access:hover,
   .champions-access__arrow,
   .champions-access:hover .champions-access__arrow {
-    transition: none;
     transform: none;
   }
 }

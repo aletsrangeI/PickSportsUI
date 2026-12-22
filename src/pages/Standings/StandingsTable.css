@@ -1,27 +1,38 @@
-﻿.standings-table__wrapper {
+﻿/* ==========================================================================
+   StandingsTable.css — Leaderboard Telemetry (SPEC-034 · ui-broadcast)
+   Vanilla CSS + BEM · 100% design tokens (Dark & Light AA)
+   Lista plana con divisores · ZERO tarjetas flotantes en móvil
+   ZERO hex · ZERO blue-slate · ZERO backdrop-filter · ZERO glow
+   ========================================================================== */
+
+.standings-table__wrapper {
   overflow-x: auto;
-  border-radius: var(--radius-md, 8px);
-  background: var(--bg-card, #1e293b);
-  border: 1px solid var(--border-subtle, #334155);
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
 }
 
 .standings-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
-  color: var(--text-main, #f8fafc);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--ink-primary);
   text-align: left;
 }
 
 .standings-table th {
-  background: var(--bg-surface, #0f172a);
-  color: var(--text-secondary, #94a3b8);
-  font-weight: 600;
-  font-size: 0.75rem;
+  background: var(--bg-surface-elevated);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border-subtle, #334155);
+  letter-spacing: 0.06em;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
 }
 
 .standings-table__th--sortable {
@@ -30,7 +41,7 @@
 }
 
 .standings-table__th--sortable:hover {
-  color: var(--text-main, #fff);
+  color: var(--ink-primary);
 }
 
 .standings-table__header-content {
@@ -42,56 +53,39 @@
 .standings-table__sort-icon {
   display: inline-flex;
   align-items: center;
-  opacity: 0.6;
+  color: var(--ink-muted);
 }
 
 .standings-table td {
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border-subtle, #334155);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
 }
 
+/* --------------------------------------------------------------------------
+   Filas (planas, con divisores)
+   -------------------------------------------------------------------------- */
+.standings-table__row {
+  background: var(--bg-surface);
+  transition: background-color var(--duration-fast) var(--ease-enter);
+}
+
 .standings-table__row:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-surface-elevated);
 }
 
 .standings-table__row--rank-1 {
-  background: rgba(234, 179, 8, 0.05);
+  background: var(--arena-gold-tint);
 }
 
-.standings-table__row--rank-2 {
-  background: rgba(148, 163, 184, 0.05);
-}
-
+.standings-table__row--rank-2,
 .standings-table__row--rank-3 {
-  background: rgba(217, 119, 6, 0.05);
+  background: var(--accent-turf-tint);
 }
 
-.standings-table__medal {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-weight: 700;
-  font-size: 0.95rem;
-}
-
-.standings-table__medal--gold {
-  color: #fbbf24;
-}
-
-.standings-table__medal--silver {
-  color: #cbd5e1;
-}
-
-.standings-table__medal--bronze {
-  color: #fb923c;
-}
-
-.standings-table__rank-number {
-  font-weight: 600;
-  color: var(--text-secondary, #94a3b8);
-}
-
+/* --------------------------------------------------------------------------
+   Rango, medallas y tendencia
+   -------------------------------------------------------------------------- */
 .standings-table__rank {
   display: inline-flex;
   align-items: center;
@@ -99,141 +93,238 @@
   white-space: nowrap;
 }
 
+.standings-table__medal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+.standings-table__medal--gold {
+  color: var(--ink-gold);
+}
+
+.standings-table__medal--silver {
+  color: var(--ink-secondary);
+}
+
+.standings-table__medal--bronze {
+  color: var(--ink-warning);
+}
+
+.standings-table__num,
+.standings-table__rank-number {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.standings-table__rank-number {
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
 .standings-table__trend {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
   font-weight: 700;
   white-space: nowrap;
 }
 
 .standings-table__trend--up {
-  color: #34d399;
+  color: var(--ink-turf);
 }
 
 .standings-table__trend--down {
-  color: #fb7185;
+  color: var(--ink-loss);
 }
 
 .standings-table__trend--steady {
-  color: var(--text-secondary, #64748b);
+  color: var(--ink-muted);
 }
 
+/* --------------------------------------------------------------------------
+   Participante
+   -------------------------------------------------------------------------- */
 .standings-table__member {
   display: flex;
   align-items: center;
-  gap: 10px;
-}
-
-.standings-table__avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: #3b82f6;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.75rem;
-  font-weight: 700;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.standings-table__avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  gap: var(--space-3);
+  min-width: 0;
 }
 
 .standings-table__name-col {
   display: flex;
   flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .standings-table__alias {
-  font-weight: 600;
-  color: var(--text-main, #f8fafc);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .standings-table__display-name {
-  font-size: 0.75rem;
-  color: var(--text-secondary, #94a3b8);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  color: var(--ink-muted);
 }
 
 .standings-table__title {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface-inset);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
   text-transform: uppercase;
-  color: var(--accent-gold, #f59e0b);
+  letter-spacing: 0.04em;
+  color: var(--ink-gold);
 }
 
-.standings-table__hits {
+/* --------------------------------------------------------------------------
+   Aciertos / precisión
+   -------------------------------------------------------------------------- */
+.standings-table__hits-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.standings-table__hits,
+.standings-table__pct,
+.standings-table__pct-mobile {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.standings-table__hits,
+.standings-table__row--rank-1 .standings-table__hits {
+  color: var(--ink-turf);
   font-weight: 700;
-  font-size: 1rem;
-  color: #10b981;
 }
 
 .standings-table__pct {
-  font-weight: 600;
+  color: var(--ink-secondary);
 }
 
-.standings-table__badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  font-size: 0.75rem;
+.standings-table__pct-mobile {
+  display: none;
+  font-size: var(--text-micro);
   font-weight: 600;
+  color: var(--ink-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Gestas y rachas
+   -------------------------------------------------------------------------- */
+.standings-table__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-inset);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+  white-space: nowrap;
 }
 
 .standings-table__badge--upset {
-  background: rgba(168, 85, 247, 0.15);
-  color: #c084fc;
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-color: var(--arena-gold);
+  background: var(--arena-gold-tint);
+  color: var(--ink-gold);
 }
 
 .standings-table__badge--humillacion {
-  background: rgba(239, 68, 68, 0.15);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-color: var(--status-loss);
+  background: var(--status-loss-tint);
+  color: var(--ink-loss);
 }
 
 .standings-table__badge--somnifero {
-  background: rgba(59, 130, 246, 0.15);
-  color: #60a5fa;
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-color: var(--border-control);
+  color: var(--ink-info);
 }
 
 .standings-table__badge--empate {
-  background: rgba(245, 158, 11, 0.15);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.3);
-}
-
-.standings-table__streak {
-  font-weight: 600;
-  color: #f97316;
+  border-color: var(--border-control);
+  color: var(--ink-warning);
 }
 
 .standings-table__zero {
-  color: var(--text-secondary, #64748b);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
 }
 
+.standings-table__streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--ink-gold);
+  background: var(--arena-gold-tint);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--arena-gold);
+}
+
+.standings-table__streak-icon {
+  color: var(--ink-gold);
+}
+
+/* Chevron de expansión (solo móvil) */
+.standings-table__chevron-col {
+  display: none;
+}
+
+.standings-table__chevron-icon {
+  color: var(--ink-muted);
+  transition: transform var(--duration-normal) var(--ease-enter);
+}
+
+/* --------------------------------------------------------------------------
+   Estado vacío
+   -------------------------------------------------------------------------- */
 .standings-table__empty {
-  padding: 40px;
+  padding: var(--space-8) var(--space-4);
   text-align: center;
-  color: var(--text-secondary, #94a3b8);
-  background: var(--bg-card, #1e293b);
-  border-radius: var(--radius-md, 8px);
-  border: 1px solid var(--border-subtle, #334155);
+  color: var(--ink-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  font-size: var(--text-sm);
 }
 
+/* --------------------------------------------------------------------------
+   Ajustes compactos ≤ 640px
+   -------------------------------------------------------------------------- */
 @media (max-width: 640px) {
   .standings-table th,
   .standings-table td {
-    padding: 10px 9px;
+    padding: 10px var(--space-3);
   }
 
   .standings-table__rank {
@@ -242,28 +333,14 @@
   }
 
   .standings-table__trend {
-    font-size: 0.65rem;
+    font-size: var(--text-micro);
   }
 }
-
 
 /* ==========================================================================
-   Opción A: Listado Expandible (Leaderboard Cards) para Mobile
+   Móvil (≤ 768px): lista plana dentro del wrapper — SIN tarjetas flotantes
    ========================================================================== */
-
-/* Hide mobile-only pct on desktop */
-.standings-table__pct-mobile {
-  display: none;
-}
-.standings-table__chevron-col {
-  display: none;
-}
-
 @media (max-width: 768px) {
-  .standings-table__wrapper {
-    overflow: visible; background: transparent; border: none; padding: 0; margin: 0;
-  }
-  
   .standings-table thead {
     display: none;
   }
@@ -276,7 +353,6 @@
   .standings-table tbody {
     display: flex;
     flex-direction: column;
-    gap: 12px;
     width: 100%;
   }
 
@@ -286,25 +362,30 @@
     width: 100%;
   }
 
-  /* 💎 Premium Card Overhaul 💎 */
+  /* Fila plana: un solo nivel, dividida por bordes (sin gap, sin cards) */
   .standings-table tr.standings-table__row {
-    border: 1px solid rgba(255, 255, 255, 0.08); /* More subtle, premium border */
-    border-radius: 20px; /* Softer, cohesive with LiquidGlass tabs */
-    background: rgba(30, 41, 59, 0.4); /* Slightly translucent */
-    backdrop-filter: blur(12px); /* Glassmorphism touch */
-    -webkit-backdrop-filter: blur(12px);
     display: grid;
-    grid-template-columns: 36px 1fr auto 32px; /* 1 Row Grid */
-    align-items: center; /* Everything centered perfectly */
-    padding: 16px; /* More breathable space */
+    grid-template-columns: 36px minmax(0, 1fr) auto 32px;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 0;
+    box-shadow: none;
     cursor: pointer;
-    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .standings-table tr.standings-table__row:last-child {
+    border-bottom: none;
   }
 
   .standings-table tr.standings-table__row:active {
-    transform: scale(0.96);
-    background: rgba(30, 41, 59, 0.6);
+    background: var(--bg-surface-elevated);
+  }
+
+  .standings-table tr.standings-table__row.is-expanded {
+    background: var(--bg-surface-elevated);
   }
 
   .standings-table td {
@@ -312,7 +393,7 @@
     padding: 0;
   }
 
-  /* Col 1: Rank */
+  /* Col 1: Rango */
   .standings-table td:nth-child(1) {
     grid-column: 1;
     display: flex;
@@ -320,26 +401,23 @@
     align-items: center;
   }
 
-  /* Col 2: Participant (Avatar + Name) */
+  /* Col 2: Participante */
   .standings-table td:nth-child(2) {
     grid-column: 2;
-    padding-left: 12px;
-  }
-  
-  /* Make names slightly larger on mobile for premium feel */
-  .standings-table__alias {
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    min-width: 0;
   }
 
-  /* Col 3: Hits + Pct (Combined Cell) */
+  .standings-table__alias {
+    font-size: var(--text-base);
+  }
+
+  /* Col 3: Aciertos + % móvil */
   .standings-table td:nth-child(3) {
     grid-column: 3;
     display: flex;
     justify-content: flex-end;
   }
-  
+
   .standings-table__hits-cell {
     display: flex;
     flex-direction: column;
@@ -349,19 +427,16 @@
   }
 
   .standings-table td:nth-child(3) .standings-table__hits {
-    font-size: 1.35rem;
+    font-size: var(--text-xl);
     line-height: 1;
-    font-weight: 800;
-  }
-  
-  .standings-table__pct-mobile {
-    display: block; /* Show on mobile */
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--text-muted, #94a3b8);
+    font-weight: 700;
   }
 
-  /* Col 4: Hide native desktop Pct completely! */
+  .standings-table__pct-mobile {
+    display: block;
+  }
+
+  /* Col 4: % de escritorio oculto */
   .standings-table td:nth-child(4) {
     display: none;
   }
@@ -372,60 +447,37 @@
     grid-column: 4;
     align-items: center;
     justify-content: flex-end;
-    color: rgba(255, 255, 255, 0.3);
-  }
-
-  .standings-table__chevron-icon {
-    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   .standings-table tr.is-expanded .standings-table__chevron-icon {
     transform: rotate(180deg);
-    color: var(--text-main);
+    color: var(--ink-primary);
   }
 
-  /* Hide secondary columns by default */
-  .standings-table td:nth-child(n+5) {
+  /* Columnas secundarias ocultas hasta expandir */
+  .standings-table td:nth-child(n + 5) {
     display: none;
   }
 
-  /* Expanded State for Secondary Columns */
-  .standings-table tr.is-expanded {
-    background: rgba(30, 41, 59, 0.7);
-    border-color: rgba(255, 255, 255, 0.15);
-  }
-
-  .standings-table tr.is-expanded td:nth-child(n+5) {
+  .standings-table tr.is-expanded td:nth-child(n + 5) {
     grid-column: 1 / -1;
     display: flex;
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    padding: 10px 8px 0 8px;
+    padding: 10px 0 0;
     margin-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--border-subtle);
   }
 
-  /* Inject labels for secondary stats */
-  .standings-table td:nth-child(n+5)::before {
+  /* Etiquetas inyectadas para las métricas secundarias */
+  .standings-table td:nth-child(n + 5)::before {
     content: attr(data-label);
-    font-size: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
     font-weight: 700;
-    color: var(--text-secondary);
+    color: var(--ink-secondary);
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
-}
-
-.standings-table__streak {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-weight: 700;
-  color: #fb923c;
-  background: rgba(251, 146, 60, 0.15);
-  padding: 2px 8px;
-  border-radius: 9999px;
-  border: 1px solid rgba(251, 146, 60, 0.3);
-  font-size: 0.75rem;
 }

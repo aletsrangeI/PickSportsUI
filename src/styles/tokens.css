@@ -1,98 +1,282 @@
-/* PickSports Design System Tokens - Stadium Theme */
+/* ==========================================================================
+   PickSports Design System Tokens — Broadcast Telemetry & Expressive Arena
+   SPEC-034 — WCAG 2.1 AA Verified (Dark & Light) + Glisse Overrides
+   ========================================================================== */
 
-:root {
-  /* Color Palette - Stadium Dark (Default) */
-  --bg-app: #0d1117;
-  --bg-surface: #161b22;
-  --bg-card: #21262d;
-  --bg-card-hover: #292e36;
-  --bg-elevated: #30363d;
-  
-  --color-primary: #10b981;
-  --color-primary-hover: #059669;
-  --color-primary-rgb: 16, 185, 129;
-  --color-primary-glow: rgba(16, 185, 129, 0.25);
-  
-  --color-secondary: #3b82f6;
-  --color-secondary-hover: #2563eb;
-  
-  --color-accent: #f59e0b;
-  --color-danger: #ef4444;
-  --color-warning: #eab308;
-  --color-info: #06b6d4;
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
 
-  /* Typography Colors */
-  --text-main: #f0f6fc;
-  --text-secondary: #8b949e;
-  --text-muted: #6e7681;
-  --text-on-primary: #042f2e;
+  /* 1. Surfaces (Neutral Pitch-Black & Graphite — ZERO blue-slate) */
+  --bg-canvas: #09090B;
+  --bg-surface: #141417;
+  --bg-surface-elevated: #1C1C21;
+  --bg-surface-inset: #0E0E11;
+  --bg-scrim: rgba(9, 9, 11, 0.72);
 
-  /* Borders & Dividers */
-  --border-subtle: #30363d;
-  --border-medium: #484f58;
-  --border-focus: #10b981;
+  /* 2. Borders */
+  --border-subtle: #26262C;
+  --border-strong: #3A3A44;
+  --border-control: #686875;
 
-  /* Typography Font Families */
-  --font-family-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-family-heading: 'Outfit', 'Inter', sans-serif;
+  /* 3. Typography Ink (All >= 4.5:1 on --bg-surface & --bg-surface-elevated) */
+  --ink-primary: #F4F4F6;
+  --ink-secondary: #A8A8B3;
+  --ink-muted: #83838E;
+  --ink-on-accent: #FFFFFF;
+  --ink-on-loss: #FFFFFF;
+  --ink-on-gold: #09090B;
 
-  /* Spacing Scale */
-  --space-2xs: 4px;
-  --space-xs: 8px;
-  --space-sm: 12px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
-  --space-2xl: 48px;
+  /* 4. Brand & Semantic Fills */
+  --accent-turf: #1E7A3D;
+  --accent-turf-hover: #196633;
+  --accent-turf-tint: rgba(30, 122, 61, 0.18);
 
-  /* Radii */
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-full: 9999px;
+  --status-loss: #B92B34;
+  --status-loss-hover: #9E232B;
+  --status-loss-tint: rgba(185, 43, 52, 0.18);
 
-  /* Shadows */
-  --shadow-sm: 0 1px 3px rgba(2, 4, 10, 0.4);
-  --shadow-md: 0 4px 12px rgba(2, 4, 10, 0.5);
-  --shadow-lg: 0 12px 32px rgba(2, 4, 10, 0.7);
-  --shadow-glow: 0 0 20px var(--color-primary-glow);
+  --arena-gold: #D4A017;
+  --arena-gold-tint: rgba(212, 160, 23, 0.16);
 
-  /* Transitions */
-  --transition-fast: 0.15s ease-out;
-  --transition-normal: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-spring: 0.7s cubic-bezier(0.32, 0.72, 0, 1);
+  --status-live: #DC2626;
+  --status-live-tint: rgba(220, 38, 38, 0.16);
 
-  /* Layout */
-  --header-height: 60px;
-  --bottom-nav-height: 68px;
-  --bottom-nav-floating-gap: 16px;
-  --max-content-width: 1400px;
-  --safe-area-top: env(safe-area-inset-top, 0px);
-  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  /* 5. Semantic Text Inks (>= 4.5:1 on dark surfaces) */
+  --ink-turf: #3BB868;
+  --ink-loss: #F06A72;
+  --ink-gold: #E3B330;
+  --ink-live: #F87171;
+  --ink-warning: #EAB308;
+  --ink-info: #7DD3FC;
+
+  /* 6. Focus & Crest Readability */
+  --focus-ring: #3BB868;
+  --crest-shadow: drop-shadow(0 0 1px rgba(244, 244, 246, 0.35));
+
+  /* 7. Glisse Glass Tuning (Dark) */
+  --glass-sidebar-tint: rgba(20, 20, 23, 0.72);
+  --glass-control-tint: rgba(28, 28, 33, 0.68);
+  --glass-modal-tint: rgba(20, 20, 23, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.14);
+
+  /* Glisse Native Token Overrides (overrides :where() cleanly without !important) */
+  --lg-fill: var(--accent-turf);
+  --lg-on: var(--accent-turf);
+  --lg-destructive: var(--status-loss);
+  --lg-ring: var(--focus-ring);
+  --lg-surface: var(--glass-modal-tint);
+  --lg-sidebar-glass: var(--glass-sidebar-tint);
+  --lg-glass: var(--glass-control-tint);
+  --lg-foreground: var(--ink-primary);
+  --lg-muted: var(--ink-secondary);
+  --lg-separator: var(--border-subtle);
+
+  /* 8. Typography Families */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* 9. Type Scale */
+  --text-micro: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.875rem;
+  --text-hero: 2.5rem;
+
+  /* 10. Geometry (Sharp Broadcast + Glisse Floating Pills) */
+  --radius-control: 4px;
+  --radius-card: 6px;
+  --radius-sheet: 16px;
+  --radius-pill: 9999px;
+
+  /* 11. Spacing Scale (4px / 8px rhythm) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-card-pad: 16px;
+  --space-stack-gap: 12px;
+
+  /* 12. Layout & Safe Areas */
+  --sidebar-width: 248px;
+  --sidebar-rail-width: 72px;
+  --right-rail-width: 320px;
+  --topbar-height: 56px;
+  --tabbar-height: 64px;
+  --content-max-width: 1240px;
+  --editorial-max-width: 780px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* 13. Z-Index Layers */
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-topbar: 40;
+  --z-nav: 60;
+  --z-popover: 80;
+  --z-toast: 100;
+  --z-modal: 120;
+
+  /* 14. Motion */
+  --duration-press: 100ms;
+  --duration-fast: 150ms;
+  --duration-normal: 240ms;
+  --duration-exit: 160ms;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* 15. Compatibility Aliases (mapped strictly to SPEC-034 tokens during migration) */
+  --bg-app: var(--bg-canvas);
+  --bg-card: var(--bg-surface);
+  --bg-card-hover: var(--bg-surface-elevated);
+  --bg-elevated: var(--bg-surface-elevated);
+  --bg-hover: var(--bg-surface-elevated);
+  --text-main: var(--ink-primary);
+  --text-secondary: var(--ink-secondary);
+  --text-muted: var(--ink-muted);
+  --text-on-primary: var(--ink-on-accent);
+  --color-primary: var(--accent-turf);
+  --color-primary-hover: var(--accent-turf-hover);
+  --color-primary-rgb: 30, 122, 61;
+  --color-primary-glow: var(--accent-turf-tint);
+  --color-secondary: var(--ink-info);
+  --color-accent: var(--arena-gold);
+  --color-danger: var(--status-loss);
+  --color-warning: var(--ink-warning);
+  --color-info: var(--ink-info);
+  --border-medium: var(--border-strong);
+  --border-focus: var(--focus-ring);
+  --font-family-sans: var(--font-body);
+  --font-family-heading: var(--font-display);
+  --space-2xs: var(--space-1);
+  --space-xs: var(--space-2);
+  --space-sm: var(--space-3);
+  --space-md: var(--space-4);
+  --space-lg: var(--space-6);
+  --space-xl: var(--space-8);
+  --space-2xl: var(--space-12);
+  --radius-xs: var(--radius-control);
+  --radius-sm: var(--radius-control);
+  --radius-md: var(--radius-card);
+  --radius-lg: var(--radius-card);
+  --radius-full: var(--radius-pill);
+  --shadow-sm: none;
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --shadow-glow: none;
+  --transition-fast: var(--duration-fast) var(--ease-enter);
+  --transition-normal: var(--duration-normal) var(--ease-enter);
+  --transition-spring: var(--duration-normal) var(--ease-enter);
+  --header-height: var(--topbar-height);
+  --bottom-nav-height: var(--tabbar-height);
+  --bottom-nav-floating-gap: 12px;
+  --max-content-width: var(--content-max-width);
+  --safe-area-top: var(--safe-top);
+  --safe-area-bottom: var(--safe-bottom);
 }
 
 [data-theme="light"] {
-  --bg-app: #f6f8fa;
-  --bg-surface: #ffffff;
-  --bg-card: #ffffff;
-  --bg-card-hover: #f3f4f6;
-  --bg-elevated: #eaeef2;
-  
-  --color-primary: #059669;
-  --color-primary-hover: #047857;
-  --color-primary-glow: rgba(5, 150, 105, 0.2);
+  color-scheme: light;
 
-  --text-main: #1f2328;
-  --text-secondary: #59636e;
-  --text-muted: #8c959f;
-  --text-on-primary: #ffffff;
+  /* 1. Surfaces (Editorial Daylight Paper — ZERO blue-slate) */
+  --bg-canvas: #F5F5F3;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #EFEFED;
+  --bg-surface-inset: #EAEAE7;
+  --bg-scrim: rgba(17, 17, 20, 0.48);
 
-  --border-subtle: #d0d7de;
-  --border-medium: #afb8c1;
-  --border-focus: #059669;
-  
-  --shadow-sm: 0 2px 4px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 8px 16px rgba(15, 23, 42, 0.06);
-  --shadow-lg: 0 16px 48px rgba(15, 23, 42, 0.08);
+  /* 2. Borders */
+  --border-subtle: #E2E2DE;
+  --border-strong: #C9C9C3;
+  --border-control: #7E7E7A;
+
+  /* 3. Typography Ink (All >= 4.5:1) */
+  --ink-primary: #111114;
+  --ink-secondary: #52525B;
+  --ink-muted: #696973;
+  --ink-on-accent: #FFFFFF;
+  --ink-on-loss: #FFFFFF;
+  --ink-on-gold: #09090B;
+
+  /* 4. Brand & Semantic Fills */
+  --accent-turf: #1D743B;
+  --accent-turf-hover: #165D2F;
+  --accent-turf-tint: rgba(29, 116, 59, 0.11);
+
+  --status-loss: #B8252E;
+  --status-loss-hover: #991E26;
+  --status-loss-tint: rgba(184, 37, 46, 0.10);
+
+  --arena-gold: #D4A017;
+  --arena-gold-tint: rgba(212, 160, 23, 0.16);
+
+  --status-live: #C81E1E;
+  --status-live-tint: rgba(200, 30, 30, 0.10);
+
+  /* 5. Semantic Text Inks (>= 4.5:1 on light surfaces) */
+  --ink-turf: #166534;
+  --ink-loss: #A81F28;
+  --ink-gold: #8A6300;
+  --ink-live: #B91C1C;
+  --ink-warning: #854D0E;
+  --ink-info: #075985;
+
+  /* 6. Focus & Crest Readability */
+  --focus-ring: #1D743B;
+  --crest-shadow: drop-shadow(0 0 1px rgba(17, 17, 20, 0.22));
+
+  /* 7. Glisse Glass Tuning (Light) */
+  --glass-sidebar-tint: rgba(255, 255, 255, 0.74);
+  --glass-control-tint: rgba(255, 255, 255, 0.72);
+  --glass-modal-tint: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(17, 17, 20, 0.12);
+
+  /* Glisse Native Token Overrides (Light) */
+  --lg-fill: var(--accent-turf);
+  --lg-on: var(--accent-turf);
+  --lg-destructive: var(--status-loss);
+  --lg-ring: var(--focus-ring);
+  --lg-surface: var(--glass-modal-tint);
+  --lg-sidebar-glass: var(--glass-sidebar-tint);
+  --lg-glass: var(--glass-control-tint);
+  --lg-foreground: var(--ink-primary);
+  --lg-muted: var(--ink-secondary);
+  --lg-separator: var(--border-subtle);
+
+  --shadow-md: 0 4px 16px rgba(17, 17, 20, 0.08);
+  --shadow-lg: 0 12px 32px rgba(17, 17, 20, 0.14);
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Accessibility: Reduced Transparency */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme="dark"],
+  [data-theme="light"] {
+    --lg-glass: var(--bg-surface);
+    --lg-sidebar-glass: var(--bg-surface);
+    --lg-surface: var(--bg-surface);
+    --glass-sidebar-tint: var(--bg-surface);
+    --glass-control-tint: var(--bg-surface);
+    --glass-modal-tint: var(--bg-surface);
+  }
 }

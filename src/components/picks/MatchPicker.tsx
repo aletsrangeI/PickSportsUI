@@ -52,6 +52,7 @@ export const MatchPicker: React.FC<MatchPickerProps> = ({
   const renderOptionBtn = (optionAbbr: string, label: string, sublabel: string) => {
     const isSelected = selectedAbbr === optionAbbr;
     const isActualWinner = isMatchFinished && winnerAbbr === optionAbbr;
+    const isAuto = isSelected && Boolean(currentPick?.isAutoFilled);
 
     let btnClass = 'match-picker__btn';
     if (isSelected) {
@@ -66,51 +67,64 @@ export const MatchPicker: React.FC<MatchPickerProps> = ({
       btnClass += ' match-picker__btn--winner-outcome';
     }
 
+    // El estado nunca depende solo del color: siempre hay texto en el sublabel.
+    const stateText =
+      isSelected && isHit
+        ? 'ACIERTO'
+        : isSelected && isMiss
+        ? 'FALLO'
+        : isActualWinner && !isSelected
+        ? 'GANADOR'
+        : isSelected
+        ? 'TU PICK'
+        : sublabel;
+
+    const showLockIcon = isLocked && !isMatchFinished && !isSelected && Boolean(currentPick?.isAutoFilled);
+
     return (
       <button
         type="button"
         disabled={isLocked}
         onClick={() => handleClick(optionAbbr)}
         className={btnClass}
+        aria-pressed={isSelected}
         title={isSelected ? `Tu selección: ${optionAbbr}` : `Pronosticar ${optionAbbr}`}
       >
         <span className="match-picker__label">{label}</span>
-        <span className="match-picker__sublabel">
-          {isSelected && isHit
-            ? '✓ Acertaste'
-            : isSelected && isMiss
-            ? '✗ Fallaste'
-            : isActualWinner && !isSelected
-            ? 'Ganador 🏆'
-            : sublabel}
-        </span>
-        {isSelected && (
-          <span
-            className={`match-picker__check ${
-              isHit
-                ? 'match-picker__check--hit'
-                : isMiss
-                ? 'match-picker__check--miss'
-                : ''
-            }`}
-          >
-            {isHit ? <Check size={14} /> : isMiss ? <X size={14} /> : <Check size={14} />}
+        <span className="match-picker__sublabel">{stateText}</span>
+        {isSelected && isHit && (
+          <span className="match-picker__icon match-picker__icon--hit">
+            <Check size={14} aria-hidden="true" />
+          </span>
+        )}
+        {isSelected && isMiss && (
+          <span className="match-picker__icon match-picker__icon--miss">
+            <X size={14} aria-hidden="true" />
+          </span>
+        )}
+        {isAuto && !isHit && !isMiss && <span className="match-picker__icon match-picker__icon--auto">AUTO</span>}
+        {showLockIcon && (
+          <span className="match-picker__icon match-picker__icon--lock">
+            <Lock size={12} aria-hidden="true" />
           </span>
         )}
       </button>
     );
   };
 
+  const pickLabel = hasPick
+    ? currentPick?.isAutoFilled
+      ? `AUTO: ${selectedAbbr}`
+      : `TU PICK: ${selectedAbbr}`
+    : 'SIN PRONÓSTICO';
+
   return (
     <div className="match-picker-container">
-      {isLocked && !isMatchFinished && (
-        <div className="match-picker__lock-indicator" title="Pronósticos bloqueados para este partido">
-          <Lock size={12} strokeWidth={2.5} />
-          <span>Bloqueado</span>
-        </div>
-      )}
-
-      <div className={`match-picker ${isLocked ? 'match-picker--locked' : ''}`}>
+      <div
+        className={`match-picker${allowsDraw ? '' : ' match-picker--two-cols'}${
+          isLocked ? ' match-picker--locked' : ''
+        }`}
+      >
         {/* Botón Local */}
         {renderOptionBtn(homeAbbr, homeAbbr, 'Local')}
 
@@ -121,132 +135,74 @@ export const MatchPicker: React.FC<MatchPickerProps> = ({
         {renderOptionBtn(awayAbbr, awayAbbr, 'Visita')}
       </div>
 
-      {/* Banner / Píldora de resultado y feedback visual */}
+      {/* Footer plano con resultado y feedback */}
       {isHit && (
-        <div className="match-picker__result-banner match-picker__result-banner--hit">
-          <div className="match-picker__result-left">
-            <span className="match-picker__result-badge match-picker__result-badge--hit">
-              ✓ ¡ACIERTO! +1 PT
-            </span>
-            {currentPick?.isUpsetHit && (
-              <span className="match-picker__result-tag match-picker__result-tag--upset">
-                🔮 Sorpresa
-              </span>
-            )}
-          </div>
-          <span className="match-picker__result-text">
-            Pronosticaste <strong>{selectedAbbr}</strong> y fue el ganador oficial
+        <div className="match-picker__footer match-picker__footer--hit">
+          <span className="match-picker__badge match-picker__badge--hit">
+            <Check size={12} aria-hidden="true" />
+            ACIERTO (+1 PT)
           </span>
+          {currentPick?.isUpsetHit && (
+            <span className="match-picker__tag match-picker__tag--upset">Sorpresa</span>
+          )}
+          <span className="match-picker__footer-text">// OFICIAL: {winnerAbbr}</span>
         </div>
       )}
 
       {isMiss && (
-        <div className="match-picker__result-banner match-picker__result-banner--miss">
-          <div className="match-picker__result-left">
-            <span className="match-picker__result-badge match-picker__result-badge--miss">
-              ✗ FALLO (0 PTS)
-            </span>
-            {currentPick?.isHumillacion && (
-              <span className="match-picker__result-tag match-picker__result-tag--humillacion">
-                🤡 Humillado
-              </span>
-            )}
-            {currentPick?.isSomnifero && (
-              <span className="match-picker__result-tag match-picker__result-tag--somnifero">
-                😴 Somnífero 0-0
-              </span>
-            )}
-            {currentPick?.isEmpateFallido && (
-              <span className="match-picker__result-tag match-picker__result-tag--empate">
-                ⚡ Empate fallido
-              </span>
-            )}
-          </div>
-          <span className="match-picker__result-text">
-            Elegiste <strong>{selectedAbbr}</strong> • Resultado oficial: <strong>{winnerAbbr}</strong>
+        <div className="match-picker__footer match-picker__footer--miss">
+          <span className="match-picker__badge match-picker__badge--miss">
+            <X size={12} aria-hidden="true" />
+            FALLO (0 PTS)
+          </span>
+          {currentPick?.isHumillacion && (
+            <span className="match-picker__tag match-picker__tag--humillacion">Humillado</span>
+          )}
+          {currentPick?.isSomnifero && (
+            <span className="match-picker__tag match-picker__tag--somnifero">Somnífero 0-0</span>
+          )}
+          {currentPick?.isEmpateFallido && (
+            <span className="match-picker__tag match-picker__tag--empate">Empate fallido</span>
+          )}
+          <span className="match-picker__footer-text">
+            // ELEGISTE {selectedAbbr} • OFICIAL: {winnerAbbr || 'EMPATE'}
           </span>
         </div>
       )}
 
       {isMatchFinished && !hasPick && (
-        <div className="match-picker__result-banner match-picker__result-banner--none">
-          <span className="match-picker__result-badge match-picker__result-badge--none">
-            SIN PRONÓSTICO
-          </span>
-          <span className="match-picker__result-text">
-            No registraste voto para este juego • Ganador: <strong>{winnerAbbr || 'Empate'}</strong>
+        <div className="match-picker__footer match-picker__footer--none">
+          <span className="match-picker__footer-text">
+            SIN PRONÓSTICO // OFICIAL: {winnerAbbr || 'EMPATE'}
           </span>
         </div>
       )}
 
       {isMatchLive && (
-        <div className="match-picker__result-banner match-picker__result-banner--live">
-          <span className="match-picker__result-badge match-picker__result-badge--live">
-            ● EN JUEGO
-          </span>
-          <span className="match-picker__result-text">
-            Marcador: {match.homeScore} - {match.awayScore} • Tu elección:{' '}
-            <strong>{selectedAbbr || 'Ninguna'}</strong>
+        <div className="match-picker__footer match-picker__footer--live">
+          <span className="match-picker__footer-text">
+            EN JUEGO ({match.homeScore}-{match.awayScore}) // TU PICK: {selectedAbbr || 'NINGUNO'}
           </span>
         </div>
       )}
 
-      {!isMatchFinished && !isMatchLive && isLocked && hasPick && (
-        <div className="match-picker__result-banner match-picker__result-banner--locked">
-          <span className="match-picker__result-badge match-picker__result-badge--locked">
-            🔒 BLOQUEADO
-          </span>
-          <span className="match-picker__result-text">
-            Tu pronóstico registrado: <strong>{selectedAbbr}</strong>
-          </span>
-        </div>
-      )}
-
-      {!isMatchFinished && !isMatchLive && isLocked && !hasPick && (
-        <div className="match-picker__result-banner match-picker__result-banner--locked">
-          <span className="match-picker__result-badge match-picker__result-badge--locked">
-            🔒 BLOQUEADO
-          </span>
-          <span className="match-picker__result-text">
-            Tiempo límite expirado · Sin pronóstico registrado
+      {!isMatchFinished && !isMatchLive && isLocked && (
+        <div className="match-picker__footer match-picker__footer--locked">
+          <span className="match-picker__footer-text">
+            <Lock size={12} aria-hidden="true" /> BLOQUEADO // {pickLabel}
           </span>
         </div>
       )}
 
       {/* Estado abierto / modificable antes de que inicie el partido */}
-      {!isMatchFinished && !isMatchLive && !isLocked && hasPick && (
+      {!isMatchFinished && !isMatchLive && !isLocked && (
         <div
-          className={`match-picker__status-info ${
-            isRecentlyModified ? 'match-picker__status-info--highlight' : ''
+          className={`match-picker__footer match-picker__footer--open${
+            isRecentlyModified ? ' match-picker__footer--highlight' : ''
           }`}
         >
-          <div className="match-picker__status-left">
-            <span
-              className={`match-picker__status-dot ${
-                isRecentlyModified ? 'match-picker__status-dot--pulse' : ''
-              }`}
-            />
-            <span className="match-picker__status-label">
-              {isRecentlyModified
-                ? '¡Selección modificada!'
-                : currentPick?.lastModified
-                ? 'Modificado'
-                : 'Pronóstico guardado'}
-              : <strong>{selectedAbbr}</strong>
-            </span>
-          </div>
-          <span className="match-picker__status-hint">
-            Puedes cambiarlo antes del partido
-          </span>
-        </div>
-      )}
-
-      {!isMatchFinished && !isMatchLive && !isLocked && !hasPick && (
-        <div className="match-picker__status-empty">
-          <span>
-            {allowsDraw
-              ? 'Selecciona un equipo o empate para registrar tu pick'
-              : 'Selecciona un equipo para registrar tu pick'}
+          <span className="match-picker__footer-text">
+            {hasPick ? `TU PICK: ${selectedAbbr}` : 'SELECCIONA PARA PRONOSTICAR'}
           </span>
         </div>
       )}

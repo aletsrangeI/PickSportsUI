@@ -17,7 +17,7 @@ const formatBestWeek = (hits: number, weekNumber?: number | null): string => {
   return weekNumber ? `${hits} aciertos · J${weekNumber}` : `${hits} aciertos`;
 };
 
-/** Carta de campeón basada en el lenguaje visual de la carta TOTY. */
+/** Carta de campeón basada en la carta TOTY (Arena Gold sólido, sin overlays de brillo). */
 export const ChampionCard: React.FC<ChampionCardProps> = ({
   card,
   variant,
@@ -34,7 +34,6 @@ export const ChampionCard: React.FC<ChampionCardProps> = ({
       className={`toty-card champion-card champion-card--${variant}`}
       aria-label={`${title}: ${card.alias}`}
     >
-      <div className="toty-card__shine" aria-hidden="true" />
       <div className="toty-card__inner">
         <header className="toty-card__top">
           <div className="toty-card__rating">
@@ -42,7 +41,7 @@ export const ChampionCard: React.FC<ChampionCardProps> = ({
             <span className="toty-card__points-label">PTS</span>
           </div>
           <div className="toty-card__badge">
-            {isDuel ? <Crown size={18} /> : <Trophy size={18} />}
+            {isDuel ? <Crown size={18} aria-hidden="true" /> : <Trophy size={18} aria-hidden="true" />}
             <span>{isDuel ? 'DUELOS' : 'QUINIELA'}</span>
           </div>
         </header>
@@ -136,7 +135,7 @@ export const ChampionCard: React.FC<ChampionCardProps> = ({
           {seasonName && <span className="toty-card__season">{seasonName}</span>}
           {card.cupName && (
             <span className="toty-card__cup">
-              <Trophy size={12} />
+              <Trophy size={12} aria-hidden="true" />
               <span>{card.cupName}</span>
             </span>
           )}

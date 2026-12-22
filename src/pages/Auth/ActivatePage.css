@@ -1,87 +1,186 @@
+/* ==========================================================================
+   A-BROADCAST · ActivatePage.css — PickSports.UI (Auth / Activación de cuenta)
+   Full rewrite. Vanilla CSS + BEM. 100% semantic tokens from tokens.css.
+   Zero hard-coded hex, zero rgba literals, zero gradients, zero glass/blur,
+   zero glow shadows, zero card-inception (inner blocks use inset bands).
+   Local text utilities color map:
+     text-primary -> var(--ink-primary)    text-warning -> var(--ink-warning)
+     text-amber   -> var(--ink-gold)       spin         -> local keyframes
+     text-purple  -> var(--ink-info)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Page shell
+   -------------------------------------------------------------------------- */
 .activate-page-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 85vh;
-  padding: var(--space-md) var(--space-sm);
+  min-height: calc(100vh - var(--topbar-height));
+  padding: var(--space-6) var(--space-3);
 }
 
 .activate-card {
-  max-width: 480px;
   width: 100%;
-  padding: var(--space-xl) var(--space-lg);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  max-width: 480px;
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xl);
-  background-color: var(--bg-card);
+  border-radius: var(--radius-card);
+  padding: var(--space-6) var(--space-4);
+  box-shadow: none;
 }
 
+/* --------------------------------------------------------------------------
+   Header / marca
+   -------------------------------------------------------------------------- */
 .activate-header {
   text-align: center;
-  margin-bottom: var(--space-lg);
+  margin-bottom: var(--space-5);
+}
+
+.auth-wordmark {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+}
+
+.auth-wordmark__sep {
+  color: var(--ink-turf);
 }
 
 .activate-brand-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  background-color: rgba(16, 185, 129, 0.15);
-  color: var(--color-primary);
-  border-radius: var(--radius-full);
-  font-size: 0.75rem;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  background: var(--accent-turf-tint);
+  color: var(--ink-turf);
+  border: 1px solid var(--accent-turf);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
   font-weight: 700;
-  margin-bottom: 12px;
-  text-transform: uppercase;
   letter-spacing: 0.05em;
-}
-
-.activate-title {
-  font-size: 1.625rem;
-  font-weight: 800;
-  margin-bottom: 8px;
-  letter-spacing: -0.02em;
-}
-
-.activate-subtitle {
-  color: var(--text-secondary);
-  font-size: 0.875rem;
-  line-height: 1.45;
-  margin: 0;
+  text-transform: uppercase;
 }
 
 .activate-icon-circle {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 16px;
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--space-4);
+  background: var(--bg-surface-inset);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
 }
 
 .activate-icon-circle--success {
-  background-color: rgba(16, 185, 129, 0.18);
-  color: #10b981;
+  background: var(--accent-turf-tint);
+  color: var(--ink-turf);
+  border-color: var(--accent-turf);
 }
 
-.activate-icon-circle--warning {
-  background-color: rgba(245, 158, 11, 0.18);
-  color: #f59e0b;
+.activate-title {
+  margin: 0 0 var(--space-2) 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
 }
 
-.activate-icon-circle--error {
-  background-color: rgba(239, 68, 68, 0.18);
-  color: #ef4444;
+.activate-subtitle {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.45;
 }
 
-/* Stats Card del Historial */
+/* --------------------------------------------------------------------------
+   Formulario de activación
+   -------------------------------------------------------------------------- */
+.activate-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Touch targets del módulo: 16px (evita auto-zoom iOS) + 44px de alto */
+.activate-card input,
+.activate-card select,
+.activate-card textarea {
+  font-size: var(--text-base);
+  min-height: 44px;
+}
+
+.form-group__hint {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.activate-select-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.activate-select {
+  width: 100%;
+  min-height: 44px;
+  padding-right: var(--space-8);
+  font-size: var(--text-base);
+  font-weight: 600;
+  background-color: var(--bg-surface-inset);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.activate-select:focus {
+  border-color: var(--focus-ring);
+}
+
+.activate-select-arrow {
+  position: absolute;
+  right: var(--space-3);
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.activate-submit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Banda de estadísticas del historial (banda interna, NO card con borde)
+   -------------------------------------------------------------------------- */
 .activate-stats-card {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: var(--space-md);
-  margin-bottom: var(--space-lg);
+  background: var(--bg-surface-inset);
+  border-radius: var(--radius-control);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
 }
 
 .activate-stats-header {
@@ -89,37 +188,42 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
-  padding-bottom: 10px;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--border-subtle);
-  margin-bottom: 10px;
+  margin-bottom: var(--space-3);
 }
 
 .activate-stats-title {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
   font-weight: 700;
-  font-size: 0.875rem;
-  color: var(--text-main);
+  color: var(--ink-primary);
 }
 
 .activate-badge-verified {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background-color: rgba(16, 185, 129, 0.2);
-  color: #34d399;
-  font-size: 0.6875rem;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  background: var(--accent-turf-tint);
+  color: var(--ink-turf);
+  border: 1px solid var(--accent-turf);
+  border-radius: var(--radius-control);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
   font-weight: 700;
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .activate-stats-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: var(--space-2);
   text-align: center;
 }
 
@@ -130,63 +234,74 @@
 }
 
 .activate-stat-val {
-  font-size: 1.35rem;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xl);
   font-weight: 800;
   line-height: 1.1;
+  color: var(--ink-primary);
 }
 
 .activate-stat-lbl {
-  font-size: 0.6875rem;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-top: 3px;
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
 }
 
-.activate-form {
+/* --------------------------------------------------------------------------
+   Caja de usuario ya autenticado (banda interna, sin borde de card)
+   -------------------------------------------------------------------------- */
+.activate-logged-in-box {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-2);
+  background: var(--bg-surface-inset);
+  border-radius: var(--radius-control);
+  padding: var(--space-4);
 }
 
-.form-group__hint {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  margin-top: 3px;
-  display: block;
-}
-
-.activate-submit-btn {
-  width: 100%;
-  margin-top: var(--space-md);
-  padding: 12px 16px;
-  font-size: 0.9375rem;
-  font-weight: 700;
+.activate-logged-in-user {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--text-sm);
+  color: var(--ink-primary);
 }
 
+/* --------------------------------------------------------------------------
+   Footer
+   -------------------------------------------------------------------------- */
 .activate-footer {
-  margin-top: var(--space-lg);
-  text-align: center;
-  font-size: 0.875rem;
-  color: var(--text-secondary);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--border-subtle);
-  padding-top: var(--space-md);
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
 }
 
-/* Spinner */
+.activate-footer a {
+  font-weight: 600;
+  color: var(--ink-turf);
+}
+
+/* --------------------------------------------------------------------------
+   Spinner de carga
+   -------------------------------------------------------------------------- */
 .activate-spinner {
   width: 44px;
   height: 44px;
-  border: 3px solid rgba(16, 185, 129, 0.2);
-  border-top-color: var(--color-primary);
-  border-radius: 50%;
-  animation: activate-spin 0.8s linear infinite;
   margin: 0 auto;
+  border: 3px solid var(--bg-surface-inset);
+  border-top-color: var(--accent-turf);
+  border-radius: var(--radius-pill);
+  animation: activate-spin 0.8s linear infinite;
 }
 
 @keyframes activate-spin {
@@ -195,46 +310,251 @@
   }
 }
 
-/* Selector estilizado para link genérico */
-.activate-select-wrapper {
-  position: relative;
+/* --------------------------------------------------------------------------
+   Utilidades locales (global.css NO las define)
+   -------------------------------------------------------------------------- */
+.text-primary {
+  color: var(--ink-primary);
+}
+
+.text-purple {
+  color: var(--ink-info);
+}
+
+.text-amber {
+  color: var(--ink-gold);
+}
+
+.text-warning {
+  color: var(--ink-warning);
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Accesibilidad: movimiento reducido
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .activate-spinner,
+  .spin {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Auth Pages (LoginPage & RegisterPage) + ActivatePage estados complementarios
+   -------------------------------------------------------------------------- */
+.auth-page {
   display: flex;
   align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - var(--topbar-height));
+  padding: var(--space-6) var(--space-3);
+}
+
+.auth-card {
   width: 100%;
+  max-width: 440px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: var(--space-6) var(--space-4);
+  box-shadow: none;
 }
 
-.activate-select {
-  appearance: none;
-  -webkit-appearance: none;
-  padding-right: 2.5rem !important;
-  font-size: 0.9375rem !important;
-  font-weight: 600 !important;
-  background-color: var(--bg-surface) !important;
-  cursor: pointer;
+.auth-card--wide {
+  max-width: 480px;
 }
 
-.activate-select-arrow {
-  position: absolute;
-  right: 12px;
-  pointer-events: none;
-  color: var(--text-muted);
+.auth-card__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+  margin-bottom: var(--space-5);
 }
 
-/* Caja de usuario ya logueado */
-.activate-logged-in-box {
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  border-radius: var(--radius-lg);
-  padding: var(--space-md);
-  margin-top: var(--space-sm);
+.auth-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--ink-primary);
 }
 
-.activate-logged-in-user {
+.auth-card__subtitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.auth-card__submit {
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+.auth-card__footer {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.auth-card__footer-link,
+.activate-footer__link {
+  font-weight: 600;
+  color: var(--ink-turf);
+}
+
+.auth-card__success {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.auth-card__hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.auth-card__countdown {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-turf);
+}
+
+.auth-callout {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 0.875rem;
-  color: var(--text-main);
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(16, 185, 129, 0.15);
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  font-size: var(--text-xs);
+}
+
+.auth-callout__text {
+  color: var(--ink-secondary);
+}
+
+.auth-callout__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: var(--ink-turf);
+}
+
+.auth-claim {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  background: var(--arena-gold-tint);
+  border: 1px solid var(--arena-gold);
+  border-radius: var(--radius-control);
+}
+
+.auth-claim__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink-gold);
+}
+
+.auth-claim__text {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.auth-claim__action {
+  width: 100%;
+  margin-top: var(--space-1);
+}
+
+.auth-alert__icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.activate-card--loading {
+  text-align: center;
+  padding: var(--space-8) var(--space-4);
+}
+
+.activate-card__loading-title {
+  margin: var(--space-4) 0 var(--space-2) 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  color: var(--ink-primary);
+}
+
+.activate-card__loading-text {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.activate-header__status-icon {
+  color: var(--ink-turf);
+  margin-bottom: var(--space-2);
+}
+
+.activate-stats-title__icon {
+  color: var(--ink-gold);
+  flex-shrink: 0;
+}
+
+.activate-stat-val--turf {
+  color: var(--ink-turf);
+}
+
+.activate-stat-val--info {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-info);
+}
+
+.activate-stat-val--gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-gold);
+}
+
+.activate-logged-in-user__icon {
+  color: var(--ink-turf);
+  flex-shrink: 0;
+}
+
+.activate-logged-in-box__text {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+  line-height: 1.45;
 }

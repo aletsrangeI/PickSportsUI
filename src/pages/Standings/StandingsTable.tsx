@@ -55,25 +55,25 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ data, isWeeklyVi
             rankBadge = (
               <span className="standings-table__medal standings-table__medal--gold" title="1° Lugar">
                 <Medal size={16} aria-hidden="true" />
-                <span>1</span>
+                <span className="standings-table__num">1</span>
               </span>
             );
           } else if (rank === 2) {
             rankBadge = (
               <span className="standings-table__medal standings-table__medal--silver" title="2° Lugar">
                 <Medal size={16} aria-hidden="true" />
-                <span>2</span>
+                <span className="standings-table__num">2</span>
               </span>
             );
           } else if (rank === 3) {
             rankBadge = (
               <span className="standings-table__medal standings-table__medal--bronze" title="3° Lugar">
                 <Medal size={16} aria-hidden="true" />
-                <span>3</span>
+                <span className="standings-table__num">3</span>
               </span>
             );
           } else {
-            rankBadge = <span className="standings-table__rank-number">{rank}</span>;
+            rankBadge = <span className="standings-table__rank-number standings-table__num">{rank}</span>;
           }
 
           return (
@@ -120,15 +120,15 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ data, isWeeklyVi
         header: 'Aciertos',
         cell: (info) => (
           <div className="standings-table__hits-cell">
-            <span className="standings-table__hits">{info.getValue()}</span>
-            <span className="standings-table__pct-mobile">{info.row.original.accuracyPct}%</span>
+            <span className="standings-table__hits standings-table__num">{info.getValue()}</span>
+            <span className="standings-table__pct-mobile standings-table__num">{info.row.original.accuracyPct}%</span>
           </div>
         ),
       }),
       columnHelper.accessor('accuracyPct', {
         header: 'Efectividad',
         cell: (info) => (
-          <span className="standings-table__pct">{info.getValue()}%</span>
+          <span className="standings-table__pct standings-table__num">{info.getValue()}%</span>
         ),
       }),
       columnHelper.accessor('upsetHits', {
@@ -204,8 +204,8 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ data, isWeeklyVi
         cell: (info) => {
           const val = info.getValue();
           return val > 0 ? (
-            <span className="standings-table__streak">
-              <Flame size={14} className="standings-table__streak-icon" />
+            <span className="standings-table__streak standings-table__num">
+              <Flame size={14} className="standings-table__streak-icon" aria-hidden="true" />
               {val}
             </span>
           ) : (
@@ -257,11 +257,11 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ data, isWeeklyVi
                       {canSort && (
                         <span className="standings-table__sort-icon">
                           {sortDir === 'asc' ? (
-                            <ArrowUp size={14} />
+                            <ArrowUp size={14} aria-hidden="true" />
                           ) : sortDir === 'desc' ? (
-                            <ArrowDown size={14} />
+                            <ArrowDown size={14} aria-hidden="true" />
                           ) : (
-                            <ArrowUpDown size={14} />
+                            <ArrowUpDown size={14} aria-hidden="true" />
                           )}
                         </span>
                       )}
@@ -298,7 +298,7 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({ data, isWeeklyVi
                   );
                 })}
                 <td className="standings-table__chevron-col">
-                  <ChevronDown size={18} className="standings-table__chevron-icon" />
+                  <ChevronDown size={18} className="standings-table__chevron-icon" aria-hidden="true" />
                 </td>
               </tr>
             );

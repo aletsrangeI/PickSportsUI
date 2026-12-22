@@ -34,8 +34,8 @@ export const MatchupScreen: React.FC<MatchupScreenProps> = ({ quinielaId, fixtur
 
   return (
     <section className="matchup" aria-label="Cara a cara">
-      <button type="button" className="matchup__back" onClick={onBack}>
-        <ArrowLeft size={16} />
+      <button type="button" className="btn btn--ghost matchup__back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" />
         <span>Volver a los duelos</span>
       </button>
 
@@ -55,7 +55,7 @@ export const MatchupScreen: React.FC<MatchupScreenProps> = ({ quinielaId, fixtur
 
       {matchup && (
         <>
-          <header className="matchup__stage">
+          <header className="matchup__stage arena-banner arena-banner--turf">
             <Fighter
               participant={matchup.fixture.home}
               hits={matchup.fixture.homeHits}
@@ -63,7 +63,6 @@ export const MatchupScreen: React.FC<MatchupScreenProps> = ({ quinielaId, fixtur
               won={matchup.fixture.result === 'HOME'}
             />
             <div className="matchup__versus" aria-hidden="true">
-              <Swords size={28} />
               <span>VS</span>
             </div>
             <Fighter
@@ -71,6 +70,12 @@ export const MatchupScreen: React.FC<MatchupScreenProps> = ({ quinielaId, fixtur
               hits={matchup.fixture.awayHits}
               side="AWAY"
               won={matchup.fixture.result === 'AWAY'}
+            />
+            <Swords
+              size={72}
+              strokeWidth={1.5}
+              className="arena-banner__watermark"
+              aria-hidden="true"
             />
           </header>
 

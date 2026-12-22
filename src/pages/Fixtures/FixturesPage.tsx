@@ -17,6 +17,7 @@ import { BroadcastEditor } from '../../components/matches/BroadcastEditor';
 import { ApiHealthBadge } from '../../components/admin/ApiHealthBadge';
 import { useIsPandaScoreLeague } from '../../hooks/useIsPandaScoreLeague';
 import { DataSourceCredit } from '../../components/common/DataSourceCredit';
+import { GlisseModal } from '../../components/common/GlisseModal';
 import { AlertCircle, RotateCw, DownloadCloud, FileJson, Tv } from 'lucide-react';
 import { getMostRelevantWeekForPicks } from '../../utils/weekSelection';
 import { resolveQuinielaSeason } from '../../utils/quinielaSeason';
@@ -283,11 +284,11 @@ export const FixturesPage: React.FC = () => {
           <div className="fixtures-page__actions">
             <button
               type="button"
-              className="btn btn--outline btn--sm"
+              className="btn btn--secondary btn--sm"
               onClick={handleSyncWeek}
               disabled={!selectedWeekId || syncingWeek}
             >
-              <RotateCw size={14} className={syncingWeek ? 'fixtures-spin' : ''} style={{ marginRight: '6px' }} />
+              <RotateCw size={14} className={syncingWeek ? 'fixtures-spin' : ''} aria-hidden="true" />
               {syncingWeek ? 'Sincronizando...' : 'Sync Jornada'}
             </button>
 
@@ -297,30 +298,30 @@ export const FixturesPage: React.FC = () => {
               onClick={handleSyncFull}
               disabled={!selectedSeasonId || syncingFull}
             >
-              <DownloadCloud size={14} style={{ marginRight: '6px' }} />
+              <DownloadCloud size={14} aria-hidden="true" />
               {syncingFull ? 'Cargando temporada...' : 'Cargar Temporada Completa'}
             </button>
 
             {isLigaMx && (
               <button
                 type="button"
-                className="btn btn--outline btn--sm"
+                className="btn btn--secondary btn--sm"
                 onClick={handleSyncBroadcasters}
                 disabled={!selectedWeekId || syncingBroadcasters}
                 title="Aplica la regla de localía y confirma señales en ligamx.net"
               >
-                <Tv size={14} style={{ marginRight: '6px' }} />
+                <Tv size={14} aria-hidden="true" />
                 {syncingBroadcasters ? 'Consultando...' : 'Sync Canales'}
               </button>
             )}
 
             <button
               type="button"
-              className="btn btn--outline btn--sm"
+              className="btn btn--secondary btn--sm"
               onClick={() => setShowImportModal(true)}
               title="Pegar JSON copiado del navegador"
             >
-              <FileJson size={14} style={{ marginRight: '6px' }} />
+              <FileJson size={14} aria-hidden="true" />
               Importar JSON
             </button>
           </div>
@@ -343,7 +344,7 @@ export const FixturesPage: React.FC = () => {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <AlertCircle size={16} color="var(--color-warning)" style={{ flexShrink: 0 }} />
+            <AlertCircle size={16} className="fixtures-page__finished-icon" aria-hidden="true" />
             <span>
               <strong>{selectedSeason.name}</strong> es un torneo que ya concluyó. Los resultados mostrados son históricos.
             </span>
@@ -370,7 +371,7 @@ export const FixturesPage: React.FC = () => {
       {/* Aviso de partidos pospuestos */}
       {hasPostponed && (
         <div className="fixtures-page__postponed-alert">
-          <AlertCircle size={18} color="#f59e0b" style={{ flexShrink: 0, marginTop: '2px' }} />
+          <AlertCircle size={18} className="fixtures-page__postponed-icon" aria-hidden="true" />
           <span>
             Esta jornada tiene <strong>{postponedCount} partido{postponedCount > 1 ? 's' : ''} pospuesto{postponedCount > 1 ? 's' : ''}</strong>.
             {' '}Estos partidos <strong>no cuentan como empate</strong> y serán evaluados cuando se jueguen.
@@ -413,41 +414,37 @@ export const FixturesPage: React.FC = () => {
       )}
 
       {/* Modal importación manual */}
-      {showImportModal && (
-        <div className="fixtures-page__modal-overlay" onClick={() => setShowImportModal(false)}>
-          <div className="fixtures-page__modal" onClick={(e) => e.stopPropagation()}>
-            <div className="fixtures-page__modal-header">
-              <h2>Importar JSON Manual</h2>
-              <button type="button" onClick={() => setShowImportModal(false)} className="fixtures-page__modal-close">
-                ✕
-              </button>
-            </div>
-            <p className="fixtures-page__modal-desc">
-              Pega aquí el JSON del scoreboard de ESPN (copia desde el navegador en modo contingencia).
-            </p>
-            <textarea
-              className="fixtures-page__json-input"
-              placeholder='{ "events": [...] }'
-              value={importJsonText}
-              onChange={(e) => setImportJsonText(e.target.value)}
-              rows={12}
-            />
-            <div className="fixtures-page__modal-actions">
-              <button type="button" className="btn btn--outline" onClick={() => setShowImportModal(false)}>
-                Cancelar
-              </button>
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={handleImport}
-                disabled={!importJsonText.trim() || importing}
-              >
-                {importing ? 'Importando...' : 'Importar Partidos'}
-              </button>
-            </div>
+      <GlisseModal
+        open={showImportModal}
+        onOpenChange={setShowImportModal}
+        title="Importar JSON Manual"
+        footer={
+          <div className="fixtures-page__modal-actions">
+            <button type="button" className="btn btn--secondary" onClick={() => setShowImportModal(false)}>
+              Cancelar
+            </button>
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={handleImport}
+              disabled={!importJsonText.trim() || importing}
+            >
+              {importing ? 'Importando...' : 'Importar Partidos'}
+            </button>
           </div>
-        </div>
-      )}
+        }
+      >
+        <p className="fixtures-page__modal-desc">
+          Pega aquí el JSON del scoreboard de ESPN (copia desde el navegador en modo contingencia).
+        </p>
+        <textarea
+          className="fixtures-page__json-input"
+          placeholder='{ "events": [...] }'
+          value={importJsonText}
+          onChange={(e) => setImportJsonText(e.target.value)}
+          rows={12}
+        />
+      </GlisseModal>
 
       {/* Crédito del proveedor solo si la liga mostrada no es la de la quiniela activa (ya lo muestra AppLayout) */}
       {selectedLeagueId !== activeQuiniela?.leagueId && (

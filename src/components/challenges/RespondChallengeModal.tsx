@@ -2,13 +2,11 @@ import React, { useState } from 'react';
 import type { Challenge, Match, RespondChallengeRequest } from '../../types';
 import { useRespondChallengeMutation } from '../../services/api';
 import { UserAvatar } from '../common/UserAvatar';
+import { GlisseModal } from '../common/GlisseModal';
 import {
   Swords,
-  X,
-  Check,
   AlertTriangle,
   AlertCircle,
-  HelpCircle,
   Crown,
   Coins,
 } from 'lucide-react';
@@ -35,7 +33,7 @@ export const RespondChallengeModal: React.FC<RespondChallengeModalProps> = ({
   const [predictedTotalGoals, setPredictedTotalGoals] = useState<number | ''>('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  if (!isOpen || !challenge) return null;
+  if (!challenge) return null;
 
   // Participantes aceptados actuales
   const acceptedParticipants = challenge.participants.filter(
@@ -160,354 +158,245 @@ export const RespondChallengeModal: React.FC<RespondChallengeModalProps> = ({
     }
   };
 
-  return (
-    <div className="challenge-modal-overlay" onClick={onClose}>
-      <div
-        className="challenge-modal"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="respond-challenge-modal-title"
+  const footer = (
+    <div className="challenge-modal__footer" style={{ justifyContent: 'space-between' }}>
+      <button
+        type="button"
+        className="btn btn--secondary"
+        disabled={isLoading}
+        onClick={() => handleAction('DECLINE')}
+        title="Declinar amablemente este reto"
       >
-        <header className="challenge-modal__header">
-          <div className="challenge-modal__title-group">
-            <div className="challenge-modal__title-icon-wrapper">
-              <Swords size={18} />
-            </div>
-            <h2 id="respond-challenge-modal-title" className="challenge-modal__title">
-              Responder Reto
-            </h2>
-          </div>
-          <button
-            type="button"
-            className="challenge-modal__close-btn"
-            onClick={onClose}
-            aria-label="Cerrar modal"
-          >
-            <X size={20} />
-          </button>
-        </header>
+        <span>Pasar del Reto</span>
+      </button>
 
-        <div className="challenge-modal__body">
-          {errorMsg && (
-            <div
-              className="challenge-card__feedback"
-              style={{
-                background: 'rgba(239, 68, 68, 0.2)',
-                borderColor: 'var(--color-danger)',
-              }}
-            >
-              <AlertCircle size={16} />
-              <span>{errorMsg}</span>
-            </div>
-          )}
-
-          {/* Información del Reto */}
-          <div
-            style={{
-              background: 'rgba(255, 255, 255, 0.04)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: 'var(--radius-md)',
-              padding: '12px 16px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '6px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <UserAvatar
-                src={challenge.creatorAvatarUrl}
-                alt={challenge.creatorAlias}
-                size="sm"
-              />
-              <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                Reto lanzado por <strong>{challenge.creatorAlias}</strong>
-              </span>
-            </div>
-
-            <div style={{ marginTop: '4px' }}>
-              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                Apuesta en juego:
-              </span>
-              <div
-                style={{
-                  fontSize: '1rem',
-                  fontWeight: 600,
-                  color: 'var(--color-accent)',
-                }}
-              >
-                "{challenge.stakesDescription}"
-              </div>
-            </div>
-
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span>Modalidad:</span>
-              <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                {challenge.payoutMode === 'WINNER_TAKES_ALL' ? (
-                  <>
-                    <Crown size={14} color="#eab308" />
-                    <span>El Rey Cobra (El 1.° se lleva todo)</span>
-                  </>
-                ) : (
-                  <>
-                    <Coins size={14} color="#f43f5e" />
-                    <span>El Último Paga (El peor invita la apuesta)</span>
-                  </>
-                )}
-              </strong>
-            </div>
-          </div>
-
-          {/* Opciones tomadas / selección requerida si aplica */}
-          {challenge.challengeType === 'MATCH_WINNER' && (
-            <div className="challenge-prediction-box">
-              <label className="challenge-form-label">
-                Elige tu pronóstico para: {challenge.targetMatchLabel || `${homeAbbr} vs ${awayAbbr}`}
-              </label>
-
-              <div className="challenge-match-options">
-                {/* Opción Local */}
-                {(() => {
-                  const occupant = getMatchWinnerOccupant(homeAbbr);
-                  const isOccupied = !!occupant;
-                  const isSelected = predictedWinnerAbbr === homeAbbr;
-                  return (
-                    <button
-                      type="button"
-                      disabled={isOccupied}
-                      className={`challenge-match-btn ${
-                        isSelected ? 'challenge-match-btn--selected' : ''
-                      }`}
-                      onClick={() => setPredictedWinnerAbbr(homeAbbr)}
-                    >
-                      <div>{homeAbbr}</div>
-                      {isOccupied && (
-                        <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>
-                          Ocupado por {occupant}
-                        </div>
-                      )}
-                    </button>
-                  );
-                })()}
-
-                {/* Opción Empate */}
-                {(() => {
-                  const occupant = getMatchWinnerOccupant('EMPATE');
-                  const isOccupied = !!occupant;
-                  const isSelected = predictedWinnerAbbr === 'EMPATE';
-                  return (
-                    <button
-                      type="button"
-                      disabled={isOccupied}
-                      className={`challenge-match-btn ${
-                        isSelected ? 'challenge-match-btn--selected' : ''
-                      }`}
-                      onClick={() => setPredictedWinnerAbbr('EMPATE')}
-                    >
-                      <div>EMPATE</div>
-                      {isOccupied && (
-                        <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>
-                          Ocupado por {occupant}
-                        </div>
-                      )}
-                    </button>
-                  );
-                })()}
-
-                {/* Opción Visita */}
-                {(() => {
-                  const occupant = getMatchWinnerOccupant(awayAbbr);
-                  const isOccupied = !!occupant;
-                  const isSelected = predictedWinnerAbbr === awayAbbr;
-                  return (
-                    <button
-                      type="button"
-                      disabled={isOccupied}
-                      className={`challenge-match-btn ${
-                        isSelected ? 'challenge-match-btn--selected' : ''
-                      }`}
-                      onClick={() => setPredictedWinnerAbbr(awayAbbr)}
-                    >
-                      <div>{awayAbbr}</div>
-                      {isOccupied && (
-                        <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>
-                          Ocupado por {occupant}
-                        </div>
-                      )}
-                    </button>
-                  );
-                })()}
-              </div>
-            </div>
-          )}
-
-          {challenge.challengeType === 'EXACT_SCORE' && (
-            <div className="challenge-prediction-box">
-              <label className="challenge-form-label">
-                Predice tu marcador para: {challenge.targetMatchLabel || `${homeAbbr} vs ${awayAbbr}`}
-              </label>
-
-              {/* Lista de marcadores ocupados */}
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                Marcadores ya ocupados en este reto:
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
-                  {acceptedParticipants.map((p) => (
-                    <span
-                      key={p.id}
-                      style={{
-                        padding: '2px 8px',
-                        borderRadius: 'var(--radius-full)',
-                        background: 'rgba(255, 255, 255, 0.08)',
-                        fontSize: '0.72rem',
-                      }}
-                    >
-                      {p.alias}: <strong>{p.predictedHomeScore}-{p.predictedAwayScore}</strong>
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="challenge-score-inputs" style={{ marginTop: '8px' }}>
-                <div className="challenge-score-box">
-                  <span className="challenge-score-label">{homeAbbr}</span>
-                  <input
-                    type="number"
-                    min="0"
-                    max="20"
-                    className="challenge-input challenge-score-input"
-                    value={predictedHomeScore}
-                    onChange={(e) =>
-                      setPredictedHomeScore(
-                        e.target.value === '' ? '' : Number(e.target.value)
-                      )
-                    }
-                  />
-                </div>
-                <span style={{ fontSize: '1.5rem', fontWeight: 700 }}>-</span>
-                <div className="challenge-score-box">
-                  <span className="challenge-score-label">{awayAbbr}</span>
-                  <input
-                    type="number"
-                    min="0"
-                    max="20"
-                    className="challenge-input challenge-score-input"
-                    value={predictedAwayScore}
-                    onChange={(e) =>
-                      setPredictedAwayScore(
-                        e.target.value === '' ? '' : Number(e.target.value)
-                      )
-                    }
-                  />
-                </div>
-              </div>
-
-              {duplicateWarning && (
-                <div style={{ color: 'var(--color-danger)', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <AlertTriangle size={14} />
-                  <span>{duplicateWarning}</span>
-                </div>
-              )}
-            </div>
-          )}
-
-          {challenge.challengeType === 'TOTAL_GOALS' && (
-            <div className="challenge-prediction-box">
-              <label className="challenge-form-label" htmlFor="respond-goals-input">
-                Tu pronóstico de goles totales en la jornada:
-              </label>
-
-              {/* Lista de goles ya ocupados */}
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                Predicciones ya tomadas en este reto:
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
-                  {acceptedParticipants.map((p) => (
-                    <span
-                      key={p.id}
-                      style={{
-                        padding: '2px 8px',
-                        borderRadius: 'var(--radius-full)',
-                        background: 'rgba(255, 255, 255, 0.08)',
-                        fontSize: '0.72rem',
-                      }}
-                    >
-                      {p.alias}: <strong>{p.predictedTotalGoals} goles</strong>
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <input
-                id="respond-goals-input"
-                type="number"
-                min="0"
-                max="100"
-                className="challenge-input"
-                placeholder="Ej. 27"
-                value={predictedTotalGoals}
-                onChange={(e) =>
-                  setPredictedTotalGoals(
-                    e.target.value === '' ? '' : Number(e.target.value)
-                  )
-                }
-              />
-
-              {duplicateWarning && (
-                <div style={{ color: 'var(--color-danger)', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <AlertTriangle size={14} />
-                  <span>{duplicateWarning}</span>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Para WEEKLY_RANK, GENERAL_RANK y SUDDEN_DEATH */}
-          {(challenge.challengeType === 'WEEKLY_RANK' ||
-            challenge.challengeType === 'GENERAL_RANK' ||
-            challenge.challengeType === 'SUDDEN_DEATH') && (
-            <div
-              style={{
-                fontSize: '0.85rem',
-                color: 'var(--text-secondary)',
-                lineHeight: 1.5,
-              }}
-            >
-              Este reto utiliza tus pronósticos regulares de la quiniela. No necesitas ingresar predicciones adicionales; solo confirma tu participación antes del bloqueo de la jornada.
-            </div>
-          )}
-        </div>
-
-        <footer className="challenge-modal__footer" style={{ justifyContent: 'space-between' }}>
-          <button
-            type="button"
-            className="challenge-btn challenge-btn--secondary"
-            disabled={isLoading}
-            onClick={() => handleAction('DECLINE')}
-            title="Declinar amablemente este reto"
-          >
-            <span>Pasar del Reto</span>
-          </button>
-
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <button
-              type="button"
-              className="challenge-btn challenge-btn--secondary"
-              onClick={onClose}
-              disabled={isLoading}
-            >
-              Cerrar
-            </button>
-            <button
-              type="button"
-              className="challenge-btn challenge-btn--primary"
-              disabled={isLoading || !!duplicateWarning}
-              onClick={() => handleAction('ACCEPT')}
-            >
-              <Swords size={16} />
-              <span>{isLoading ? 'Aceptando...' : '¡Aceptar Reto!'}</span>
-            </button>
-          </div>
-        </footer>
+      <div className="challenge-modal__footer-group" style={{ display: 'flex', gap: 'var(--space-2)' }}>
+        <button
+          type="button"
+          className="btn btn--secondary"
+          onClick={onClose}
+          disabled={isLoading}
+        >
+          Cerrar
+        </button>
+        <button
+          type="button"
+          className="btn btn--primary"
+          disabled={isLoading || !!duplicateWarning}
+          onClick={() => handleAction('ACCEPT')}
+        >
+          <Swords size={16} aria-hidden="true" />
+          <span>{isLoading ? 'Aceptando...' : '¡Aceptar Reto!'}</span>
+        </button>
       </div>
     </div>
+  );
+
+  const renderWinnerOption = (abbr: string) => {
+    const occupant = getMatchWinnerOccupant(abbr);
+    const isOccupied = !!occupant;
+    const isSelected = predictedWinnerAbbr === abbr;
+    return (
+      <button
+        type="button"
+        disabled={isOccupied}
+        aria-pressed={isSelected}
+        className={`challenge-match-btn ${isSelected ? 'challenge-match-btn--selected' : ''}`}
+        onClick={() => setPredictedWinnerAbbr(abbr)}
+      >
+        <div>{abbr}</div>
+        {isOccupied && <div className="form-group__helper">Ocupado por {occupant}</div>}
+      </button>
+    );
+  };
+
+  return (
+    <GlisseModal
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      title="Responder Reto"
+      footer={footer}
+    >
+      <div className="challenge-modal__body">
+        {errorMsg && (
+          <div className="alert alert--error" role="alert">
+            <AlertCircle size={16} aria-hidden="true" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {/* Información del Reto (superficie sólida con divisores, sin card anidada) */}
+        <div className="challenge-respond__summary">
+          <div className="challenge-respond__creator" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <UserAvatar
+              src={challenge.creatorAvatarUrl}
+              alt={challenge.creatorAlias}
+              size="sm"
+            />
+            <span className="form-group__helper">
+              Reto lanzado por <strong>{challenge.creatorAlias}</strong>
+            </span>
+          </div>
+
+          <div className="challenge-respond__stakes">
+            <span className="form-group__label">Apuesta en juego</span>
+            <div className="challenge-respond__stakes-text">
+              "{challenge.stakesDescription}"
+            </div>
+          </div>
+
+          <div className="challenge-respond__payout" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <span className="form-group__label">Modalidad</span>
+            <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)' }}>
+              {challenge.payoutMode === 'WINNER_TAKES_ALL' ? (
+                <>
+                  <Crown size={14} color="var(--ink-gold)" aria-hidden="true" />
+                  <span>El Rey Cobra (El 1.° se lleva todo)</span>
+                </>
+              ) : (
+                <>
+                  <Coins size={14} color="var(--ink-loss)" aria-hidden="true" />
+                  <span>El Último Paga (El peor invita la apuesta)</span>
+                </>
+              )}
+            </strong>
+          </div>
+        </div>
+
+        {/* Opciones tomadas / selección requerida si aplica */}
+        {challenge.challengeType === 'MATCH_WINNER' && (
+          <div className="challenge-prediction-box form-group" role="group" aria-labelledby="respond-winner-label">
+            <span className="form-group__label" id="respond-winner-label">
+              Elige tu pronóstico para: {challenge.targetMatchLabel || `${homeAbbr} vs ${awayAbbr}`}
+            </span>
+
+            <div className="challenge-match-options">
+              {renderWinnerOption(homeAbbr)}
+              {renderWinnerOption('EMPATE')}
+              {renderWinnerOption(awayAbbr)}
+            </div>
+          </div>
+        )}
+
+        {challenge.challengeType === 'EXACT_SCORE' && (
+          <div className="challenge-prediction-box form-group" role="group" aria-labelledby="respond-score-label">
+            <span className="form-group__label" id="respond-score-label">
+              Predice tu marcador para: {challenge.targetMatchLabel || `${homeAbbr} vs ${awayAbbr}`}
+            </span>
+
+            {/* Lista de marcadores ocupados */}
+            <div className="form-group__helper">
+              Marcadores ya ocupados en este reto:
+              <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', marginTop: 'var(--space-1)' }}>
+                {acceptedParticipants.map((p) => (
+                  <span key={p.id} className="badge badge--secondary">
+                    {p.alias}: <strong>{p.predictedHomeScore}-{p.predictedAwayScore}</strong>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="challenge-score-inputs">
+              <div className="challenge-score-box">
+                <label className="challenge-score-label" htmlFor="respond-home-score">{homeAbbr}</label>
+                <input
+                  id="respond-home-score"
+                  type="number"
+                  min="0"
+                  max="20"
+                  className="form-group__input challenge-score-input"
+                  aria-describedby={duplicateWarning ? 'respond-duplicate-warning' : undefined}
+                  value={predictedHomeScore}
+                  onChange={(e) =>
+                    setPredictedHomeScore(
+                      e.target.value === '' ? '' : Number(e.target.value)
+                    )
+                  }
+                />
+              </div>
+              <span className="challenge-score-separator" aria-hidden="true">-</span>
+              <div className="challenge-score-box">
+                <label className="challenge-score-label" htmlFor="respond-away-score">{awayAbbr}</label>
+                <input
+                  id="respond-away-score"
+                  type="number"
+                  min="0"
+                  max="20"
+                  className="form-group__input challenge-score-input"
+                  aria-describedby={duplicateWarning ? 'respond-duplicate-warning' : undefined}
+                  value={predictedAwayScore}
+                  onChange={(e) =>
+                    setPredictedAwayScore(
+                      e.target.value === '' ? '' : Number(e.target.value)
+                    )
+                  }
+                />
+              </div>
+            </div>
+
+            {duplicateWarning && (
+              <div className="alert alert--error" role="alert" id="respond-duplicate-warning">
+                <AlertTriangle size={14} aria-hidden="true" />
+                <span>{duplicateWarning}</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {challenge.challengeType === 'TOTAL_GOALS' && (
+          <div className="challenge-prediction-box form-group">
+            <label className="form-group__label" htmlFor="respond-goals-input">
+              Tu pronóstico de goles totales en la jornada
+            </label>
+
+            {/* Lista de goles ya ocupados */}
+            <div className="form-group__helper">
+              Predicciones ya tomadas en este reto:
+              <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', marginTop: 'var(--space-1)' }}>
+                {acceptedParticipants.map((p) => (
+                  <span key={p.id} className="badge badge--secondary">
+                    {p.alias}: <strong>{p.predictedTotalGoals} goles</strong>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <input
+              id="respond-goals-input"
+              type="number"
+              min="0"
+              max="100"
+              className="form-group__input"
+              placeholder="Ej. 27"
+              aria-describedby={duplicateWarning ? 'respond-duplicate-warning' : undefined}
+              value={predictedTotalGoals}
+              onChange={(e) =>
+                setPredictedTotalGoals(
+                  e.target.value === '' ? '' : Number(e.target.value)
+                )
+              }
+            />
+
+            {duplicateWarning && (
+              <div className="alert alert--error" role="alert" id="respond-duplicate-warning">
+                <AlertTriangle size={14} aria-hidden="true" />
+                <span>{duplicateWarning}</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Para WEEKLY_RANK, GENERAL_RANK y SUDDEN_DEATH */}
+        {(challenge.challengeType === 'WEEKLY_RANK' ||
+          challenge.challengeType === 'GENERAL_RANK' ||
+          challenge.challengeType === 'SUDDEN_DEATH') && (
+          <p className="form-group__helper">
+            Este reto utiliza tus pronósticos regulares de la quiniela. No necesitas ingresar predicciones adicionales; solo confirma tu participación antes del bloqueo de la jornada.
+          </p>
+        )}
+      </div>
+    </GlisseModal>
   );
 };

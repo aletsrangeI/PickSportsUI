@@ -1,7 +1,8 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { AlertCircle, AlertTriangle, ArrowLeft, CheckCircle2, Loader2, RefreshCw, X } from 'lucide-react';
+import { AlertCircle, AlertTriangle, ArrowLeft, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
+import { GlisseModal } from '../../components/common/GlisseModal';
 import type { RootState } from '../../store';
 import {
   useCreateSeasonMutation,
@@ -423,7 +424,7 @@ const SeasonCard: React.FC<SeasonCardProps> = ({
       <div className="seasons-admin__actions">
         <button
           type="button"
-          className="btn btn--outline btn--sm seasons-admin__action"
+          className="btn btn--secondary btn--sm seasons-admin__action"
           disabled={busy}
           onClick={() => onSync(season)}
         >
@@ -483,8 +484,6 @@ interface SeasonActionDialogProps {
 
 const SeasonActionDialog: React.FC<SeasonActionDialogProps> = ({ action, onClose, onDone }) => {
   const { kind, season, leagueName } = action;
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
   const confirmId = useId();
   const silentId = useId();
   const silentHelpId = useId();
@@ -495,12 +494,7 @@ const SeasonActionDialog: React.FC<SeasonActionDialogProps> = ({ action, onClose
   const [setFinished, { isLoading: isSavingFinished }] = useSetSeasonFinishedMutation();
   const isLoading = isSettingCurrent || isSavingFinished;
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
-
-  const closeDialog = () => dialogRef.current?.close();
+  const closeDialog = onClose;
 
   const handleConfirm = async () => {
     setErrorMessage(null);
@@ -550,29 +544,38 @@ const SeasonActionDialog: React.FC<SeasonActionDialogProps> = ({ action, onClose
   const isConfirmDisabled = isLoading || (kind === 'current' && !confirmed);
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="modal seasons-admin__dialog"
-      aria-labelledby={titleId}
-      onClose={onClose}
+    <GlisseModal
+      open={true}
+      onOpenChange={(o) => {
+        if (!o) onClose();
+      }}
+      title={title}
+      dismissible={!isLoading}
+      className="seasons-admin__dialog"
+      footer={
+        <div className="seasons-admin__dialog-footer">
+          <button type="button" className="btn btn--secondary" onClick={closeDialog} disabled={isLoading}>
+            Cancelar
+          </button>
+          <button
+            type="button"
+            className="btn btn--primary seasons-admin__submit"
+            onClick={handleConfirm}
+            disabled={isConfirmDisabled}
+          >
+            {isLoading ? (
+              <>
+                <Loader2 size={16} className="seasons-admin__spinner" aria-hidden="true" />
+                <span>{confirmLabel.busy}</span>
+              </>
+            ) : (
+              <span>{confirmLabel.idle}</span>
+            )}
+          </button>
+        </div>
+      }
     >
-      <div className="modal__handle" />
-      <div className="modal__header">
-        <h2 id={titleId} className="modal__title">
-          {title}
-        </h2>
-        <button
-          type="button"
-          className="modal__close"
-          onClick={closeDialog}
-          disabled={isLoading}
-          aria-label="Cerrar"
-        >
-          <X size={20} aria-hidden="true" />
-        </button>
-      </div>
-
-      <div className="modal__body seasons-admin__dialog-body">
+      <div className="seasons-admin__dialog-body">
         {kind === 'current' && (
           <>
             <p className="seasons-admin__dialog-text">
@@ -630,28 +633,7 @@ const SeasonActionDialog: React.FC<SeasonActionDialogProps> = ({ action, onClose
           </div>
         )}
       </div>
-
-      <div className="modal__footer">
-        <button type="button" className="btn btn--secondary" onClick={closeDialog} disabled={isLoading}>
-          Cancelar
-        </button>
-        <button
-          type="button"
-          className="btn btn--primary seasons-admin__submit"
-          onClick={handleConfirm}
-          disabled={isConfirmDisabled}
-        >
-          {isLoading ? (
-            <>
-              <Loader2 size={16} className="seasons-admin__spinner" aria-hidden="true" />
-              <span>{confirmLabel.busy}</span>
-            </>
-          ) : (
-            <span>{confirmLabel.idle}</span>
-          )}
-        </button>
-      </div>
-    </dialog>
+    </GlisseModal>
   );
 };
 

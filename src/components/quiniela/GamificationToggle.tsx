@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Sparkles, Loader2 } from 'lucide-react';
+import { Switch } from 'glisse';
+import { Trophy, Loader2 } from 'lucide-react';
 import type { Quiniela } from '../../types';
 import { useSetQuinielaGamificationMutation } from '../../services/api';
 import './GamificationToggle.css';
@@ -24,10 +25,10 @@ export const GamificationToggle: React.FC<GamificationToggleProps> = ({ quiniela
 
   const enabled = quiniela.gamificationEnabled === true;
 
-  const handleToggle = async () => {
+  const handleToggle = async (next: boolean) => {
     setError(null);
     try {
-      const res = await setGamification({ quinielaId: quiniela.id, enabled: !enabled }).unwrap();
+      const res = await setGamification({ quinielaId: quiniela.id, enabled: next }).unwrap();
       if (!res.isSuccess) setError(res.message || 'No se pudo cambiar la gamificación.');
     } catch (err) {
       const e = err as { data?: { message?: string } };
@@ -37,11 +38,9 @@ export const GamificationToggle: React.FC<GamificationToggleProps> = ({ quiniela
 
   return (
     <div className="gamification-toggle">
-      <span className="gamification-toggle__icon" aria-hidden="true">
-        <Sparkles size={20} />
-      </span>
       <div className="gamification-toggle__text">
         <span id="gamification-toggle-label" className="gamification-toggle__title">
+          <Trophy size={16} aria-hidden="true" />
           Gamificación de {quiniela.name}
         </span>
         <span id="gamification-toggle-desc" className="gamification-toggle__desc">
@@ -49,20 +48,16 @@ export const GamificationToggle: React.FC<GamificationToggleProps> = ({ quiniela
         </span>
         {error && <span className="gamification-toggle__error" role="alert">{error}</span>}
       </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={enabled}
-        aria-labelledby="gamification-toggle-label"
-        aria-describedby="gamification-toggle-desc"
-        className={`gamification-toggle__switch${enabled ? ' gamification-toggle__switch--on' : ''}`}
-        onClick={handleToggle}
-        disabled={isLoading}
-      >
-        <span className="gamification-toggle__thumb">
-          {isLoading && <Loader2 size={12} className="spin" aria-hidden="true" />}
-        </span>
-      </button>
+      <div className="gamification-toggle__control">
+        {isLoading && <Loader2 size={14} className="gamification-toggle__spinner" aria-hidden="true" />}
+        <Switch
+          checked={enabled}
+          onCheckedChange={handleToggle}
+          disabled={isLoading}
+          aria-labelledby="gamification-toggle-label"
+          aria-describedby="gamification-toggle-desc"
+        />
+      </div>
     </div>
   );
 };

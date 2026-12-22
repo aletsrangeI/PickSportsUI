@@ -1,16 +1,18 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { Provider } from 'react-redux';
-import { store } from './store';
-import App from './App';
+import 'glisse/styles.css';
+import './styles/tokens.css';
 import './styles/global.css';
+import { store } from './store';
+import { ThemeProvider } from './hooks/useTheme';
+import App from './App';
 
 // Blindaje Anti-Pantalla Blanca: Detección y recuperación automática de chunks obsoletos
 window.addEventListener('vite:preloadError', (event) => {
   console.warn('Vite preload error detected (stale chunks). Forcing page refresh for updated assets.', event);
   const lastReload = sessionStorage.getItem('last_chunk_reload');
   const now = Date.now();
-  // Evitar bucle infinito de recargas si el error persiste (margen de 10 segundos)
   if (!lastReload || now - parseInt(lastReload, 10) > 10000) {
     sessionStorage.setItem('last_chunk_reload', now.toString());
     window.location.reload();
@@ -29,7 +31,9 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <Provider store={store}>
-      <App />
+      <ThemeProvider>
+        <App />
+      </ThemeProvider>
     </Provider>
   </React.StrictMode>
 );

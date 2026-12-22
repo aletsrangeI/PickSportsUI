@@ -43,14 +43,14 @@ function getChallengeCriteria(type: string, matchLabel?: string | null): {
         title: 'Mejor posición en la jornada',
         description: 'Gana quien sume más puntos en la jornada semanal.',
         Icon: TrendingUp,
-        color: '#38bdf8',
+        color: 'var(--ink-info)',
       };
     case 'GENERAL_RANK':
       return {
         title: 'Mejor posición general',
         description: 'Gana quien quede más arriba en la tabla acumulada.',
         Icon: Trophy,
-        color: '#eab308',
+        color: 'var(--ink-gold)',
       };
     case 'MATCH_WINNER':
       return {
@@ -59,7 +59,7 @@ function getChallengeCriteria(type: string, matchLabel?: string | null): {
           ? `Acierta al ganador de ${matchLabel}.`
           : 'Acierta al equipo que gane el encuentro.',
         Icon: Swords,
-        color: '#f97316',
+        color: 'var(--ink-warning)',
       };
     case 'EXACT_SCORE':
       return {
@@ -68,28 +68,28 @@ function getChallengeCriteria(type: string, matchLabel?: string | null): {
           ? `Acierta el marcador exacto de ${matchLabel}.`
           : 'Acierta los goles exactos del encuentro.',
         Icon: Target,
-        color: '#ec4899',
+        color: 'var(--ink-loss)',
       };
     case 'TOTAL_GOALS':
       return {
         title: 'Total de goles (Sin pasarse)',
         description: 'Quien más se acerque a los goles totales sin pasarse.',
         Icon: CircleDot,
-        color: '#10b981',
+        color: 'var(--ink-turf)',
       };
     case 'SUDDEN_DEATH':
       return {
         title: 'Muerte súbita',
         description: 'Quien acierte más partidos seguidos sin fallar.',
         Icon: Skull,
-        color: '#94a3b8',
+        color: 'var(--ink-secondary)',
       };
     default:
       return {
         title: type,
         description: 'Reto personalizado entre participantes.',
         Icon: Swords,
-        color: '#10b981',
+        color: 'var(--ink-turf)',
       };
   }
 }
@@ -106,14 +106,14 @@ function getPayoutModeInfo(mode: string): {
       title: 'El ganador se lleva todo',
       description: 'Todos los que pierdan le pagan la apuesta al 1er lugar.',
       Icon: Crown,
-      color: '#eab308',
+      color: 'var(--ink-gold)',
     };
   }
   return {
     title: 'El último lugar paga',
     description: 'El peor posicionado le cumple la apuesta a todos.',
     Icon: Coins,
-    color: '#f43f5e',
+    color: 'var(--ink-loss)',
   };
 }
 
@@ -181,6 +181,17 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
 
   const currentGoals = challenge.actualTotalGoals ?? challenge.currentTotalGoals ?? 0;
 
+  // Tono del banner Arena según el estado del reto
+  const CriteriaIcon = criteria.Icon;
+  const bannerTone: 'active' | 'loss' | 'gold' =
+    challenge.status === 'ACTIVE'
+      ? 'active'
+      : challenge.status === 'CANCELLED' || challenge.status === 'UNACCEPTED_EXPIRED'
+      ? 'loss'
+      : 'gold';
+  const bannerModifier =
+    bannerTone === 'active' ? 'arena-banner--turf' : bannerTone === 'loss' ? 'arena-banner--loss' : '';
+
   // Etiqueta de estado del reto
   const renderStatusTag = () => {
     switch (challenge.status) {
@@ -195,7 +206,7 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
         return (
           <span className="challenge-card__status challenge-card__status--active">
             <span className="challenge-card__status-dot" />
-            <span>En juego</span>
+            <span>[ DUELO ACTIVO ]</span>
           </span>
         );
       case 'RESOLVED_WITH_WINNER':
@@ -231,30 +242,42 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
 
   return (
     <article className="challenge-card">
-      {/* 1. Header: Etiqueta de apuesta y estado del reto */}
-      <header className="challenge-card__top">
-        <div className="challenge-card__badge-row">
-          <div className="challenge-card__stakes-badge">
-            <Flame size={13} color="#f59e0b" />
-            <span>Apuesta en juego</span>
+      {/* 1. Arena Banner sólido: estado, modalidad y apuesta (watermark funcional, sin icon-in-a-box) */}
+      <header className={`arena-banner ${bannerModifier} challenge-card__banner challenge-card__banner--${bannerTone}`}>
+        <div className="challenge-card__top">
+          <div className="challenge-card__badge-row">
+            <div className="challenge-card__stakes-badge">
+              <Flame size={13} aria-hidden="true" />
+              <span>Apuesta en juego</span>
+            </div>
+            {challenge.targetMatchLabel && (
+              <span className="challenge-card__match-pill">
+                {challenge.targetMatchLabel}
+                {challenge.targetMatchScore ? ` (${challenge.targetMatchScore})` : ''}
+              </span>
+            )}
           </div>
-          {challenge.targetMatchLabel && (
-            <span className="challenge-card__match-pill">
-              {challenge.targetMatchLabel}
-              {challenge.targetMatchScore ? ` (${challenge.targetMatchScore})` : ''}
-            </span>
-          )}
+          {renderStatusTag()}
         </div>
-        {renderStatusTag()}
+
+        {/* 2. Título de la apuesta (Lo que se apostó) */}
+        <div className="challenge-card__stakes-hero">
+          <span className="challenge-card__mode-title">{criteria.title}</span>
+          <h3 className="challenge-card__stakes-title">
+            "{challenge.stakesDescription}"
+          </h3>
+        </div>
+
+        <CriteriaIcon
+          size={72}
+          strokeWidth={1.5}
+          className="arena-banner__watermark"
+          aria-hidden="true"
+        />
       </header>
 
-      {/* 2. Título de la apuesta (Lo que se apostó) */}
-      <div className="challenge-card__stakes-hero">
-        <h3 className="challenge-card__stakes-title">
-          "{challenge.stakesDescription}"
-        </h3>
-      </div>
-
+      {/* Cuerpo sólido opaco con divisores de 1px (sin cards anidadas) */}
+      <div className="challenge-card__body">
       {/* 3. Panel de Reglas: Criterio de Victoria y Modo de Pago */}
       <div className="challenge-card__rules">
         <div className="challenge-card__rule-item">
@@ -286,8 +309,8 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
       {challenge.challengeType === 'TOTAL_GOALS' && (
         <div className="challenge-card__thermometer">
           <div className="challenge-card__thermometer-goals">
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-              <CircleDot size={13} color="#10b981" />
+            <span className="challenge-card__thermometer-label">
+              <CircleDot size={13} aria-hidden="true" />
               <span>Goles acumulados en la jornada:</span>
             </span>
             <strong>{currentGoals}</strong>
@@ -358,7 +381,7 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
                     <UserAvatar src={p.avatarUrl} alt={p.alias} size="sm" />
                     {isWinner && (
                       <span className="challenge-card__winner-crown" title="Ganador del reto">
-                        <Crown size={12} color="#000" />
+                        <Crown size={12} color="var(--ink-on-gold)" aria-hidden="true" />
                       </span>
                     )}
                   </div>
@@ -464,7 +487,7 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
                           {canConfirmPayment && (
                             <button
                               type="button"
-                              className="challenge-card__confirm-btn"
+                              className="btn btn--secondary btn--sm challenge-card__confirm-btn"
                               disabled={isSettling}
                               onClick={() => handleSettle(p.memberId)}
                               title="Confirmar que este participante ya cumplió su apuesta"
@@ -487,7 +510,7 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
       {/* Banner de Nadie le atinó */}
       {challenge.status === 'RESOLVED_NO_WINNER' && (
         <div className="challenge-card__no-winner">
-          <AlertCircle size={20} color="#f59e0b" style={{ flexShrink: 0 }} />
+          <AlertCircle size={20} color="var(--ink-warning)" className="challenge-card__no-winner-icon" aria-hidden="true" />
           <div>
             <strong>¡Nadie le atinó!</strong>
             <p>
@@ -511,10 +534,10 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
           {isPendingForCurrentUser && onRespond && (
             <button
               type="button"
-              className="challenge-btn challenge-btn--primary"
+              className="btn btn--primary"
               onClick={() => onRespond(challenge)}
             >
-              <Swords size={16} />
+              <Swords size={16} aria-hidden="true" />
               <span>Responder Invitación</span>
             </button>
           )}
@@ -522,16 +545,17 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
           {isCreator && challenge.status === 'PENDING_ACCEPTANCE' && (
             <button
               type="button"
-              className="challenge-btn challenge-btn--cancel"
+              className="btn btn--danger"
               disabled={isCancelling}
               onClick={handleCancel}
             >
-              <X size={14} />
+              <X size={14} aria-hidden="true" />
               <span>Cancelar Reto</span>
             </button>
           )}
         </footer>
       )}
+      </div>
     </article>
   );
 };

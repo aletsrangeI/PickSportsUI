@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type {
   QuinielaMember,
   Match,
@@ -8,9 +8,9 @@ import type {
 } from '../../types';
 import { useCreateChallengeMutation } from '../../services/api';
 import { UserAvatar } from '../common/UserAvatar';
+import { GlisseModal } from '../common/GlisseModal';
 import {
   Swords,
-  X,
   Trophy,
   TrendingUp,
   Target,
@@ -38,48 +38,42 @@ const CHALLENGE_TYPES = [
     type: 'WEEKLY_RANK' as ChallengeType,
     title: 'Posición Semanal',
     icon: TrendingUp,
-    iconColor: '#38bdf8',
-    iconBg: 'rgba(56, 189, 248, 0.15)',
+    iconColor: 'var(--ink-info)',
     desc: 'Compite por quién queda más alto en la jornada con sus picks habituales.',
   },
   {
     type: 'GENERAL_RANK' as ChallengeType,
     title: 'Posición General',
     icon: Trophy,
-    iconColor: '#eab308',
-    iconBg: 'rgba(234, 179, 8, 0.15)',
+    iconColor: 'var(--ink-gold)',
     desc: 'Compite por quién queda mejor en el acumulado global al cierre.',
   },
   {
     type: 'MATCH_WINNER' as ChallengeType,
     title: 'Directo al Partido',
     icon: Swords,
-    iconColor: '#f97316',
-    iconBg: 'rgba(249, 115, 22, 0.15)',
+    iconColor: 'var(--ink-warning)',
     desc: 'Elige un partido estelar (Local, Empate o Visita). Máximo 3 retados.',
   },
   {
     type: 'EXACT_SCORE' as ChallengeType,
     title: 'Marcador Exacto',
     icon: Target,
-    iconColor: '#ec4899',
-    iconBg: 'rgba(236, 72, 153, 0.15)',
+    iconColor: 'var(--ink-loss)',
     desc: 'Predice el resultado exacto (ej. 2-1). No se pueden repetir marcadores.',
   },
   {
     type: 'SUDDEN_DEATH' as ChallengeType,
     title: 'Muerte Súbita',
     icon: Skull,
-    iconColor: '#94a3b8',
-    iconBg: 'rgba(148, 163, 184, 0.15)',
+    iconColor: 'var(--ink-secondary)',
     desc: 'El primero que falle un partido en orden cronológico queda eliminado.',
   },
   {
     type: 'TOTAL_GOALS' as ChallengeType,
     title: 'Total de Goles',
     icon: CircleDot,
-    iconColor: '#10b981',
-    iconBg: 'rgba(16, 185, 129, 0.15)',
+    iconColor: 'var(--ink-turf)',
     desc: 'Regla estricta: el que se pase pierde. Gana el más cercano sin pasarse.',
   },
 ];
@@ -104,14 +98,22 @@ export const CreateChallengeModal: React.FC<CreateChallengeModalProps> = ({
   const [targetMatchId, setTargetMatchId] = useState<number | undefined>(
     weekMatches[0]?.id
   );
+
+  useEffect(() => {
+    if (weekMatches.length === 0) {
+      setTargetMatchId(undefined);
+      return;
+    }
+    if (!targetMatchId || !weekMatches.some((m) => m.id === targetMatchId)) {
+      setTargetMatchId(weekMatches[0].id);
+    }
+  }, [weekMatches, targetMatchId]);
   const [predictedWinnerAbbr, setPredictedWinnerAbbr] = useState<string>('');
   const [predictedHomeScore, setPredictedHomeScore] = useState<number | ''>('');
   const [predictedAwayScore, setPredictedAwayScore] = useState<number | ''>('');
   const [predictedTotalGoals, setPredictedTotalGoals] = useState<number | ''>('');
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  if (!isOpen) return null;
 
   // Filtrar miembros para no incluirse a uno mismo
   const availableMembers = members.filter((m) => m.id !== currentMemberId);
@@ -210,175 +212,188 @@ export const CreateChallengeModal: React.FC<CreateChallengeModalProps> = ({
     }
   };
 
-  return (
-    <div className="challenge-modal-overlay" onClick={onClose}>
-      <div
-        className="challenge-modal"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="challenge-modal-title"
+  const footer = (
+    <div className="challenge-modal__footer">
+      <button
+        type="button"
+        className="btn btn--secondary"
+        onClick={onClose}
+        disabled={isLoading}
       >
-        <header className="challenge-modal__header">
-          <div className="challenge-modal__title-group">
-            <div className="challenge-modal__title-icon-wrapper">
-              <Swords size={18} />
-            </div>
-            <h2 id="challenge-modal-title" className="challenge-modal__title">
-              Lanzar Nuevo Reto
-            </h2>
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        form="create-challenge-form"
+        className="btn btn--primary"
+        disabled={isLoading}
+      >
+        <Swords size={16} aria-hidden="true" />
+        <span>{isLoading ? 'Lanzando Reto...' : '¡Lanzar Reto!'}</span>
+      </button>
+    </div>
+  );
+
+  return (
+    <GlisseModal
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      title="Lanzar Nuevo Reto"
+      footer={footer}
+    >
+      <form id="create-challenge-form" onSubmit={handleSubmit} className="challenge-modal__body">
+        {errorMsg && (
+          <div className="alert alert--error" role="alert">
+            <AlertCircle size={16} aria-hidden="true" />
+            <span>{errorMsg}</span>
           </div>
-          <button
-            type="button"
-            className="challenge-modal__close-btn"
-            onClick={onClose}
-            aria-label="Cerrar modal"
-          >
-            <X size={20} />
-          </button>
-        </header>
+        )}
 
-        <form onSubmit={handleSubmit} className="challenge-modal__body">
-          {errorMsg && (
-            <div className="challenge-card__feedback" style={{ background: 'rgba(239, 68, 68, 0.2)', borderColor: 'var(--color-danger)' }}>
-              <AlertCircle size={16} />
-              <span>{errorMsg}</span>
-            </div>
-          )}
+        {/* 1. Seleccionar Invitados */}
+        <div className="form-group" role="group" aria-labelledby="challenge-members-label">
+          <span className="form-group__label" id="challenge-members-label">
+            1. ¿A quién retas?{' '}
+            <span className="form-group__helper">
+              {selectedMembers.length} seleccionado{selectedMembers.length !== 1 ? 's' : ''}
+            </span>
+          </span>
+          <div className="challenge-members-list">
+            {availableMembers.map((m) => {
+              const isSelected = selectedMembers.includes(m.id);
+              return (
+                <div
+                  key={m.id}
+                  role="checkbox"
+                  aria-checked={isSelected}
+                  tabIndex={0}
+                  className={`challenge-member-chip ${
+                    isSelected ? 'challenge-member-chip--selected' : ''
+                  }`}
+                  onClick={() => toggleMember(m.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      toggleMember(m.id);
+                    }
+                  }}
+                >
+                  <UserAvatar src={m.avatarUrl} alt={m.alias} size="xs" />
+                  <span className="challenge-member-chip__alias">{m.alias}</span>
+                  {isSelected && <Check size={14} aria-hidden="true" />}
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
-          {/* 1. Seleccionar Invitados */}
-          <div className="challenge-form-group">
-            <label className="challenge-form-label">
-              <span>1. ¿A quién retas?</span>
-              <span className="challenge-form-label-hint">
-                {selectedMembers.length} seleccionado{selectedMembers.length !== 1 ? 's' : ''}
-              </span>
-            </label>
-            <div className="challenge-members-list">
-              {availableMembers.map((m) => {
-                const isSelected = selectedMembers.includes(m.id);
-                return (
-                  <div
-                    key={m.id}
-                    className={`challenge-member-chip ${
-                      isSelected ? 'challenge-member-chip--selected' : ''
-                    }`}
-                    onClick={() => toggleMember(m.id)}
-                  >
-                    <UserAvatar src={m.avatarUrl} alt={m.alias} size="xs" />
-                    <span className="challenge-member-chip__alias">{m.alias}</span>
-                    {isSelected && <Check size={14} />}
+        {/* 2. Tipo de Reto */}
+        <div className="form-group" role="group" aria-labelledby="challenge-type-label">
+          <span className="form-group__label" id="challenge-type-label">2. Tipo de Reto</span>
+          <div className="challenge-type-grid">
+            {CHALLENGE_TYPES.map((t) => {
+              const isSelected = challengeType === t.type;
+              const IconComponent = t.icon;
+              return (
+                <button
+                  key={t.type}
+                  type="button"
+                  aria-pressed={isSelected}
+                  className={`challenge-type-option ${
+                    isSelected ? 'challenge-type-option--selected' : ''
+                  }`}
+                  onClick={() => setChallengeType(t.type)}
+                >
+                  <IconComponent
+                    size={18}
+                    color={t.iconColor}
+                    className="challenge-type-option__icon"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <div className="challenge-type-option__title">{t.title}</div>
+                    <div className="challenge-type-option__desc">{t.desc}</div>
                   </div>
-                );
-              })}
-            </div>
+                </button>
+              );
+            })}
           </div>
+        </div>
 
-          {/* 2. Tipo de Reto */}
-          <div className="challenge-form-group">
-            <label className="challenge-form-label">2. Tipo de Reto</label>
-            <div className="challenge-type-grid">
-              {CHALLENGE_TYPES.map((t) => {
-                const isSelected = challengeType === t.type;
-                const IconComponent = t.icon;
-                return (
-                  <button
-                    key={t.type}
-                    type="button"
-                    className={`challenge-type-option ${
-                      isSelected ? 'challenge-type-option--selected' : ''
-                    }`}
-                    onClick={() => setChallengeType(t.type)}
-                  >
-                    <div
-                      className="challenge-type-option__icon-wrapper"
-                      style={{
-                        backgroundColor: t.iconBg,
-                        color: t.iconColor,
-                      }}
-                    >
-                      <IconComponent size={18} />
-                    </div>
-                    <div>
-                      <div className="challenge-type-option__title">{t.title}</div>
-                      <div className="challenge-type-option__desc">{t.desc}</div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 3. Modalidad de Pago */}
-          <div className="challenge-form-group">
-            <label className="challenge-form-label">3. Modalidad de Pago</label>
-            <div className="challenge-payout-toggle">
-              <button
-                type="button"
-                className={`challenge-payout-btn ${
-                  payoutMode === 'WINNER_TAKES_ALL'
-                    ? 'challenge-payout-btn--selected-winner'
-                    : ''
-                }`}
-                onClick={() => setPayoutMode('WINNER_TAKES_ALL')}
-              >
-                <span className="challenge-payout-btn__title">
-                  <Crown size={15} color="#eab308" />
-                  <span>El Rey Cobra</span>
-                </span>
-                <span className="challenge-payout-btn__desc">
-                  El 1.° cobra todo. Los demás le pagan.
-                </span>
-              </button>
-              <button
-                type="button"
-                className={`challenge-payout-btn ${
-                  payoutMode === 'LAST_PLACE_PAYS'
-                    ? 'challenge-payout-btn--selected-loser'
-                    : ''
-                }`}
-                onClick={() => setPayoutMode('LAST_PLACE_PAYS')}
-              >
-                <span className="challenge-payout-btn__title">
-                  <Coins size={15} color="#f43f5e" />
-                  <span>El Último Paga</span>
-                </span>
-                <span className="challenge-payout-btn__desc">
-                  Solo el peor paga la apuesta a los demás.
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* 4. La Apuesta (Stakes) */}
-          <div className="challenge-form-group">
-            <label className="challenge-form-label" htmlFor="stakes-input">
-              4. ¿Qué se apuestan?
-            </label>
-            <div className="challenge-stakes-wrapper">
-              <input
-                id="stakes-input"
-                type="text"
-                className="challenge-input"
-                maxLength={200}
-                placeholder="Ej: Unos tacos al pastor y un six de chelas"
-                value={stakesDescription}
-                onChange={(e) => setStakesDescription(e.target.value)}
-              />
-              <span className="challenge-stakes-counter">
-                {stakesDescription.length}/200
+        {/* 3. Modalidad de Pago */}
+        <div className="form-group" role="group" aria-labelledby="challenge-payout-label">
+          <span className="form-group__label" id="challenge-payout-label">3. Modalidad de Pago</span>
+          <div className="challenge-payout-toggle">
+            <button
+              type="button"
+              aria-pressed={payoutMode === 'WINNER_TAKES_ALL'}
+              className={`challenge-payout-btn ${
+                payoutMode === 'WINNER_TAKES_ALL'
+                  ? 'challenge-payout-btn--selected-winner'
+                  : ''
+              }`}
+              onClick={() => setPayoutMode('WINNER_TAKES_ALL')}
+            >
+              <span className="challenge-payout-btn__title">
+                <Crown size={15} color="var(--ink-gold)" aria-hidden="true" />
+                <span>El Rey Cobra</span>
               </span>
-            </div>
+              <span className="challenge-payout-btn__desc">
+                El 1.° cobra todo. Los demás le pagan.
+              </span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={payoutMode === 'LAST_PLACE_PAYS'}
+              className={`challenge-payout-btn ${
+                payoutMode === 'LAST_PLACE_PAYS'
+                  ? 'challenge-payout-btn--selected-loser'
+                  : ''
+              }`}
+              onClick={() => setPayoutMode('LAST_PLACE_PAYS')}
+            >
+              <span className="challenge-payout-btn__title">
+                <Coins size={15} color="var(--ink-loss)" aria-hidden="true" />
+                <span>El Último Paga</span>
+              </span>
+              <span className="challenge-payout-btn__desc">
+                Solo el peor paga la apuesta a los demás.
+              </span>
+            </button>
           </div>
+        </div>
 
-          {/* 5. Predicción requerida del creador (según tipo) */}
-          {(challengeType === 'MATCH_WINNER' || challengeType === 'EXACT_SCORE') && (
-            <div className="challenge-prediction-box">
-              <label className="challenge-form-label">
-                Partido seleccionado para el reto:
+        {/* 4. La Apuesta (Stakes) */}
+        <div className="form-group">
+          <label className="form-group__label" htmlFor="stakes-input">
+            4. ¿Qué se apuestan?
+          </label>
+          <input
+            id="stakes-input"
+            type="text"
+            className="form-group__input"
+            maxLength={200}
+            placeholder="Ej: Unos tacos al pastor y un six de chelas"
+            aria-describedby="stakes-counter"
+            value={stakesDescription}
+            onChange={(e) => setStakesDescription(e.target.value)}
+          />
+          <span className="form-group__helper" id="stakes-counter">
+            {stakesDescription.length}/200
+          </span>
+        </div>
+
+        {/* 5. Predicción requerida del creador (según tipo) */}
+        {(challengeType === 'MATCH_WINNER' || challengeType === 'EXACT_SCORE') && (
+          <div className="challenge-prediction-box">
+            <div className="form-group">
+              <label className="form-group__label" htmlFor="challenge-target-match">
+                Partido seleccionado para el reto
               </label>
               <select
-                className="challenge-select"
+                id="challenge-target-match"
+                className="form-group__select"
                 value={targetMatchId}
                 onChange={(e) => {
                   setTargetMatchId(Number(e.target.value));
@@ -392,109 +407,117 @@ export const CreateChallengeModal: React.FC<CreateChallengeModalProps> = ({
                   </option>
                 ))}
               </select>
-
-              {challengeType === 'MATCH_WINNER' && selectedMatch && (
-                <div style={{ marginTop: '8px' }}>
-                  <label className="challenge-form-label">Tu pronóstico de ganador:</label>
-                  <div className="challenge-match-options">
-                    <button
-                      type="button"
-                      className={`challenge-match-btn ${
-                        predictedWinnerAbbr === selectedMatch.homeTeam.abbreviation
-                          ? 'challenge-match-btn--selected'
-                          : ''
-                      }`}
-                      onClick={() =>
-                        setPredictedWinnerAbbr(selectedMatch.homeTeam.abbreviation)
-                      }
-                    >
-                      {selectedMatch.homeTeam.abbreviation || 'Local'}
-                    </button>
-                    <button
-                      type="button"
-                      className={`challenge-match-btn ${
-                        predictedWinnerAbbr === 'EMPATE'
-                          ? 'challenge-match-btn--selected'
-                          : ''
-                      }`}
-                      onClick={() => setPredictedWinnerAbbr('EMPATE')}
-                    >
-                      EMPATE
-                    </button>
-                    <button
-                      type="button"
-                      className={`challenge-match-btn ${
-                        predictedWinnerAbbr === selectedMatch.awayTeam.abbreviation
-                          ? 'challenge-match-btn--selected'
-                          : ''
-                      }`}
-                      onClick={() =>
-                        setPredictedWinnerAbbr(selectedMatch.awayTeam.abbreviation)
-                      }
-                    >
-                      {selectedMatch.awayTeam.abbreviation || 'Visita'}
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {challengeType === 'EXACT_SCORE' && selectedMatch && (
-                <div style={{ marginTop: '8px' }}>
-                  <label className="challenge-form-label">Tu marcador exacto:</label>
-                  <div className="challenge-score-inputs">
-                    <div className="challenge-score-box">
-                      <span className="challenge-score-label">
-                        {selectedMatch.homeTeam.abbreviation || 'Local'}
-                      </span>
-                      <input
-                        type="number"
-                        min="0"
-                        max="20"
-                        className="challenge-input challenge-score-input"
-                        value={predictedHomeScore}
-                        onChange={(e) =>
-                          setPredictedHomeScore(
-                            e.target.value === '' ? '' : Number(e.target.value)
-                          )
-                        }
-                      />
-                    </div>
-                    <span style={{ fontSize: '1.5rem', fontWeight: 700 }}>-</span>
-                    <div className="challenge-score-box">
-                      <span className="challenge-score-label">
-                        {selectedMatch.awayTeam.abbreviation || 'Visita'}
-                      </span>
-                      <input
-                        type="number"
-                        min="0"
-                        max="20"
-                        className="challenge-input challenge-score-input"
-                        value={predictedAwayScore}
-                        onChange={(e) =>
-                          setPredictedAwayScore(
-                            e.target.value === '' ? '' : Number(e.target.value)
-                          )
-                        }
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>
-          )}
 
-          {challengeType === 'TOTAL_GOALS' && (
-            <div className="challenge-prediction-box">
-              <label className="challenge-form-label" htmlFor="goals-input">
-                Tu pronóstico de goles totales en la jornada:
+            {challengeType === 'MATCH_WINNER' && selectedMatch && (
+              <div className="form-group" role="group" aria-labelledby="challenge-winner-label">
+                <span className="form-group__label" id="challenge-winner-label">Tu pronóstico de ganador</span>
+                <div className="challenge-match-options">
+                  <button
+                    type="button"
+                    aria-pressed={predictedWinnerAbbr === selectedMatch.homeTeam.abbreviation}
+                    className={`challenge-match-btn ${
+                      predictedWinnerAbbr === selectedMatch.homeTeam.abbreviation
+                        ? 'challenge-match-btn--selected'
+                        : ''
+                    }`}
+                    onClick={() =>
+                      setPredictedWinnerAbbr(selectedMatch.homeTeam.abbreviation)
+                    }
+                  >
+                    {selectedMatch.homeTeam.abbreviation || 'Local'}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={predictedWinnerAbbr === 'EMPATE'}
+                    className={`challenge-match-btn ${
+                      predictedWinnerAbbr === 'EMPATE'
+                        ? 'challenge-match-btn--selected'
+                        : ''
+                    }`}
+                    onClick={() => setPredictedWinnerAbbr('EMPATE')}
+                  >
+                    EMPATE
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={predictedWinnerAbbr === selectedMatch.awayTeam.abbreviation}
+                    className={`challenge-match-btn ${
+                      predictedWinnerAbbr === selectedMatch.awayTeam.abbreviation
+                        ? 'challenge-match-btn--selected'
+                        : ''
+                    }`}
+                    onClick={() =>
+                      setPredictedWinnerAbbr(selectedMatch.awayTeam.abbreviation)
+                    }
+                  >
+                    {selectedMatch.awayTeam.abbreviation || 'Visita'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {challengeType === 'EXACT_SCORE' && selectedMatch && (
+              <div className="form-group" role="group" aria-labelledby="challenge-score-label">
+                <span className="form-group__label" id="challenge-score-label">Tu marcador exacto</span>
+                <div className="challenge-score-inputs">
+                  <div className="challenge-score-box">
+                    <label className="challenge-score-label" htmlFor="challenge-home-score">
+                      {selectedMatch.homeTeam.abbreviation || 'Local'}
+                    </label>
+                    <input
+                      id="challenge-home-score"
+                      type="number"
+                      min="0"
+                      max="20"
+                      className="form-group__input challenge-score-input"
+                      value={predictedHomeScore}
+                      onChange={(e) =>
+                        setPredictedHomeScore(
+                          e.target.value === '' ? '' : Number(e.target.value)
+                        )
+                      }
+                    />
+                  </div>
+                  <span className="challenge-score-separator" aria-hidden="true">-</span>
+                  <div className="challenge-score-box">
+                    <label className="challenge-score-label" htmlFor="challenge-away-score">
+                      {selectedMatch.awayTeam.abbreviation || 'Visita'}
+                    </label>
+                    <input
+                      id="challenge-away-score"
+                      type="number"
+                      min="0"
+                      max="20"
+                      className="form-group__input challenge-score-input"
+                      value={predictedAwayScore}
+                      onChange={(e) =>
+                        setPredictedAwayScore(
+                          e.target.value === '' ? '' : Number(e.target.value)
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {challengeType === 'TOTAL_GOALS' && (
+          <div className="challenge-prediction-box">
+            <div className="form-group">
+              <label className="form-group__label" htmlFor="goals-input">
+                Tu pronóstico de goles totales en la jornada
               </label>
               <input
                 id="goals-input"
                 type="number"
                 min="0"
                 max="100"
-                className="challenge-input"
+                className="form-group__input"
                 placeholder="Ej. 26"
+                aria-describedby="goals-hint"
                 value={predictedTotalGoals}
                 onChange={(e) =>
                   setPredictedTotalGoals(
@@ -502,32 +525,13 @@ export const CreateChallengeModal: React.FC<CreateChallengeModalProps> = ({
                   )
                 }
               />
-              <span className="challenge-form-label-hint">
-                Recuerda la regla *Price is Right*: si la suma final de goles es menor a lo que pronosticaste, ¡te pasas y quedas descalificado!
+              <span className="form-group__helper" id="goals-hint">
+                Recuerda la regla Price is Right: si la suma final de goles es menor a lo que pronosticaste, ¡te pasas y quedas descalificado!
               </span>
             </div>
-          )}
-
-          <footer className="challenge-modal__footer">
-            <button
-              type="button"
-              className="challenge-btn challenge-btn--secondary"
-              onClick={onClose}
-              disabled={isLoading}
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              className="challenge-btn challenge-btn--primary"
-              disabled={isLoading}
-            >
-              <Swords size={16} />
-              <span>{isLoading ? 'Lanzando Reto...' : '¡Lanzar Reto!'}</span>
-            </button>
-          </footer>
-        </form>
-      </div>
-    </div>
+          </div>
+        )}
+      </form>
+    </GlisseModal>
   );
 };

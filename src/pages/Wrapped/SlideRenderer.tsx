@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   Award,
-  Bot,
   Clock,
   Crosshair,
   Flame,
@@ -10,11 +9,11 @@ import {
   Landmark,
   Medal,
   Skull,
-  Sparkles,
   Swords,
   Target,
   Trophy,
   UserRoundSearch,
+  Zap,
   type LucideIcon,
 } from 'lucide-react';
 import { UserAvatar } from '../../components/common/UserAvatar';
@@ -23,7 +22,7 @@ import './SlideRenderer.css';
 
 const STORY_ICONS: Record<string, LucideIcon> = {
   'S-01': Trophy,
-  'S-02': Sparkles,
+  'S-02': Zap,
   'S-03': Crosshair,
   'S-04': Skull,
   'S-05': Medal,
@@ -39,18 +38,18 @@ const STORY_ICONS: Record<string, LucideIcon> = {
 };
 
 const FALLBACK_GRADIENTS = [
-  'linear-gradient(160deg, #1e1b4b 0%, #4c1d95 55%, #be185d 100%)',
-  'linear-gradient(160deg, #052e16 0%, #065f46 55%, #0e7490 100%)',
-  'linear-gradient(160deg, #431407 0%, #9a3412 55%, #f59e0b 100%)',
-  'linear-gradient(160deg, #0c1445 0%, #1d4ed8 55%, #06b6d4 100%)',
+  'linear-gradient(160deg, var(--bg-canvas) 0%, color-mix(in srgb, var(--accent-turf) 38%, var(--bg-canvas)) 100%)',
+  'linear-gradient(160deg, var(--bg-canvas) 0%, color-mix(in srgb, var(--arena-gold) 32%, var(--bg-canvas)) 100%)',
+  'linear-gradient(160deg, var(--bg-canvas) 0%, color-mix(in srgb, var(--status-loss) 36%, var(--bg-canvas)) 100%)',
+  'linear-gradient(160deg, var(--bg-canvas) 0%, var(--bg-surface-elevated) 100%)',
 ];
 
-/** Acepta un gradiente CSS completo, un color hex o cualquier valor; nunca devuelve vacio. */
+/** Acepta un gradiente CSS completo, un color hex o usa fallbacks neutros basados en tokens. */
 export function resolveSlideBackground(raw: string | null | undefined, seed: number): string {
   const value = (raw ?? '').trim();
   if (/gradient\(/i.test(value)) return value;
   if (/^#[0-9a-f]{3,8}$/i.test(value)) {
-    return `linear-gradient(160deg, #0d1117 0%, ${value} 100%)`;
+    return `linear-gradient(160deg, var(--bg-canvas) 0%, color-mix(in srgb, ${value} 42%, var(--bg-canvas)) 100%)`;
   }
   return FALLBACK_GRADIENTS[Math.abs(seed) % FALLBACK_GRADIENTS.length];
 }
@@ -61,7 +60,7 @@ interface SlideRendererProps {
 }
 
 export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, position }) => {
-  const Icon = STORY_ICONS[slide.storyId] ?? Sparkles;
+  const Icon = STORY_ICONS[slide.storyId] ?? Award;
   const background = resolveSlideBackground(slide.backgroundGradient, position);
   const hasMention = Boolean(slide.mentionedUserName);
 
@@ -71,54 +70,57 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, position })
       style={{ background }}
       aria-label={slide.headline}
     >
-      <div className="wrapped-slide__orb wrapped-slide__orb--a" aria-hidden="true" />
-      <div className="wrapped-slide__orb wrapped-slide__orb--b" aria-hidden="true" />
-      <div className="wrapped-slide__grain" aria-hidden="true" />
+      <Icon
+        size={220}
+        strokeWidth={1}
+        className="wrapped-slide__watermark"
+        aria-hidden="true"
+      />
 
       <div className="wrapped-slide__content">
-        <div className="wrapped-slide__badge" style={{ '--i': 0 } as React.CSSProperties}>
-          <Icon size={22} strokeWidth={2.2} />
+        <div className="wrapped-slide__kicker-row" style={{ '--i': 0 } as React.CSSProperties}>
+          <Icon size={18} strokeWidth={1.75} className="wrapped-slide__icon" aria-hidden="true" />
+          <span className="wrapped-slide__eyebrow mono">
+            {slide.subtitle || `CAPÍTULO ${String(position + 1).padStart(2, '0')}`}
+          </span>
         </div>
 
-        {slide.subtitle && (
-          <p className="wrapped-slide__eyebrow" style={{ '--i': 1 } as React.CSSProperties}>
-            {slide.subtitle}
-          </p>
-        )}
-
-        <h2 className="wrapped-slide__headline" style={{ '--i': 2 } as React.CSSProperties}>
+        <h2 className="wrapped-slide__headline" style={{ '--i': 1 } as React.CSSProperties}>
           {slide.headline}
         </h2>
 
         {slide.matchTitle && (
-          <div className="wrapped-slide__match wrapped-slide__glass" style={{ '--i': 3 } as React.CSSProperties}>
+          <div className="wrapped-slide__match" style={{ '--i': 2 } as React.CSSProperties}>
             <span className="wrapped-slide__match-title">{slide.matchTitle}</span>
             {slide.scoreDisplay && (
-              <span className="wrapped-slide__score">{slide.scoreDisplay}</span>
+              <span className="wrapped-slide__score mono tabular-nums">{slide.scoreDisplay}</span>
             )}
           </div>
         )}
 
         {!slide.matchTitle && slide.scoreDisplay && (
-          <p className="wrapped-slide__score wrapped-slide__score--solo" style={{ '--i': 3 } as React.CSSProperties}>
+          <p
+            className="wrapped-slide__score wrapped-slide__score--solo mono tabular-nums"
+            style={{ '--i': 2 } as React.CSSProperties}
+          >
             {slide.scoreDisplay}
           </p>
         )}
 
         {slide.highlightMetric && (
-          <p className="wrapped-slide__metric" style={{ '--i': 4 } as React.CSSProperties}>
+          <p className="wrapped-slide__metric mono tabular-nums" style={{ '--i': 3 } as React.CSSProperties}>
             {slide.highlightMetric}
           </p>
         )}
 
         {slide.bodyText && (
-          <p className="wrapped-slide__body" style={{ '--i': 5 } as React.CSSProperties}>
+          <p className="wrapped-slide__body" style={{ '--i': 4 } as React.CSSProperties}>
             {slide.bodyText}
           </p>
         )}
 
         {hasMention && (
-          <div className="wrapped-slide__mention wrapped-slide__glass" style={{ '--i': 6 } as React.CSSProperties}>
+          <div className="wrapped-slide__mention" style={{ '--i': 5 } as React.CSSProperties}>
             <UserAvatar
               src={slide.mentionedUserAvatarUrl}
               alt={slide.mentionedUserName ?? ''}

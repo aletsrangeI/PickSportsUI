@@ -8,13 +8,15 @@ import {
   CalendarDays,
   LogOut,
   ChevronRight,
-  Sparkles,
+  Wrench,
+  Moon,
+  Sun,
+  Palette,
   Trophy,
   Share2,
   Camera,
   Upload,
   Trash2,
-  X,
   Loader2,
   CheckCircle2,
   AlertCircle,
@@ -22,6 +24,7 @@ import {
   Send,
   RefreshCw,
 } from 'lucide-react';
+import { SegmentedControl } from 'glisse';
 import type { RootState } from '../../store';
 import { logout, updateUser } from '../../store/authSlice';
 import {
@@ -35,6 +38,8 @@ import { ClaimLinksModal } from '../../components/admin/ClaimLinksModal';
 import { PushNotificationPrompt } from '../../components/notifications/PushNotificationPrompt';
 import { NotificationPreferencesSection } from './NotificationPreferencesSection';
 import { UserAvatar } from '../../components/common/UserAvatar';
+import { GlisseModal } from '../../components/common/GlisseModal';
+import { useTheme, type ThemeMode } from '../../hooks/useTheme';
 import { TrophyShowcase } from '../../components/achievements/TrophyShowcase';
 import { TitlePicker } from '../../components/achievements/TitlePicker';
 import { useTrophyShowcase } from '../../components/achievements/useTrophyShowcase';
@@ -95,7 +100,8 @@ export const SettingsPage: React.FC = () => {
   const [avatarSuccess, setAvatarSuccess] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const avatarDialogRef = useRef<HTMLDialogElement>(null);
+  const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
+  const { theme, setTheme } = useTheme();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const dispatch = useDispatch();
@@ -175,7 +181,7 @@ export const SettingsPage: React.FC = () => {
     setAvatarError(null);
     setAvatarSuccess(null);
     setIsSubmitting(false);
-    avatarDialogRef.current?.showModal();
+    setIsAvatarModalOpen(true);
   };
 
   const handleCloseAvatarModal = () => {
@@ -187,7 +193,7 @@ export const SettingsPage: React.FC = () => {
     setAvatarError(null);
     setAvatarSuccess(null);
     setIsSubmitting(false);
-    avatarDialogRef.current?.close();
+    setIsAvatarModalOpen(false);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -324,7 +330,7 @@ export const SettingsPage: React.FC = () => {
               title="Cambiar foto de perfil"
               aria-label="Cambiar foto de perfil"
             >
-              <Camera size={14} />
+              <Camera size={14} aria-hidden="true" />
             </button>
           </div>
 
@@ -335,13 +341,13 @@ export const SettingsPage: React.FC = () => {
               </h2>
               {isAdmin && (
                 <span className="badge badge--admin">
-                  <ShieldCheck size={13} />
+                  <ShieldCheck size={13} aria-hidden="true" />
                   ADMIN
                 </span>
               )}
               {!isAdmin && isOwner && (
                 <span className="badge badge--admin">
-                  <ShieldCheck size={13} />
+                  <ShieldCheck size={13} aria-hidden="true" />
                   OWNER
                 </span>
               )}
@@ -357,7 +363,7 @@ export const SettingsPage: React.FC = () => {
               className="settings-profile__photo-action-btn"
               onClick={handleOpenAvatarModal}
             >
-              <Camera size={13} />
+              <Camera size={13} aria-hidden="true" />
               <span>{user?.avatarUrl ? 'Cambiar foto de perfil' : 'Subir foto de perfil'}</span>
             </button>
           </div>
@@ -365,10 +371,50 @@ export const SettingsPage: React.FC = () => {
 
         {activeQuiniela && (
           <div className="settings-quiniela-info">
-            <Trophy size={16} className="text-accent" />
+            <Trophy size={16} className="text-accent" aria-hidden="true" />
             <span>Quiniela activa: <strong>{activeQuiniela.name}</strong></span>
           </div>
         )}
+      </div>
+
+      {/* Apariencia / Tema */}
+      <div className="settings-section">
+        <div className="settings-section__header">
+          <div className="settings-section__title-row">
+            <Palette size={18} className="text-primary" aria-hidden="true" />
+            <h3 className="settings-section__title">Apariencia / Tema</h3>
+          </div>
+        </div>
+        <div className="settings-card settings-theme">
+          <p className="settings-theme__desc">
+            Elige entre el tema oscuro Stadium Dark o el tema claro. Se recuerda en este dispositivo.
+          </p>
+          <SegmentedControl
+            aria-label="Tema de la aplicación"
+            value={theme}
+            onValueChange={(v) => setTheme(v as ThemeMode)}
+            items={[
+              {
+                value: 'dark',
+                label: (
+                  <span className="settings-theme__option">
+                    <Moon size={14} aria-hidden="true" />
+                    <span>Oscuro</span>
+                  </span>
+                ),
+              },
+              {
+                value: 'light',
+                label: (
+                  <span className="settings-theme__option">
+                    <Sun size={14} aria-hidden="true" />
+                    <span>Claro</span>
+                  </span>
+                ),
+              },
+            ]}
+          />
+        </div>
       </div>
 
       {/* Acceso a Partidos y Calendario (Para participantes regulares) */}
@@ -376,22 +422,20 @@ export const SettingsPage: React.FC = () => {
         <div className="settings-section">
           <div className="settings-section__header">
             <div className="settings-section__title-row">
-              <CalendarDays size={18} className="text-primary" />
+              <CalendarDays size={18} className="text-primary" aria-hidden="true" />
               <h3 className="settings-section__title">Calendario y Partidos</h3>
             </div>
           </div>
           <div className="settings-grid">
             <Link to="/fixtures" className="settings-tool-card">
-              <div className="settings-tool-card__icon settings-tool-card__icon--calendar">
-                <CalendarDays size={24} />
-              </div>
+              <CalendarDays size={18} className="settings-tool-card__glyph" aria-hidden="true" />
               <div className="settings-tool-card__content">
                 <h4 className="settings-tool-card__title">Partidos & Resultados de Jornada</h4>
                 <p className="settings-tool-card__desc">
                   Revisa el calendario oficial de Liga MX, horarios, canales de transmisión y marcadores en vivo.
                 </p>
               </div>
-              <ChevronRight size={20} className="settings-tool-card__arrow" />
+              <ChevronRight size={20} className="settings-tool-card__arrow" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -402,7 +446,7 @@ export const SettingsPage: React.FC = () => {
         <div className="settings-section">
           <div className="settings-section__header">
             <div className="settings-section__title-row">
-              <Sparkles size={18} className="text-primary" />
+              <Wrench size={18} className="text-primary" aria-hidden="true" />
               <h3 className="settings-section__title">Herramientas de Quiniela & Administración</h3>
             </div>
             <span className="settings-section__badge">Owner / Admin</span>
@@ -411,9 +455,7 @@ export const SettingsPage: React.FC = () => {
           <div className="settings-grid">
             {/* Tarjeta de Migración XLSX */}
             <Link to="/admin/migracion" className="settings-tool-card settings-tool-card--featured">
-              <div className="settings-tool-card__icon settings-tool-card__icon--excel">
-                <FileSpreadsheet size={24} />
-              </div>
+              <FileSpreadsheet size={18} className="settings-tool-card__glyph" aria-hidden="true" />
               <div className="settings-tool-card__content">
                 <div className="settings-tool-card__heading">
                   <h4 className="settings-tool-card__title">Migración XLSX (SPEC-007)</h4>
@@ -423,74 +465,65 @@ export const SettingsPage: React.FC = () => {
                   Sube el archivo Excel de la quiniela activa para importar los 9 participantes, 90 partidos, picks históricos y calcular la tabla de posiciones oficial.
                 </p>
               </div>
-              <ChevronRight size={20} className="settings-tool-card__arrow" />
+              <ChevronRight size={20} className="settings-tool-card__arrow" aria-hidden="true" />
             </Link>
 
             {/* SPEC-033: Temporadas (solo administrador del sistema) */}
             {isAdmin && (
               <Link to="/admin/temporadas" className="settings-tool-card">
-                <div className="settings-tool-card__icon settings-tool-card__icon--calendar">
-                  <CalendarDays size={24} />
-                </div>
+                <CalendarDays size={18} className="settings-tool-card__glyph" aria-hidden="true" />
                 <div className="settings-tool-card__content">
                   <h4 className="settings-tool-card__title">Temporadas</h4>
                   <p className="settings-tool-card__desc">
                     Crea la siguiente temporada, márcala como vigente y finaliza la anterior.
                   </p>
                 </div>
-                <ChevronRight size={20} className="settings-tool-card__arrow" />
+                <ChevronRight size={20} className="settings-tool-card__arrow" aria-hidden="true" />
               </Link>
             )}
 
             {/* Tarjeta de Gestión de Partidos / ESPN */}
             <Link to="/fixtures" className="settings-tool-card">
-              <div className="settings-tool-card__icon settings-tool-card__icon--calendar">
-                <CalendarDays size={24} />
-              </div>
+              <CalendarDays size={18} className="settings-tool-card__glyph" aria-hidden="true" />
               <div className="settings-tool-card__content">
                 <h4 className="settings-tool-card__title">Partidos & Sincronización ESPN</h4>
                 <p className="settings-tool-card__desc">
                   Revisa el calendario oficial de Liga MX, marcadores en vivo y resultados actualizados por jornada.
                 </p>
               </div>
-              <ChevronRight size={20} className="settings-tool-card__arrow" />
+              <ChevronRight size={20} className="settings-tool-card__arrow" aria-hidden="true" />
             </Link>
 
             {/* Tarjeta de Activación de Participantes Migrados */}
             <div
-              className="settings-tool-card"
-              style={{ cursor: 'pointer' }}
+              className="settings-tool-card settings-tool-card--action"
+              role="button"
+              tabIndex={0}
               onClick={() => setIsClaimModalOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setIsClaimModalOpen(true);
+                }
+              }}
             >
-              <div
-                className="settings-tool-card__icon"
-                style={{ backgroundColor: 'rgba(37, 211, 102, 0.15)', color: '#25d366' }}
-              >
-                <Share2 size={24} />
-              </div>
+              <Share2 size={18} className="settings-tool-card__glyph" aria-hidden="true" />
               <div className="settings-tool-card__content">
                 <div className="settings-tool-card__heading">
                   <h4 className="settings-tool-card__title">Activar Cuentas de Amigos</h4>
-                  <span className="badge badge--success" style={{ backgroundColor: '#25d366', color: '#073315' }}>
-                    WhatsApp
-                  </span>
+                  <span className="badge badge--success">WhatsApp</span>
                 </div>
                 <p className="settings-tool-card__desc">
                   Comparte a cada participante su enlace personalizado para activar su cuenta y ligar sus puntos acumulados.
                 </p>
               </div>
-              <ChevronRight size={20} className="settings-tool-card__arrow" />
+              <ChevronRight size={20} className="settings-tool-card__arrow" aria-hidden="true" />
             </div>
 
             {/* Tarjeta de Gestión de Notificaciones Push (Owner / Admin) */}
-            <div className="settings-tool-card settings-tool-card--featured" style={{ cursor: 'default' }}>
-              <div
-                className="settings-tool-card__icon"
-                style={{ backgroundColor: 'rgba(59, 130, 246, 0.15)', color: '#3b82f6' }}
-              >
-                <Bell size={24} />
-              </div>
-              <div className="settings-tool-card__content" style={{ width: '100%' }}>
+            <div className="settings-tool-card settings-tool-card--featured settings-tool-card--static">
+              <Bell size={18} className="settings-tool-card__glyph" aria-hidden="true" />
+              <div className="settings-tool-card__content settings-tool-card__content--full">
                 <div className="settings-tool-card__heading">
                   <h4 className="settings-tool-card__title">Notificaciones Push & Recordatorios</h4>
                   <span className="badge badge--admin">Owner</span>
@@ -500,39 +533,37 @@ export const SettingsPage: React.FC = () => {
                 </p>
 
                 {pushActionSuccess && (
-                  <div className="avatar-modal__alert avatar-modal__alert--success" style={{ marginTop: '8px', padding: '8px 12px' }}>
-                    <CheckCircle2 size={15} />
+                  <div className="avatar-modal__alert avatar-modal__alert--success" role="status">
+                    <CheckCircle2 size={15} aria-hidden="true" />
                     <span>{pushActionSuccess}</span>
                   </div>
                 )}
                 {pushActionError && (
-                  <div className="avatar-modal__alert avatar-modal__alert--error" style={{ marginTop: '8px', padding: '8px 12px' }}>
-                    <AlertCircle size={15} />
+                  <div className="avatar-modal__alert avatar-modal__alert--error" role="alert">
+                    <AlertCircle size={15} aria-hidden="true" />
                     <span>{pushActionError}</span>
                   </div>
                 )}
 
-                <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
+                <div className="settings-tool-card__actions">
                   <button
                     type="button"
                     className="btn btn--primary btn--sm"
                     onClick={handleSendQuinielaBroadcast}
                     disabled={isSendingPush || isTriggeringReminders}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                   >
-                    {isSendingPush ? <Loader2 size={14} className="spin" /> : <Send size={14} />}
-                    <span>{isSendingPush ? 'Enviando...' : 'Mandar Notificación a la Quiniela 📢'}</span>
+                    {isSendingPush ? <Loader2 size={14} className="spin" aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
+                    <span>{isSendingPush ? 'Enviando...' : 'Mandar Notificación a la Quiniela'}</span>
                   </button>
 
                   <button
                     type="button"
-                    className="btn btn--outline btn--sm"
+                    className="btn btn--secondary btn--sm"
                     onClick={handleTriggerRemindersCycle}
                     disabled={isSendingPush || isTriggeringReminders}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                   >
-                    {isTriggeringReminders ? <Loader2 size={14} className="spin" /> : <RefreshCw size={14} />}
-                    <span>{isTriggeringReminders ? 'Ejecutando...' : 'Detonar Recordatorios Ahora ⏰'}</span>
+                    {isTriggeringReminders ? <Loader2 size={14} className="spin" aria-hidden="true" /> : <RefreshCw size={14} aria-hidden="true" />}
+                    <span>{isTriggeringReminders ? 'Ejecutando...' : 'Detonar Recordatorios Ahora'}</span>
                   </button>
                 </div>
               </div>
@@ -545,7 +576,7 @@ export const SettingsPage: React.FC = () => {
       <div className="settings-section">
         <div className="settings-section__header">
           <div className="settings-section__title-row">
-            <Trophy size={18} className="text-primary" />
+            <Trophy size={18} className="text-primary" aria-hidden="true" />
             <h3 className="settings-section__title">Trofeos</h3>
           </div>
         </div>
@@ -590,7 +621,7 @@ export const SettingsPage: React.FC = () => {
       <div className="settings-section">
         <div className="settings-section__header">
           <div className="settings-section__title-row">
-            <Bell size={18} className="text-primary" />
+            <Bell size={18} className="text-primary" aria-hidden="true" />
             <h3 className="settings-section__title">Notificaciones en este Dispositivo</h3>
           </div>
         </div>
@@ -606,7 +637,7 @@ export const SettingsPage: React.FC = () => {
             className="btn btn--outline btn--danger-outline btn--full settings-logout-btn"
             onClick={handleLogout}
           >
-            <LogOut size={18} />
+            <LogOut size={18} aria-hidden="true" />
             <span>Cerrar Sesión</span>
           </button>
         </div>
@@ -619,100 +650,15 @@ export const SettingsPage: React.FC = () => {
         onClose={() => setIsClaimModalOpen(false)}
       />
 
-      {/* Modal Nativo de Subida y Gestión de Avatar */}
-      <dialog
-        ref={avatarDialogRef}
-        className="avatar-modal"
-        onClick={(e) => {
-          if (e.target === avatarDialogRef.current) handleCloseAvatarModal();
+      {/* Modal de Subida y Gestión de Avatar */}
+      <GlisseModal
+        open={isAvatarModalOpen}
+        onOpenChange={(open) => {
+          if (!open) handleCloseAvatarModal();
         }}
-      >
-        <div className="avatar-modal__content">
-          <div className="avatar-modal__header">
-            <div className="avatar-modal__title-row">
-              <Camera size={18} className="text-primary" />
-              <h3 className="avatar-modal__title">Foto de Perfil</h3>
-            </div>
-            <button
-              type="button"
-              className="btn btn--icon avatar-modal__close-btn"
-              onClick={handleCloseAvatarModal}
-              disabled={isProcessing}
-              title="Cerrar"
-              aria-label="Cerrar"
-            >
-              <X size={18} />
-            </button>
-          </div>
-
-          <div className="avatar-modal__body">
-            {/* Input de archivo oculto */}
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileChange}
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              style={{ display: 'none' }}
-            />
-
-            {/* Mensajes de Alerta */}
-            {avatarError && (
-              <div className="avatar-modal__alert avatar-modal__alert--error">
-                <AlertCircle size={16} />
-                <span>{avatarError}</span>
-              </div>
-            )}
-            {avatarSuccess && (
-              <div className="avatar-modal__alert avatar-modal__alert--success">
-                <CheckCircle2 size={16} />
-                <span>{avatarSuccess}</span>
-              </div>
-            )}
-
-            {/* Vista Previa Circular */}
-            <div className="avatar-modal__preview-wrapper">
-              <div className="avatar-modal__preview">
-                <UserAvatar
-                  src={previewUrl || user?.avatarUrl}
-                  alt={user?.displayName || user?.username || 'Usuario'}
-                  size="xl"
-                  fallbackText={userInitial}
-                />
-              </div>
-            </div>
-
-            {selectedFile ? (
-              <div className="avatar-modal__file-info">
-                <p className="avatar-modal__file-name">{selectedFile.name}</p>
-                <p className="avatar-modal__file-size">
-                  {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
-                </p>
-                <button
-                  type="button"
-                  className="btn btn--outline btn--xs"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isProcessing}
-                >
-                  Elegir otra imagen
-                </button>
-              </div>
-            ) : (
-              <div className="avatar-modal__guidelines">
-                <p>Formatos permitidos: <strong>JPG, PNG, WEBP o GIF</strong></p>
-                <p>Tamaño máximo recomendado: <strong>5 MB</strong></p>
-                <button
-                  type="button"
-                  className="btn btn--primary avatar-modal__choose-btn"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isProcessing}
-                >
-                  <Upload size={16} />
-                  <span>Seleccionar imagen</span>
-                </button>
-              </div>
-            )}
-          </div>
-
+        title="Foto de Perfil"
+        dismissible={!isProcessing}
+        footer={
           <div className="avatar-modal__footer">
             {selectedFile ? (
               <>
@@ -724,19 +670,19 @@ export const SettingsPage: React.FC = () => {
                 >
                   {isProcessing ? (
                     <>
-                      <Loader2 size={16} className="spin" />
+                      <Loader2 size={16} className="spin" aria-hidden="true" />
                       <span>Guardando foto...</span>
                     </>
                   ) : (
                     <>
-                      <CheckCircle2 size={16} />
+                      <CheckCircle2 size={16} aria-hidden="true" />
                       <span>Guardar como foto de perfil</span>
                     </>
                   )}
                 </button>
                 <button
                   type="button"
-                  className="btn btn--outline btn--full"
+                  className="btn btn--secondary btn--full"
                   onClick={handleCloseAvatarModal}
                   disabled={isProcessing}
                 >
@@ -748,18 +694,18 @@ export const SettingsPage: React.FC = () => {
                 {user?.avatarUrl && (
                   <button
                     type="button"
-                    className="btn btn--outline btn--danger-outline btn--full"
+                    className="btn btn--secondary btn--danger-outline btn--full"
                     onClick={handleDeleteAvatar}
                     disabled={isProcessing}
                   >
                     {isProcessing ? (
                       <>
-                        <Loader2 size={16} className="spin" />
+                        <Loader2 size={16} className="spin" aria-hidden="true" />
                         <span>Eliminando...</span>
                       </>
                     ) : (
                       <>
-                        <Trash2 size={16} />
+                        <Trash2 size={16} aria-hidden="true" />
                         <span>Eliminar foto actual</span>
                       </>
                     )}
@@ -767,7 +713,7 @@ export const SettingsPage: React.FC = () => {
                 )}
                 <button
                   type="button"
-                  className="btn btn--outline btn--full"
+                  className="btn btn--secondary btn--full"
                   onClick={handleCloseAvatarModal}
                   disabled={isProcessing}
                 >
@@ -776,8 +722,76 @@ export const SettingsPage: React.FC = () => {
               </>
             )}
           </div>
+        }
+      >
+        <div className="avatar-modal__body">
+          {/* Input de archivo oculto */}
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            hidden
+          />
+
+          {/* Mensajes de Alerta */}
+          {avatarError && (
+            <div className="avatar-modal__alert avatar-modal__alert--error" role="alert">
+              <AlertCircle size={16} aria-hidden="true" />
+              <span>{avatarError}</span>
+            </div>
+          )}
+          {avatarSuccess && (
+            <div className="avatar-modal__alert avatar-modal__alert--success" role="status">
+              <CheckCircle2 size={16} aria-hidden="true" />
+              <span>{avatarSuccess}</span>
+            </div>
+          )}
+
+          {/* Vista Previa Circular */}
+          <div className="avatar-modal__preview-wrapper">
+            <div className="avatar-modal__preview">
+              <UserAvatar
+                src={previewUrl || user?.avatarUrl}
+                alt={user?.displayName || user?.username || 'Usuario'}
+                size="xl"
+                fallbackText={userInitial}
+              />
+            </div>
+          </div>
+
+          {selectedFile ? (
+            <div className="avatar-modal__file-info">
+              <p className="avatar-modal__file-name">{selectedFile.name}</p>
+              <p className="avatar-modal__file-size">
+                {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
+              </p>
+              <button
+                type="button"
+                className="btn btn--secondary btn--xs"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isProcessing}
+              >
+                Elegir otra imagen
+              </button>
+            </div>
+          ) : (
+            <div className="avatar-modal__guidelines">
+              <p>Formatos permitidos: <strong>JPG, PNG, WEBP o GIF</strong></p>
+              <p>Tamaño máximo recomendado: <strong>5 MB</strong></p>
+              <button
+                type="button"
+                className="btn btn--primary avatar-modal__choose-btn"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isProcessing}
+              >
+                <Upload size={16} aria-hidden="true" />
+                <span>Seleccionar imagen</span>
+              </button>
+            </div>
+          )}
         </div>
-      </dialog>
+      </GlisseModal>
     </div>
   );
 };

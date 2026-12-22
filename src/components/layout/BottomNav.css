@@ -1,338 +1,55 @@
-@import '@sohumsuthar/liquid-glass/css/liquid-glass-core.css';
-
-/* Floating Liquid Glass Navigation Bar - Powered by @sohumsuthar/liquid-glass */
+/* BottomNav — SPEC-034: glisse TabBar flotante. Solo < 768px. */
 .bottom-nav {
   display: none;
-  position: fixed;
-  bottom: calc(var(--bottom-nav-floating-gap, 14px) + env(safe-area-inset-bottom, 0px));
-  left: 50%;
-  transform: translateX(-50%);
-  width: calc(100% - 16px);
-  max-width: 520px;
-  height: var(--bottom-nav-height, 68px);
-  z-index: 1000;
-  pointer-events: auto;
 }
 
-/* 4-Layer Liquid Glass Material with Physical Specular Rim & Refraction */
-.bottom-nav__glass {
-  width: 100%;
-  height: 100%;
-  border-radius: var(--radius-full);
-  --lg-radius: 9999px;
-  --lg-blur: 8px;
-  --lg-saturate: 180%;
-  --lg-brightness: 1.05;
-  --lg-contrast: 1.05;
-  overflow: hidden;
-  box-sizing: border-box;
-  background: rgba(15, 23, 42, 0.70) !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.45) !important;
-  box-shadow:
-    0 16px 36px -4px rgba(0, 0, 0, 0.55),
-    0 6px 14px -2px rgba(0, 0, 0, 0.35),
-    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.40) !important;
-  transition: transform var(--transition-normal), opacity var(--transition-normal);
+@media (max-width: 767px) {
+  .bottom-nav {
+    position: fixed;
+    bottom: calc(var(--space-3) + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: var(--z-nav);
+    display: flex;
+    justify-content: center;
+    width: calc(100% - var(--space-4));
+    max-width: 520px;
+    pointer-events: none;
+  }
+
+  .bottom-nav__tabs,
+  .bottom-nav__tabs.lg-tab-bar[data-icons] {
+    width: fit-content;
+    max-width: 100%;
+    pointer-events: auto;
+    /* Glisse calcula el indicador a partir de --lg-tab-width: 4 pestañas simétricas */
+    --lg-tab-width: clamp(78px, calc((100vw - 32px) / 4), 116px);
+    --lg-tab-height: 50px;
+  }
 }
 
-/* Super transparent tint layer */
-.bottom-nav__glass .liquid-glass-tint {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.08) 0%,
-    rgba(255, 255, 255, 0.02) 40%,
-    rgba(0, 0, 0, 0.18) 100%
-  ) !important;
-}
-
-/* Crystal clarity - keeps elements behind sharp and luminous */
-.bottom-nav__glass .liquid-glass-effect {
-  backdrop-filter: blur(8px) saturate(180%) brightness(1.05) contrast(1.05) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(180%) brightness(1.05) contrast(1.05) !important;
-}
-
-/* Crystalline edge specular reflection */
-.bottom-nav__glass .liquid-glass-shine {
-  box-shadow:
-    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.40),
-    inset 0 -1px 1px 0 rgba(255, 255, 255, 0.08) !important;
-}
-
-.bottom-nav__content {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  padding: 4px 6px;
-  box-sizing: border-box;
-}
-
-.bottom-nav__list {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  width: 100%;
-  height: 100%;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  gap: 2px;
-}
-
-.bottom-nav__item {
-  flex: 1;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-}
-
-/* Individual Link Container */
-.bottom-nav__link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  padding: 3px 2px;
-  text-decoration: none !important;
-  color: rgba(240, 246, 252, 0.65);
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-  transition: all var(--transition-fast);
-}
-
-.bottom-nav__link:active {
-  transform: scale(0.95);
-}
-
-/* The Bubble / Capsule that englobes BOTH icon and label (WhatsApp style) */
-.bottom-nav__capsule {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  max-width: 98px;
-  height: 100%;
-  max-height: 56px;
-  border-radius: var(--radius-full);
-  padding: 5px 6px 4px 6px;
-  gap: 2px;
-  box-sizing: border-box;
-  transition: all var(--transition-fast);
-  border: 1px solid transparent;
-}
-
-.bottom-nav__link:hover:not(.bottom-nav__link--active) .bottom-nav__capsule {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-}
-
-/* Active State: Liquid Glass Capsule around both icon and label */
-.bottom-nav__link--active .bottom-nav__capsule {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-top: 1px solid rgba(255, 255, 255, 0.60);
-  box-shadow:
-    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.50),
-    0 2px 10px rgba(0, 0, 0, 0.30),
-    0 0 14px rgba(16, 185, 129, 0.35);
-  backdrop-filter: blur(8px) saturate(180%);
-  -webkit-backdrop-filter: blur(8px) saturate(180%);
-  color: #ffffff;
-}
-
-.bottom-nav__icon {
-  transition: transform var(--transition-fast), color var(--transition-fast), filter var(--transition-fast);
-  color: currentColor;
-  flex-shrink: 0;
-}
-
-.bottom-nav__link--active .bottom-nav__icon {
-  color: var(--color-primary);
-  filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.85));
-  transform: translateY(-0.5px);
-}
-
-/* Icon wrapper to host floating notification badges */
-.bottom-nav__icon-wrapper {
+/* Icono de Boletín con indicador de no leído (punto plano, sin brillo) */
+.bottom-nav__icon-wrap {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-/* WhatsApp-Style Notification Badge */
-.bottom-nav__badge {
+.bottom-nav__unread-dot {
   position: absolute;
-  top: -6px;
-  right: -8px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: var(--radius-full);
-  background: #10b981;
-  color: #ffffff;
-  font-size: 0.625rem;
-  font-weight: 700;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.45),
-    0 0 8px rgba(16, 185, 129, 0.80);
-  border: 1.5px solid rgba(15, 23, 42, 0.95);
-  animation: badgePop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  pointer-events: none;
-  z-index: 5;
+  top: -2px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-turf);
+  border: 1.5px solid var(--bg-surface);
 }
 
-@keyframes badgePop {
-  0% {
-    transform: scale(0);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-/* Avatar inside Nav Capsule */
-.bottom-nav__avatar {
-  width: 22px;
-  height: 22px;
-  border: 1.5px solid rgba(255, 255, 255, 0.40);
-  transition: all var(--transition-fast);
-  flex-shrink: 0;
-}
-
-.bottom-nav__link--active .bottom-nav__avatar {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 10px rgba(16, 185, 129, 0.85);
-}
-
-/* Typography: Clean, non-truncated, comfortable height */
-.bottom-nav__label {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  line-height: 1.25;
-  color: rgba(240, 246, 252, 0.70);
-  white-space: nowrap;
-  overflow: visible;
-  max-width: 100%;
-  transition: color var(--transition-fast), font-weight var(--transition-fast);
-  text-decoration: none !important;
-  letter-spacing: 0.015em;
-  padding: 0 2px;
-  margin: 0;
-}
-
-.bottom-nav__link:hover .bottom-nav__label {
-  color: #ffffff;
-}
-
-.bottom-nav__link--active .bottom-nav__label {
-  color: #ffffff;
-  font-weight: 700;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
-}
-
-/* Responsive Display */
-@media (max-width: 768px) {
-  .bottom-nav {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-}
-
-/* Extra small mobile viewports (< 370px) */
 @media (max-width: 370px) {
   .bottom-nav {
-    width: calc(100% - 10px);
-    height: 64px;
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: calc(100% - var(--space-2));
+    bottom: calc(var(--space-2) + var(--safe-bottom));
   }
-
-  .bottom-nav__capsule {
-    max-width: 82px;
-    max-height: 52px;
-    padding: 4px 4px 3px 4px;
-    gap: 1px;
-  }
-
-  .bottom-nav__label {
-    font-size: 0.625rem;
-  }
-}
-
-/* Light Theme Support */
-[data-theme="light"] .bottom-nav__glass {
-  background: rgba(255, 255, 255, 0.75) !important;
-  border: 1px solid rgba(255, 255, 255, 0.85) !important;
-  box-shadow:
-    0 16px 36px -8px rgba(0, 0, 0, 0.12),
-    0 4px 12px rgba(0, 0, 0, 0.06),
-    inset 0 1px 2px 0 rgba(255, 255, 255, 0.95) !important;
-}
-
-[data-theme="light"] .bottom-nav__glass .liquid-glass-tint {
-  background: rgba(255, 255, 255, 0.45) !important;
-}
-
-[data-theme="light"] .bottom-nav__link {
-  color: #475569;
-}
-
-[data-theme="light"] .bottom-nav__link:hover:not(.bottom-nav__link--active) .bottom-nav__capsule {
-  background: rgba(0, 0, 0, 0.05);
-  color: #0f172a;
-}
-
-[data-theme="light"] .bottom-nav__link--active .bottom-nav__capsule {
-  background: radial-gradient(
-    100% 100% at 50% 15%,
-    rgba(255, 255, 255, 0.95) 0%,
-    rgba(240, 244, 248, 0.85) 100%
-  );
-  border: 1px solid rgba(16, 185, 129, 0.40);
-  box-shadow:
-    0 2px 10px rgba(0, 0, 0, 0.10),
-    inset 0 1px 1.5px #ffffff;
-  color: #0f172a;
-}
-
-[data-theme="light"] .bottom-nav__link--active .bottom-nav__icon {
-  color: var(--color-primary);
-  filter: none;
-}
-
-[data-theme="light"] .bottom-nav__link--active .bottom-nav__label {
-  color: #0f172a;
-  font-weight: 700;
-  text-shadow: none;
-}
-
-[data-theme="light"] .bottom-nav__avatar {
-  border-color: rgba(0, 0, 0, 0.20);
-}
-
-[data-theme="light"] .bottom-nav__link--active .bottom-nav__avatar {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
-}
-
-[data-theme="light"] .bottom-nav__badge {
-  background: #059669;
-  border-color: #ffffff;
-  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.40);
 }

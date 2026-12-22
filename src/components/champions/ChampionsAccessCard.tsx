@@ -17,10 +17,7 @@ export const ChampionsAccessCard: React.FC<ChampionsAccessCardProps> = ({
   if (isLoading || isError || !hasChampions) return null;
 
   return (
-    <Link to={to} className="champions-access" aria-label="Ir al Salón de Campeones">
-      <span className="champions-access__icon" aria-hidden="true">
-        <Crown size={22} />
-      </span>
+    <Link to={to} className="champions-access arena-banner" aria-label="Ir al Salón de Campeones">
       <span className="champions-access__content">
         <span className="champions-access__title">Salón de Campeones</span>
         <span className="champions-access__text">
@@ -28,6 +25,12 @@ export const ChampionsAccessCard: React.FC<ChampionsAccessCardProps> = ({
         </span>
       </span>
       <ArrowRight size={18} className="champions-access__arrow" aria-hidden="true" />
+      <Crown
+        size={68}
+        strokeWidth={1.5}
+        className="arena-banner__watermark"
+        aria-hidden="true"
+      />
     </Link>
   );
 };

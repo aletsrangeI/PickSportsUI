@@ -45,18 +45,18 @@ export const ChampionsHall: React.FC = () => {
     <section className="champions-hall" aria-label="Salón de Campeones">
       {isLoading ? (
         <div className="champions-hall__state">
-          <RefreshCw size={26} className="champions-hall__spin" />
+          <RefreshCw size={26} className="champions-hall__spin" aria-hidden="true" />
           <p>Cargando campeones...</p>
         </div>
       ) : isError ? (
         <div className="champions-hall__empty">
-          <AlertCircle size={40} className="champions-hall__empty-icon" />
+          <AlertCircle size={40} className="champions-hall__empty-icon" aria-hidden="true" />
           <h3 className="champions-hall__empty-title">No se pudo cargar el Salón de Campeones</h3>
           <p className="champions-hall__empty-text">Intenta de nuevo en unos momentos.</p>
         </div>
       ) : seasons.length === 0 ? (
         <div className="champions-hall__empty">
-          <Crown size={40} className="champions-hall__empty-icon" />
+          <Crown size={40} className="champions-hall__empty-icon" aria-hidden="true" />
           <h3 className="champions-hall__empty-title">Aún no hay temporadas cerradas</h3>
           <p className="champions-hall__empty-text">
             Cuando termine una temporada o se cierren los duelos, aquí aparecerán los campeones y
@@ -99,7 +99,7 @@ export const ChampionsHall: React.FC = () => {
                           />
                           {season.duelChampion.punishmentText && (
                             <p className="champions-hall__punishment">
-                              <Skull size={14} />
+                              <Skull size={14} aria-hidden="true" />
                               <span>{season.duelChampion.punishmentText}</span>
                             </p>
                           )}
@@ -129,7 +129,7 @@ export const ChampionsHall: React.FC = () => {
                           />
                           {season.quinielaChampion.punishmentText && (
                             <p className="champions-hall__punishment">
-                              <Skull size={14} />
+                              <Skull size={14} aria-hidden="true" />
                               <span>{season.quinielaChampion.punishmentText}</span>
                             </p>
                           )}

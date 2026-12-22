@@ -1,0 +1,131 @@
+/* TopTelemetryBar — SPEC-034. Desktop/Tablet: Toolbar de glisse sticky. Móvil: barra contextual compacta. */
+.top-telemetry-bar {
+  position: relative;
+}
+
+.top-telemetry-bar__slot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.top-telemetry-bar__title {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+}
+
+.top-telemetry-bar__subtitle {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+/* ── Desktop / Tablet ───────────────────────────────────────────────────── */
+.top-telemetry-bar--desktop {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
+  padding: var(--space-2) var(--space-4) 0;
+}
+
+.top-telemetry-bar__toolbar {
+  width: 100%;
+  min-height: var(--topbar-height);
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+}
+
+.top-telemetry-bar .telemetry-tag {
+  max-width: 260px;
+  min-width: 0;
+}
+
+.top-telemetry-bar .telemetry-tag__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.top-telemetry-bar--arena .lg-toolbar-title-text {
+  color: var(--ink-gold);
+}
+
+/* ── Móvil ──────────────────────────────────────────────────────────────── */
+.top-telemetry-bar--mobile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-2) var(--space-3) 0;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.top-telemetry-bar--mobile.top-telemetry-bar--arena {
+  border-bottom-color: var(--arena-gold);
+}
+
+.top-telemetry-bar--mobile.top-telemetry-bar--arena .top-telemetry-bar__title {
+  color: var(--ink-gold);
+}
+
+.top-telemetry-bar--minimal {
+  padding-block: var(--space-1);
+}
+
+.top-telemetry-bar--minimal .top-telemetry-bar__title {
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+}
+
+.top-telemetry-bar__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.top-telemetry-bar__titles {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-width: 72px;
+}
+
+.top-telemetry-bar--mobile .telemetry-tag {
+  max-width: 62%;
+  flex-shrink: 1;
+}
+
+.top-telemetry-bar__titles > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top-telemetry-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+}
+
+.top-telemetry-bar__actions .top-telemetry-bar__slot {
+  max-width: 100%;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.top-telemetry-bar__actions .top-telemetry-bar__slot::-webkit-scrollbar {
+  display: none;
+}

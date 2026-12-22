@@ -1,42 +1,40 @@
-/* Diálogo "Nueva temporada" - reutiliza .modal, .btn y .form-group globales */
-.next-season-dialog__heading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
+/* Diálogo "Nueva temporada" (GlisseModal) — SPEC-034. Reutiliza .btn, .alert y .form-group globales */
 .next-season-dialog__form {
   display: flex;
   flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
+  gap: var(--space-4);
+}
+
+.next-season-dialog__form .form-group,
+.next-season-dialog__form .alert {
+  margin-bottom: 0;
 }
 
 .next-season-dialog__text {
-  margin: 0 0 var(--space-md, 16px);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   line-height: 1.5;
-  color: var(--text-secondary);
+  color: var(--ink-secondary);
 }
 
 .next-season-dialog__text strong {
-  color: var(--text-main);
+  color: var(--ink-primary);
 }
 
+/* Toda la fila es el área táctil (>= 44px) */
 .next-season-dialog__toggle {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-sm);
-  margin-top: var(--space-md, 16px);
+  gap: var(--space-3);
+  min-height: 44px;
+  cursor: pointer;
 }
 
 .next-season-dialog__checkbox {
   flex-shrink: 0;
   width: 22px;
   height: 22px;
-  margin: 0;
-  accent-color: var(--color-primary);
+  margin: 11px 0 0;
+  accent-color: var(--accent-turf);
   cursor: pointer;
 }
 
@@ -45,51 +43,39 @@
 }
 
 .next-season-dialog__checkbox:focus-visible {
-  outline: 2px solid var(--border-focus);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
 .next-season-dialog__toggle-text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .next-season-dialog__toggle-label {
-  min-height: 44px;
   display: inline-flex;
   align-items: center;
-  font-size: 0.9rem;
+  min-height: 44px;
+  font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--text-main);
-  cursor: pointer;
+  color: var(--ink-primary);
 }
 
 .next-season-dialog__help {
-  margin: 0;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   line-height: 1.5;
-  color: var(--text-secondary);
+  color: var(--ink-secondary);
 }
 
 .next-season-dialog__warning {
-  background-color: rgba(234, 179, 8, 0.15);
-  color: var(--text-main);
-  border: 1px solid var(--color-warning);
+  background-color: var(--arena-gold-tint);
+  color: var(--ink-primary);
+  border-color: var(--arena-gold);
 }
 
 .next-season-dialog__warning svg {
   flex-shrink: 0;
-  color: var(--color-warning);
-}
-
-.next-season-dialog .modal__footer .btn {
-  min-height: 44px;
-}
-
-@media (max-width: 420px) {
-  .next-season-dialog .modal__footer {
-    flex-wrap: wrap;
-  }
+  color: var(--ink-warning);
 }

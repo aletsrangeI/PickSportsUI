@@ -7,12 +7,8 @@ import {
   CheckCircle2,
   AlertTriangle,
   Loader2,
-  Users,
-  Trophy,
   ArrowRight,
   ShieldCheck,
-  Calendar,
-  Sparkles,
   Info
 } from 'lucide-react';
 import type { RootState } from '../../store';
@@ -144,28 +140,12 @@ export const MigrationPage: React.FC = () => {
   return (
     <div style={{ maxWidth: '1000px', margin: '0 auto', padding: 'var(--space-md)' }}>
       {/* Header */}
-      <div style={{ marginBottom: 'var(--space-xl)', textAlign: 'center' }}>
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            backgroundColor: 'rgba(59, 130, 246, 0.12)',
-            color: '#3b82f6',
-            padding: '6px 14px',
-            borderRadius: '9999px',
-            fontSize: '0.85rem',
-            fontWeight: 600,
-            marginBottom: '12px',
-          }}
-        >
-          <Sparkles size={16} />
-          Módulo de Administración — SPEC-007
-        </div>
-        <h1 style={{ fontSize: '2rem', marginBottom: '8px', fontWeight: 800 }}>
-          Migración Seamless desde Google Sheets / XLSX
+      <div style={{ marginBottom: 'var(--space-xl)' }}>
+        <span className="telemetry-tag telemetry-tag--arena">ADMINISTRACIÓN // SPEC-007</span>
+        <h1 style={{ fontSize: 'var(--text-xl)', margin: 'var(--space-3) 0 var(--space-2)' }}>
+          Migración desde Google Sheets / XLSX
         </h1>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', maxWidth: '680px', margin: '0 auto' }}>
+        <p style={{ color: 'var(--ink-secondary)', fontSize: 'var(--text-sm)', maxWidth: '680px', margin: 0 }}>
           Importa una quiniela activa con sus partidos, pronósticos históricos, participantes y
           valida los puntajes con el motor de calificación oficial sin interrupción operativa.
         </p>
@@ -173,20 +153,11 @@ export const MigrationPage: React.FC = () => {
 
       {/* Error Alert */}
       {errorMessage && (
-        <div
-          className="alert alert--error"
-          style={{
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: '12px',
-            marginBottom: 'var(--space-lg)',
-            padding: '14px 18px',
-          }}
-        >
-          <AlertTriangle size={20} style={{ flexShrink: 0, marginTop: '2px' }} />
+        <div className="alert alert--error" role="alert">
+          <AlertTriangle size={20} aria-hidden="true" />
           <div>
             <strong>Error de validación o migración:</strong>
-            <p style={{ margin: '4px 0 0 0', fontSize: '0.9rem' }}>{errorMessage}</p>
+            <p style={{ margin: '4px 0 0 0', fontSize: 'var(--text-sm)' }}>{errorMessage}</p>
           </div>
         </div>
       )}
@@ -194,91 +165,66 @@ export const MigrationPage: React.FC = () => {
       {/* Migration Success View */}
       {migrationResult && (
         <div
-          className="card"
-          style={{
-            border: '2px solid rgba(16, 185, 129, 0.4)',
-            backgroundColor: 'rgba(16, 185, 129, 0.04)',
-            marginBottom: 'var(--space-xl)',
-            padding: 'var(--space-xl)',
-          }}
+          className="broadcast-card"
+          style={{ borderColor: 'var(--accent-turf)', marginBottom: 'var(--space-xl)' }}
+          role="status"
         >
-          <div style={{ textAlign: 'center', marginBottom: 'var(--space-lg)' }}>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '64px',
-                height: '64px',
-                borderRadius: '50%',
-                backgroundColor: 'rgba(16, 185, 129, 0.2)',
-                color: '#10b981',
-                marginBottom: '16px',
-              }}
-            >
-              <CheckCircle2 size={36} />
-            </div>
-            <h2 style={{ fontSize: '1.6rem', color: '#10b981', marginBottom: '8px' }}>
-              ¡Migración Completada con Éxito!
+          <div style={{ marginBottom: 'var(--space-lg)' }}>
+            <span className="telemetry-tag telemetry-tag--open">
+              <CheckCircle2 size={12} aria-hidden="true" /> MIGRACIÓN COMPLETADA
+            </span>
+            <h2 style={{ fontSize: 'var(--text-xl)', color: 'var(--ink-turf)', margin: 'var(--space-3) 0 var(--space-2)' }}>
+              ¡Migración completada con éxito!
             </h2>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '1rem' }}>
-              {migrationResult.message}
-            </p>
+            <p style={{ color: 'var(--ink-secondary)', margin: 0 }}>{migrationResult.message}</p>
           </div>
 
-          {/* Quick Metrics */}
+          {/* Quick Metrics: una sola tira con divisores */}
           <div
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-              gap: '14px',
+              borderTop: '1px solid var(--border-subtle)',
+              borderBottom: '1px solid var(--border-subtle)',
               marginBottom: 'var(--space-lg)',
             }}
           >
-            <div className="card" style={{ padding: '14px', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
-                Quiniela Creada
-              </div>
-              <div style={{ fontSize: '1.2rem', fontWeight: 700, marginTop: '4px' }}>
+            <div style={{ padding: 'var(--space-3) var(--space-4)', borderRight: '1px solid var(--border-subtle)' }}>
+              <div className="telemetry-tag" style={{ border: 'none', background: 'none', padding: 0 }}>Quiniela creada</div>
+              <div style={{ fontSize: 'var(--text-lg)', fontWeight: 700, marginTop: '4px' }}>
                 {migrationResult.quinielaName}
               </div>
-              <div style={{ fontSize: '0.8rem', color: '#3b82f6', marginTop: '2px' }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: 'var(--ink-info)', marginTop: '2px' }}>
                 Código: {migrationResult.inviteCode}
               </div>
             </div>
 
-            <div className="card" style={{ padding: '14px', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
-                Miembros Migrados
-              </div>
-              <div style={{ fontSize: '1.4rem', fontWeight: 700, color: '#10b981', marginTop: '4px' }}>
+            <div style={{ padding: 'var(--space-3) var(--space-4)', borderRight: '1px solid var(--border-subtle)' }}>
+              <div className="telemetry-tag" style={{ border: 'none', background: 'none', padding: 0 }}>Miembros migrados</div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xl)', fontWeight: 700, color: 'var(--ink-turf)', marginTop: '4px' }}>
                 {migrationResult.totalMembersMigrated}
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+              <div style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-secondary)' }}>
                 {migrationResult.createdUsernames.length} cuentas generadas
               </div>
             </div>
 
-            <div className="card" style={{ padding: '14px', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
-                Pronósticos & Partidos
-              </div>
-              <div style={{ fontSize: '1.4rem', fontWeight: 700, marginTop: '4px' }}>
+            <div style={{ padding: 'var(--space-3) var(--space-4)', borderRight: '1px solid var(--border-subtle)' }}>
+              <div className="telemetry-tag" style={{ border: 'none', background: 'none', padding: 0 }}>Pronósticos y partidos</div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xl)', fontWeight: 700, marginTop: '4px' }}>
                 {migrationResult.totalPicksMigrated} picks
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+              <div style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-secondary)' }}>
                 en {migrationResult.totalMatchesMigrated} partidos
               </div>
             </div>
 
-            <div className="card" style={{ padding: '14px', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
-                Estado Actual
-              </div>
-              <div style={{ fontSize: '1.2rem', fontWeight: 700, color: '#f59e0b', marginTop: '4px' }}>
+            <div style={{ padding: 'var(--space-3) var(--space-4)' }}>
+              <div className="telemetry-tag" style={{ border: 'none', background: 'none', padding: 0 }}>Estado actual</div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-lg)', fontWeight: 700, color: 'var(--ink-gold)', marginTop: '4px' }}>
                 Jornada {migrationResult.currentWeekNumber}
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+              <div style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-secondary)' }}>
                 Abierta para pronósticos
               </div>
             </div>
@@ -286,37 +232,29 @@ export const MigrationPage: React.FC = () => {
 
           {/* Verification Table */}
           <div style={{ marginBottom: 'var(--space-lg)' }}>
-            <h3 style={{ fontSize: '1.1rem', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <ShieldCheck size={20} color="#10b981" />
-              Auditoría Matemática de Integridad (Standings vs ScoringEngine)
+            <h3 style={{ fontSize: 'var(--text-base)', marginBottom: 'var(--space-2)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <ShieldCheck size={18} aria-hidden="true" style={{ color: 'var(--ink-turf)' }} />
+              Auditoría matemática de integridad (Standings vs ScoringEngine)
             </h3>
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--text-sm)' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid var(--border-color)', textAlign: 'left' }}>
+                  <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left' }}>
                     <th style={{ padding: '8px' }}>Participante</th>
-                    <th style={{ padding: '8px' }}>Aciertos Esperados (Sheets)</th>
-                    <th style={{ padding: '8px' }}>Aciertos Calculados (PickSports)</th>
+                    <th style={{ padding: '8px' }}>Aciertos esperados (Sheets)</th>
+                    <th style={{ padding: '8px' }}>Aciertos calculados (PickSports)</th>
                     <th style={{ padding: '8px' }}>Estado</th>
                   </tr>
                 </thead>
                 <tbody>
                   {migrationResult.playerVerification.map((pv) => (
-                    <tr key={pv.alias} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                    <tr key={pv.alias} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                       <td style={{ padding: '8px', fontWeight: 600 }}>{pv.alias}</td>
-                      <td style={{ padding: '8px' }}>{pv.expectedHits}</td>
-                      <td style={{ padding: '8px' }}>{pv.calculatedHits}</td>
+                      <td style={{ padding: '8px', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>{pv.expectedHits}</td>
+                      <td style={{ padding: '8px', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>{pv.calculatedHits}</td>
                       <td style={{ padding: '8px' }}>
-                        <span
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                            color: '#10b981',
-                            fontWeight: 600,
-                          }}
-                        >
-                          <CheckCircle2 size={16} /> 100% Coincidencia
+                        <span className="telemetry-tag telemetry-tag--open">
+                          <CheckCircle2 size={12} aria-hidden="true" /> 100% coincidencia
                         </span>
                       </td>
                     </tr>
@@ -326,15 +264,10 @@ export const MigrationPage: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ textAlign: 'center' }}>
-            <button
-              type="button"
-              className="btn btn--primary"
-              onClick={handleGoToDashboard}
-              style={{ padding: '12px 28px', fontSize: '1.05rem', fontWeight: 700 }}
-            >
+          <div>
+            <button type="button" className="btn btn--primary" onClick={handleGoToDashboard}>
               <span>Ir al Dashboard de la Quiniela Migrada</span>
-              <ArrowRight size={18} />
+              <ArrowRight size={18} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -345,27 +278,34 @@ export const MigrationPage: React.FC = () => {
         <>
           {/* Dropzone */}
           <div
-            className="card"
+            className="broadcast-card"
+            role="button"
+            tabIndex={0}
+            aria-label="Seleccionar archivo Excel (.xlsx)"
             style={{
-              border: `2px dashed ${isDragging ? 'var(--color-primary)' : 'var(--border-color)'}`,
-              borderRadius: 'var(--radius-lg)',
+              border: `2px dashed ${isDragging ? 'var(--accent-turf)' : 'var(--border-strong)'}`,
               padding: 'var(--space-2xl) var(--space-lg)',
               textAlign: 'center',
-              backgroundColor: isDragging ? 'rgba(16, 185, 129, 0.05)' : 'var(--surface-color)',
+              backgroundColor: isDragging ? 'var(--accent-turf-tint)' : 'var(--bg-surface)',
               cursor: 'pointer',
-              transition: 'all 0.2s ease',
               marginBottom: 'var(--space-xl)',
             }}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
           >
             <input
               ref={fileInputRef}
               type="file"
               accept=".xlsx"
-              style={{ display: 'none' }}
+              hidden
               onChange={(e) => {
                 if (e.target.files && e.target.files.length > 0) {
                   handleFileSelect(e.target.files[0]);
@@ -373,41 +313,29 @@ export const MigrationPage: React.FC = () => {
               }}
             />
 
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '60px',
-                height: '60px',
-                borderRadius: '50%',
-                backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                color: '#3b82f6',
-                marginBottom: '14px',
-              }}
-            >
+            <div style={{ marginBottom: 'var(--space-3)', color: selectedFile ? 'var(--ink-turf)' : 'var(--ink-secondary)' }}>
               {isPreviewLoading ? (
-                <Loader2 className="animate-spin" size={30} />
+                <Loader2 className="animate-spin" size={30} aria-hidden="true" />
               ) : selectedFile ? (
-                <FileSpreadsheet size={30} color="#10b981" />
+                <FileSpreadsheet size={30} aria-hidden="true" />
               ) : (
-                <UploadCloud size={30} />
+                <UploadCloud size={30} aria-hidden="true" />
               )}
             </div>
 
             {selectedFile ? (
               <div>
-                <h3 style={{ fontSize: '1.15rem', marginBottom: '4px' }}>{selectedFile.name}</h3>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                <h3 style={{ fontSize: 'var(--text-lg)', marginBottom: '4px' }}>{selectedFile.name}</h3>
+                <p style={{ color: 'var(--ink-secondary)', fontSize: 'var(--text-sm)', margin: 0 }}>
                   {(selectedFile.size / 1024).toFixed(1)} KB — Clic para cambiar archivo
                 </p>
               </div>
             ) : (
               <div>
-                <h3 style={{ fontSize: '1.15rem', marginBottom: '6px' }}>
+                <h3 style={{ fontSize: 'var(--text-lg)', marginBottom: '6px' }}>
                   Arrastra tu archivo Excel (.xlsx) aquí
                 </h3>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
+                <p style={{ color: 'var(--ink-secondary)', fontSize: 'var(--text-sm)', margin: 0 }}>
                   o haz clic para explorar en tus carpetas (ej. Quiniela Clausura Liga MX 2026.xlsx)
                 </p>
               </div>
@@ -416,110 +344,90 @@ export const MigrationPage: React.FC = () => {
 
           {/* Loading Indicator */}
           {isPreviewLoading && (
-            <div style={{ textAlign: 'center', padding: 'var(--space-xl)' }}>
-              <Loader2 className="animate-spin" size={32} style={{ margin: '0 auto 12px auto', color: '#3b82f6' }} />
-              <p style={{ color: 'var(--text-secondary)' }}>Analizando estructura y pronósticos del archivo Excel...</p>
+            <div style={{ textAlign: 'center', padding: 'var(--space-xl)' }} role="status">
+              <Loader2 className="animate-spin" size={32} aria-hidden="true" style={{ margin: '0 auto 12px auto', color: 'var(--ink-info)' }} />
+              <p style={{ color: 'var(--ink-secondary)' }}>Analizando estructura y pronósticos del archivo Excel...</p>
             </div>
           )}
 
           {/* Preview Details */}
           {previewData && !isPreviewLoading && (
-            <div className="card" style={{ padding: 'var(--space-xl)', marginBottom: 'var(--space-xl)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-lg)' }}>
+            <div className="broadcast-card" style={{ marginBottom: 'var(--space-xl)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap', marginBottom: 'var(--space-lg)' }}>
                 <div>
-                  <h2 style={{ fontSize: '1.35rem', fontWeight: 700, margin: 0 }}>
-                    Previsualización de Datos Detectados
+                  <h2 style={{ fontSize: 'var(--text-xl)', margin: 0 }}>
+                    Previsualización de datos detectados
                   </h2>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', margin: '4px 0 0 0' }}>
+                  <p style={{ color: 'var(--ink-secondary)', fontSize: 'var(--text-sm)', margin: '4px 0 0 0' }}>
                     Revisa las métricas antes de ejecutar la transacción atómica.
                   </p>
                 </div>
-                <div
-                  style={{
-                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                    color: '#10b981',
-                    padding: '4px 12px',
-                    borderRadius: 'var(--radius-sm)',
-                    fontSize: '0.85rem',
-                    fontWeight: 600,
-                  }}
-                >
-                  Dry-Run Válido
-                </div>
+                <span className="telemetry-tag telemetry-tag--open">DRY-RUN VÁLIDO</span>
               </div>
 
-              {/* KPI Grid */}
+              {/* KPI strip con divisores (sin cards anidadas) */}
               <div
                 style={{
                   display: 'grid',
                   gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
-                  gap: '12px',
+                  borderTop: '1px solid var(--border-subtle)',
+                  borderBottom: '1px solid var(--border-subtle)',
                   marginBottom: 'var(--space-lg)',
                 }}
               >
-                <div className="card" style={{ padding: '12px', textAlign: 'center' }}>
-                  <Users size={20} style={{ color: '#3b82f6', marginBottom: '4px' }} />
-                  <div style={{ fontSize: '1.3rem', fontWeight: 800 }}>{previewData.totalParticipants}</div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Participantes</div>
+                <div style={{ padding: 'var(--space-3)', borderRight: '1px solid var(--border-subtle)' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xl)', fontWeight: 800 }}>{previewData.totalParticipants}</div>
+                  <div style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-secondary)' }}>Participantes</div>
                 </div>
 
-                <div className="card" style={{ padding: '12px', textAlign: 'center' }}>
-                  <Calendar size={20} style={{ color: '#8b5cf6', marginBottom: '4px' }} />
-                  <div style={{ fontSize: '1.3rem', fontWeight: 800 }}>{previewData.totalMatches}</div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Partidos Detectados</div>
+                <div style={{ padding: 'var(--space-3)', borderRight: '1px solid var(--border-subtle)' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xl)', fontWeight: 800 }}>{previewData.totalMatches}</div>
+                  <div style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-secondary)' }}>Partidos detectados</div>
                 </div>
 
-                <div className="card" style={{ padding: '12px', textAlign: 'center' }}>
-                  <Trophy size={20} style={{ color: '#f59e0b', marginBottom: '4px' }} />
-                  <div style={{ fontSize: '1.3rem', fontWeight: 800 }}>{previewData.totalPicks}</div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Pronósticos Totales</div>
+                <div style={{ padding: 'var(--space-3)', borderRight: '1px solid var(--border-subtle)' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xl)', fontWeight: 800 }}>{previewData.totalPicks}</div>
+                  <div style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-secondary)' }}>Pronósticos totales</div>
                 </div>
 
-                <div className="card" style={{ padding: '12px', textAlign: 'center' }}>
-                  <Sparkles size={20} style={{ color: '#10b981', marginBottom: '4px' }} />
-                  <div style={{ fontSize: '1.3rem', fontWeight: 800 }}>Jornada {previewData.currentWeekNumber}</div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Jornada Activa Sugerida</div>
+                <div style={{ padding: 'var(--space-3)' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xl)', fontWeight: 800, color: 'var(--ink-gold)' }}>
+                    Jornada {previewData.currentWeekNumber}
+                  </div>
+                  <div style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-secondary)' }}>Jornada activa sugerida</div>
                 </div>
               </div>
 
               {/* Configuration Form */}
-              <div
-                style={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: 'var(--space-md)',
-                  marginBottom: 'var(--space-lg)',
-                }}
-              >
-                <h4 style={{ margin: '0 0 12px 0', fontSize: '1rem', fontWeight: 600 }}>
-                  Configuración de la Nueva Quiniela
+              <div style={{ marginBottom: 'var(--space-lg)' }}>
+                <h4 style={{ margin: '0 0 12px 0', fontSize: 'var(--text-base)', fontWeight: 600 }}>
+                  Configuración de la nueva quiniela
                 </h4>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.85rem', marginBottom: '6px', fontWeight: 500 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--space-4)' }}>
+                  <div className="form-group">
+                    <label className="form-group__label" htmlFor="migration-name">
                       Nombre de la Quiniela
                     </label>
                     <input
+                      id="migration-name"
                       type="text"
-                      className="input"
+                      className="form-group__input"
                       value={quinielaName}
                       onChange={(e) => setQuinielaName(e.target.value)}
                       placeholder="Liga MX Clausura 2026"
-                      style={{ width: '100%' }}
                     />
                   </div>
 
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.85rem', marginBottom: '6px', fontWeight: 500 }}>
+                  <div className="form-group">
+                    <label className="form-group__label" htmlFor="migration-alias">
                       ¿Quién eres tú en esta quiniela? (Cuenta Owner)
                     </label>
                     <select
-                      className="input"
+                      id="migration-alias"
+                      className="form-group__select"
                       value={adminAlias}
                       onChange={(e) => setAdminAlias(e.target.value)}
-                      style={{ width: '100%', height: '42px' }}
                     >
                       {previewData.participants.map((p) => (
                         <option key={p.alias} value={p.alias}>
@@ -529,17 +437,17 @@ export const MigrationPage: React.FC = () => {
                     </select>
                   </div>
 
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.85rem', marginBottom: '6px', fontWeight: 500 }}>
+                  <div className="form-group">
+                    <label className="form-group__label" htmlFor="migration-fee">
                       Cuota de Entrada ($ MXN opcional)
                     </label>
                     <input
+                      id="migration-fee"
                       type="number"
-                      className="input"
+                      className="form-group__input"
                       value={entryFee}
                       onChange={(e) => setEntryFee(Number(e.target.value))}
                       placeholder="0"
-                      style={{ width: '100%' }}
                     />
                   </div>
                 </div>
@@ -549,28 +457,28 @@ export const MigrationPage: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     gap: '8px',
-                    fontSize: '0.8rem',
-                    color: 'var(--text-secondary)',
-                    marginTop: '10px',
+                    fontSize: 'var(--text-xs)',
+                    color: 'var(--ink-secondary)',
+                    marginTop: 'var(--space-3)',
                   }}
                 >
-                  <Info size={14} />
+                  <Info size={14} aria-hidden="true" />
                   Los otros {previewData.totalParticipants - 1} participantes recibirán cuentas de usuario automáticas con rol de miembro.
                 </div>
               </div>
 
               {/* Participants Table */}
-              <div style={{ marginBottom: 'var(--space-xl)' }}>
-                <h4 style={{ margin: '0 0 10px 0', fontSize: '1rem', fontWeight: 600 }}>
-                  Participantes y Puntajes Detectados en Hoja Standings
+              <div style={{ marginBottom: 'var(--space-xl)', borderTop: '1px solid var(--border-subtle)', paddingTop: 'var(--space-4)' }}>
+                <h4 style={{ margin: '0 0 10px 0', fontSize: 'var(--text-base)', fontWeight: 600 }}>
+                  Participantes y puntajes detectados en hoja Standings
                 </h4>
                 <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--text-sm)' }}>
                     <thead>
-                      <tr style={{ borderBottom: '1px solid var(--border-color)', textAlign: 'left' }}>
+                      <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left' }}>
                         <th style={{ padding: '8px' }}>Alias</th>
-                        <th style={{ padding: '8px' }}>Aciertos Históricos</th>
-                        <th style={{ padding: '8px' }}>Pronósticos Capturados</th>
+                        <th style={{ padding: '8px' }}>Aciertos históricos</th>
+                        <th style={{ padding: '8px' }}>Pronósticos capturados</th>
                         <th style={{ padding: '8px' }}>Efectividad</th>
                         <th style={{ padding: '8px' }}>Rol en PickSports</th>
                       </tr>
@@ -582,29 +490,18 @@ export const MigrationPage: React.FC = () => {
                           <tr
                             key={p.alias}
                             style={{
-                              borderBottom: '1px solid rgba(255,255,255,0.05)',
-                              backgroundColor: isOwner ? 'rgba(59, 130, 246, 0.08)' : undefined,
+                              borderBottom: '1px solid var(--border-subtle)',
+                              backgroundColor: isOwner ? 'var(--accent-turf-tint)' : undefined,
                             }}
                           >
                             <td style={{ padding: '8px', fontWeight: isOwner ? 700 : 500 }}>
                               {p.alias} {isOwner && '(Tú)'}
                             </td>
-                            <td style={{ padding: '8px', fontWeight: 600 }}>{p.expectedHits}</td>
-                            <td style={{ padding: '8px' }}>{p.totalPicks}</td>
-                            <td style={{ padding: '8px' }}>{p.percentage}%</td>
+                            <td style={{ padding: '8px', fontWeight: 600, fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>{p.expectedHits}</td>
+                            <td style={{ padding: '8px', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>{p.totalPicks}</td>
+                            <td style={{ padding: '8px', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>{p.percentage}%</td>
                             <td style={{ padding: '8px' }}>
-                              <span
-                                style={{
-                                  fontSize: '0.75rem',
-                                  padding: '2px 8px',
-                                  borderRadius: '4px',
-                                  fontWeight: 600,
-                                  backgroundColor: isOwner
-                                    ? 'rgba(59, 130, 246, 0.2)'
-                                    : 'rgba(255, 255, 255, 0.08)',
-                                  color: isOwner ? '#3b82f6' : 'var(--text-secondary)',
-                                }}
-                              >
+                              <span className={`telemetry-tag${isOwner ? ' telemetry-tag--open' : ''}`}>
                                 {isOwner ? 'OWNER / ADMIN' : 'MEMBER'}
                               </span>
                             </td>
@@ -623,26 +520,21 @@ export const MigrationPage: React.FC = () => {
                   className="btn btn--primary"
                   onClick={handleExecute}
                   disabled={isExecuting}
-                  style={{
-                    padding: '14px 32px',
-                    fontSize: '1.05rem',
-                    fontWeight: 700,
-                    minWidth: '280px',
-                  }}
+                  style={{ minWidth: '280px' }}
                 >
                   {isExecuting ? (
                     <>
-                      <Loader2 className="animate-spin" size={18} />
-                      <span>Ejecutando Migración Atómica...</span>
+                      <Loader2 className="animate-spin" size={18} aria-hidden="true" />
+                      <span>Ejecutando migración atómica...</span>
                     </>
                   ) : (
                     <>
-                      <ShieldCheck size={18} />
-                      <span>Confirmar y Ejecutar Migración</span>
+                      <ShieldCheck size={18} aria-hidden="true" />
+                      <span>Confirmar y ejecutar migración</span>
                     </>
                   )}
                 </button>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '8px' }}>
+                <div style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-secondary)', marginTop: '8px' }}>
                   Se validará matemáticamente cada acierto con el ScoringEngine antes de confirmar la transacción.
                 </div>
               </div>

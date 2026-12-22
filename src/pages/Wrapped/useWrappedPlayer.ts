@@ -10,6 +10,7 @@ interface UseWrappedPlayerResult {
   isLast: boolean;
   next: () => void;
   prev: () => void;
+  togglePause: () => void;
   stageHandlers: {
     onPointerDown: (e: React.PointerEvent<HTMLElement>) => void;
     onPointerUp: (e: React.PointerEvent<HTMLElement>) => void;
@@ -19,22 +20,48 @@ interface UseWrappedPlayerResult {
   };
 }
 
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 /**
- * Logica del visor tipo Stories: avance automatico por segmentos de 5 s,
- * tap izquierda/derecha y mantener presionado para pausar.
+ * Lógica del visor tipo Stories: avance automático por segmentos de 5 s,
+ * pausa manual o por presión prolongada, y respeto a `prefers-reduced-motion`.
  */
 export function useWrappedPlayer(total: number): UseWrappedPlayerResult {
   const [index, setIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [holding, setHolding] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState<boolean>(prefersReducedMotion);
+  const [manualPaused, setManualPaused] = useState<boolean>(prefersReducedMotion);
 
   const elapsedRef = useRef(0);
   const holdTimerRef = useRef<number | null>(null);
   const holdActiveRef = useRef(false);
 
   const isLast = index >= total - 1;
-  const paused = holding || hidden;
+  const paused = holding || hidden || manualPaused;
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => {
+      setReducedMotion(mq.matches);
+      if (mq.matches) {
+        setManualPaused(true);
+      }
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const vibrate = useCallback(() => {
+    if (!reducedMotion) {
+      navigator.vibrate?.(10);
+    }
+  }, [reducedMotion]);
 
   const goTo = useCallback(
     (target: number) => {
@@ -42,30 +69,32 @@ export function useWrappedPlayer(total: number): UseWrappedPlayerResult {
       elapsedRef.current = 0;
       setProgress(0);
       setIndex((current) => {
-        if (current !== clamped) {
-          navigator.vibrate?.(10);
-        }
+        if (current !== clamped) vibrate();
         return clamped;
       });
     },
-    [total],
+    [total, vibrate],
   );
 
   const next = useCallback(() => {
     setIndex((current) => {
       const target = Math.min(total - 1, current + 1);
-      if (target !== current) navigator.vibrate?.(10);
+      if (target !== current) vibrate();
       return target;
     });
     elapsedRef.current = 0;
     setProgress(0);
-  }, [total]);
+  }, [total, vibrate]);
 
   const prev = useCallback(() => {
     goTo(index - 1);
   }, [goTo, index]);
 
-  // Avance automatico
+  const togglePause = useCallback(() => {
+    setManualPaused((current) => !current);
+  }, []);
+
+  // Avance automático
   useEffect(() => {
     if (paused || isLast) return;
     let raf = 0;
@@ -87,7 +116,7 @@ export function useWrappedPlayer(total: number): UseWrappedPlayerResult {
     return () => cancelAnimationFrame(raf);
   }, [paused, isLast, index, next]);
 
-  // Pausar si la pestana se oculta
+  // Pausar si la pestaña se oculta
   useEffect(() => {
     const onVisibility = () => setHidden(document.hidden);
     document.addEventListener('visibilitychange', onVisibility);
@@ -151,5 +180,5 @@ export function useWrappedPlayer(total: number): UseWrappedPlayerResult {
     onContextMenu: (e) => e.preventDefault(),
   };
 
-  return { index, progress, paused, isLast, next, prev, stageHandlers };
+  return { index, progress, paused, isLast, next, prev, togglePause, stageHandlers };
 }

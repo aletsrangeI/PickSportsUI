@@ -63,50 +63,63 @@ export const CupEditor: React.FC<CupEditorProps> = ({
     <form className="cup-editor" onSubmit={handleSubmit}>
       <h4 className="cup-editor__heading">{heading}</h4>
 
-      <div className="cup-editor__field">
-        <label className="cup-editor__label" htmlFor={`cup-name-${editorKey}`}>
+      <div className="cup-editor__field form-group">
+        <label className="cup-editor__label form-group__label" htmlFor={`cup-name-${editorKey}`}>
           Nombre de la copa
         </label>
         <input
           id={`cup-name-${editorKey}`}
-          className="cup-editor__input"
+          className="cup-editor__input form-group__input"
           type="text"
           maxLength={CUP_NAME_MAX}
           value={cupName}
           onChange={(e) => setCupName(e.target.value)}
           placeholder={placeholder}
+          aria-describedby={`cup-name-counter-${editorKey}`}
         />
-        <span className="cup-editor__counter">
+        <span className="cup-editor__counter form-group__helper" id={`cup-name-counter-${editorKey}`}>
           {cupName.length}/{CUP_NAME_MAX}
         </span>
       </div>
 
-      <div className="cup-editor__field">
-        <label className="cup-editor__label" htmlFor={`cup-punish-${editorKey}`}>
+      <div className="cup-editor__field form-group">
+        <label className="cup-editor__label form-group__label" htmlFor={`cup-punish-${editorKey}`}>
           Castigo para el último lugar
         </label>
         <textarea
           id={`cup-punish-${editorKey}`}
-          className="cup-editor__input cup-editor__input--area"
+          className="cup-editor__input cup-editor__input--area form-group__textarea"
           maxLength={PUNISHMENT_MAX}
           rows={3}
           value={punishment}
           onChange={(e) => setPunishment(e.target.value)}
           placeholder="Invitar los tacos de la próxima reunión"
+          aria-describedby={`cup-punish-counter-${editorKey}`}
         />
-        <span className="cup-editor__counter">
+        <span className="cup-editor__counter form-group__helper" id={`cup-punish-counter-${editorKey}`}>
           {punishment.length}/{PUNISHMENT_MAX}
         </span>
       </div>
 
       <div className="cup-editor__actions">
-        <button type="submit" className="cup-editor__submit" disabled={isBusy}>
-          {isBusy ? <Loader2 size={15} className="cup-editor__spin" /> : <Save size={15} />}
+        <button type="submit" className="cup-editor__submit btn btn--primary" disabled={isBusy}>
+          {isBusy ? (
+            <Loader2 size={15} className="cup-editor__spin" aria-hidden="true" />
+          ) : (
+            <Save size={15} aria-hidden="true" />
+          )}
           <span>{isBusy ? 'Guardando...' : 'Guardar copa'}</span>
         </button>
         {status && (
-          <span className={`cup-editor__status cup-editor__status--${status.type}`} role="status">
-            {status.type === 'ok' ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
+          <span
+            className={`cup-editor__status cup-editor__status--${status.type}`}
+            role={status.type === 'error' ? 'alert' : 'status'}
+          >
+            {status.type === 'ok' ? (
+              <CheckCircle2 size={14} aria-hidden="true" />
+            ) : (
+              <AlertCircle size={14} aria-hidden="true" />
+            )}
             <span>{status.message}</span>
           </span>
         )}

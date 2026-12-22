@@ -1,28 +1,29 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { SegmentedControl, Select } from 'glisse';
+import { toPng } from 'html-to-image';
 import type { RootState } from '../../store';
 import {
+  useGetQuinielaByIdQuery,
   useGetQuinielasQuery,
   useGetSeasonsQuery,
   useGetWeeksBySeasonQuery,
-  useGetQuinielaByIdQuery,
+  useLazyGetWhatsAppPlayerReportQuery,
+  useLazyGetWhatsAppPrizePoolQuery,
   useLazyGetWhatsAppReminderQuery,
   useLazyGetWhatsAppSummaryQuery,
-  useLazyGetWhatsAppPrizePoolQuery,
-  useLazyGetWhatsAppPlayerReportQuery,
   useSendTestNotificationMutation,
 } from '../../services/api';
+import { usePageTelemetry } from '../../components/layout/PageTelemetryContext';
 import {
-  Share2,
-  Copy,
-  Check,
-  BellRing,
-  Newspaper,
-  Coins,
-  UserCheck,
   AlertCircle,
+  BellRing,
+  Check,
+  Copy,
+  Download,
   ExternalLink,
   Loader2,
+  Share2,
 } from 'lucide-react';
 import { getMostRelevantWeekForWhatsApp } from '../../utils/weekSelection';
 import { resolveQuinielaSeason } from '../../utils/quinielaSeason';
@@ -30,13 +31,42 @@ import './WhatsAppPage.css';
 
 type ReportType = 'reminder' | 'summary' | 'prizepool' | 'player';
 
+const REPORT_SEGMENT_ITEMS = [
+  { value: 'summary', label: 'Resumen' },
+  { value: 'reminder', label: 'Cierre' },
+  { value: 'prizepool', label: 'Bolsa' },
+  { value: 'player', label: 'Jugador' },
+];
+
+const REPORT_LABELS: Record<ReportType, { title: string; description: string }> = {
+  summary: { title: 'Periódico del Lunes', description: 'Resultados, podio y tabla' },
+  reminder: { title: 'Alerta de Cierre', description: 'Cuenta regresiva y faltantes' },
+  prizepool: { title: 'Bolsa de Premios', description: 'Reparto 70% / 20% / 10%' },
+  player: { title: 'Reporte Individual', description: 'Desglose por participante' },
+};
+
+function downloadDataUrl(dataUrl: string, filename: string) {
+  const link = document.createElement('a');
+  link.href = dataUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
 export const WhatsAppPage: React.FC = () => {
   const [reportType, setReportType] = useState<ReportType>('summary');
   const [selectedWeekId, setSelectedWeekId] = useState<number | null>(null);
   const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportMsg, setExportMsg] = useState<{ text: string; isError: boolean } | null>(null);
   const [reportText, setReportText] = useState<string>('');
   const [reportTitle, setReportTitle] = useState<string>('');
+  const [pushSent, setPushSent] = useState(false);
+  const [pushMsg, setPushMsg] = useState<{ text: string; isError: boolean } | null>(null);
+
+  const exportCardRef = useRef<HTMLDivElement>(null);
 
   const activeQuinielaId = useSelector((state: RootState) => state.quiniela.activeQuinielaId);
   const currentUserId = useSelector((state: RootState) => state.auth.user?.id);
@@ -52,8 +82,6 @@ export const WhatsAppPage: React.FC = () => {
   const members = quinielaDetailResponse?.data?.members ?? [];
 
   const [sendTestNotification, { isLoading: isSendingPush }] = useSendTestNotificationMutation();
-  const [pushSent, setPushSent] = useState(false);
-  const [pushMsg, setPushMsg] = useState<string | null>(null);
 
   const isOwner =
     activeQuiniela?.userRole === 'OWNER' ||
@@ -61,29 +89,9 @@ export const WhatsAppPage: React.FC = () => {
     quinielaDetailResponse?.data?.userRole === 'OWNER' ||
     quinielaDetailResponse?.data?.userRole === 'ADMIN';
 
-  const handleSendPushFromWhatsApp = async () => {
-    if (!quinielaId || isSendingPush) return;
-    setPushMsg(null);
-    try {
-      const res = await sendTestNotification({ quinielaId }).unwrap();
-      if (res.isSuccess) {
-        setPushSent(true);
-        setPushMsg(res.message || '¡Notificación enviada a los participantes!');
-        setTimeout(() => {
-          setPushSent(false);
-          setPushMsg(null);
-        }, 5000);
-      }
-    } catch (err: any) {
-      setPushMsg(err?.data?.message || err?.message || 'Error al enviar notificación push.');
-    }
-  };
-
-  // Temporadas y jornadas
   const { data: seasonsData } = useGetSeasonsQuery(activeQuiniela?.leagueId, {
     skip: !activeQuiniela?.leagueId,
   });
-  // SPEC-033 (R-13): la temporada de la quiniela activa, no la vigente de la liga
   const seasons = (seasonsData?.data ?? []).filter((s) => s.leagueId === activeQuiniela?.leagueId);
   const selectedSeasonId = resolveQuinielaSeason(seasons, activeQuiniela?.seasonId)?.id ?? null;
 
@@ -93,8 +101,11 @@ export const WhatsAppPage: React.FC = () => {
   const weeks = weeksData?.data ?? [];
 
   useEffect(() => {
-    if (weeks.length > 0 && (selectedWeekId === null || !weeks.some(w => w.id === selectedWeekId))) {
-      const activeWeek = getMostRelevantWeekForWhatsApp(weeks, reportType === 'summary' ? 'summary' : 'reminder');
+    if (weeks.length > 0 && (selectedWeekId === null || !weeks.some((w) => w.id === selectedWeekId))) {
+      const activeWeek = getMostRelevantWeekForWhatsApp(
+        weeks,
+        reportType === 'summary' ? 'summary' : 'reminder'
+      );
       if (activeWeek) {
         setSelectedWeekId(activeWeek.id);
       }
@@ -108,7 +119,6 @@ export const WhatsAppPage: React.FC = () => {
     }
   }, [members, currentUserId, selectedMemberId]);
 
-  // Triggers para generación de reportes
   const [fetchReminder, { isFetching: fetchingReminder }] = useLazyGetWhatsAppReminderQuery();
   const [fetchSummary, { isFetching: fetchingSummary }] = useLazyGetWhatsAppSummaryQuery();
   const [fetchPrizePool, { isFetching: fetchingPrizePool }] = useLazyGetWhatsAppPrizePoolQuery();
@@ -116,7 +126,6 @@ export const WhatsAppPage: React.FC = () => {
 
   const isFetching = fetchingReminder || fetchingSummary || fetchingPrizePool || fetchingPlayer;
 
-  // Cargar reporte según el tipo seleccionado
   useEffect(() => {
     if (!quinielaId) return;
 
@@ -158,193 +167,299 @@ export const WhatsAppPage: React.FC = () => {
       }
     };
 
-    loadReport();
+    void loadReport();
 
     return () => {
       isMounted = false;
     };
-  }, [reportType, quinielaId, selectedWeekId, selectedMemberId]);
+  }, [
+    reportType,
+    quinielaId,
+    selectedWeekId,
+    selectedMemberId,
+    fetchReminder,
+    fetchSummary,
+    fetchPrizePool,
+    fetchPlayer,
+  ]);
+
+  const telemetryControls = useMemo(
+    () =>
+      quinielaId ? (
+        <SegmentedControl
+          aria-label="Tipo de comunicado"
+          size="sm"
+          items={REPORT_SEGMENT_ITEMS}
+          value={reportType}
+          onValueChange={(value) => setReportType(value as ReportType)}
+        />
+      ) : undefined,
+    [quinielaId, reportType]
+  );
+
+  usePageTelemetry({
+    title: 'WHATSAPP',
+    subtitle: activeQuiniela
+      ? `${activeQuiniela.name.toUpperCase()} // COMUNICADOS`
+      : 'CENTRO DE EXPORTACIÓN',
+    mode: 'broadcast',
+    hideRightRail: true,
+    controls: telemetryControls,
+  });
+
+  const handleSendPushFromWhatsApp = async () => {
+    if (!quinielaId || isSendingPush) return;
+    setPushMsg(null);
+    try {
+      const res = await sendTestNotification({ quinielaId }).unwrap();
+      if (res.isSuccess) {
+        setPushSent(true);
+        setPushMsg({
+          text: res.message || 'Notificación enviada a los participantes.',
+          isError: false,
+        });
+        window.setTimeout(() => {
+          setPushSent(false);
+          setPushMsg(null);
+        }, 5000);
+      }
+    } catch (err) {
+      const apiErr = err as { data?: { message?: string }; message?: string };
+      setPushMsg({
+        text: apiErr?.data?.message || apiErr?.message || 'Error al enviar notificación push.',
+        isError: true,
+      });
+    }
+  };
 
   const handleCopy = async () => {
     if (!reportText) return;
     try {
       await navigator.clipboard.writeText(reportText);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      window.setTimeout(() => setCopied(false), 2500);
     } catch (err) {
       console.error('Error al copiar al portapapeles:', err);
+    }
+  };
+
+  const handleExportPng = async () => {
+    if (!exportCardRef.current || isExporting || !reportText) return;
+    setIsExporting(true);
+    setExportMsg(null);
+    try {
+      const node = exportCardRef.current;
+      const computedBg = getComputedStyle(node).backgroundColor;
+      const dataUrl = await toPng(node, {
+        pixelRatio: 2,
+        cacheBust: true,
+        backgroundColor: computedBg || undefined,
+      });
+      const slug = (reportTitle || reportType).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      downloadDataUrl(dataUrl, `picksports-${slug}.png`);
+      setExportMsg({ text: 'Imagen PNG exportada.', isError: false });
+      window.setTimeout(() => setExportMsg(null), 3500);
+    } catch (err) {
+      console.error('Error exportando PNG:', err);
+      setExportMsg({ text: 'No se pudo generar la imagen PNG.', isError: true });
+    } finally {
+      setIsExporting(false);
     }
   };
 
   const handleOpenWhatsApp = () => {
     if (!reportText) return;
     const encoded = encodeURIComponent(reportText);
-    window.open(`https://api.whatsapp.com/send?text=${encoded}`, '_blank');
+    window.open(`https://api.whatsapp.com/send?text=${encoded}`, '_blank', 'noopener,noreferrer');
   };
 
   if (!quinielaId) {
     return (
       <div className="whatsapp-page__no-quiniela">
-        <AlertCircle size={40} />
+        <AlertCircle size={36} strokeWidth={1.75} aria-hidden="true" />
         <h2>No tienes ninguna quiniela seleccionada</h2>
         <p>Crea o únete a una quiniela para generar reportes oficiales para WhatsApp.</p>
       </div>
     );
   }
 
+  const weekItems = weeks.map((w) => ({
+    value: String(w.id),
+    label: `${w.name} (${w.status})`,
+  }));
+
+  const memberItems = members.map((m) => ({
+    value: String(m.id),
+    label: m.displayName ? `${m.alias} (${m.displayName})` : m.alias,
+  }));
+
+  const selectedWeek = weeks.find((w) => w.id === selectedWeekId);
+  const meta = REPORT_LABELS[reportType];
+
   return (
     <div className="whatsapp-page">
-      {/* Header */}
-      <div className="whatsapp-page__header">
-        <div>
-          <h1 className="whatsapp-page__title">Centro de WhatsApp</h1>
-          <p className="whatsapp-page__subtitle">
-            Generador de comunicados oficiales formateados con emojis para compartir en tu grupo
-          </p>
-        </div>
-      </div>
-
-      {/* Selector de Tipo de Reporte */}
-      <div className="whatsapp-page__type-grid">
-        <button
-          className={`whatsapp-page__type-btn ${reportType === 'summary' ? 'whatsapp-page__type-btn--active' : ''}`}
-          onClick={() => setReportType('summary')}
-        >
-          <Newspaper size={20} />
-          <div>
-            <strong>Periódico del Lunes</strong>
-            <span>Resultados, podio y tabla</span>
-          </div>
-        </button>
-
-        <button
-          className={`whatsapp-page__type-btn ${reportType === 'reminder' ? 'whatsapp-page__type-btn--active' : ''}`}
-          onClick={() => setReportType('reminder')}
-        >
-          <BellRing size={20} />
-          <div>
-            <strong>Alerta de Cierre</strong>
-            <span>Cuenta regresiva y faltantes</span>
-          </div>
-        </button>
-
-        <button
-          className={`whatsapp-page__type-btn ${reportType === 'prizepool' ? 'whatsapp-page__type-btn--active' : ''}`}
-          onClick={() => setReportType('prizepool')}
-        >
-          <Coins size={20} />
-          <div>
-            <strong>Prize Pool</strong>
-            <span>Bolsa 70% / 20% / 10%</span>
-          </div>
-        </button>
-
-        <button
-          className={`whatsapp-page__type-btn ${reportType === 'player' ? 'whatsapp-page__type-btn--active' : ''}`}
-          onClick={() => setReportType('player')}
-        >
-          <UserCheck size={20} />
-          <div>
-            <strong>Reporte Individual</strong>
-            <span>Desglose por participante</span>
-          </div>
-        </button>
-      </div>
-
-      {/* Parámetros de Reporte */}
-      <div className="whatsapp-page__params">
-        {reportType !== 'prizepool' && (
-          <div className="whatsapp-page__param-group">
-            <label className="whatsapp-page__label">Jornada</label>
-            <select
-              value={selectedWeekId || ''}
-              onChange={(e) => setSelectedWeekId(Number(e.target.value))}
-              className="whatsapp-page__select"
-            >
-              {weeks.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.name} ({w.status})
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {reportType === 'player' && (
-          <div className="whatsapp-page__param-group">
-            <label className="whatsapp-page__label">Participante</label>
-            <select
-              value={selectedMemberId || ''}
-              onChange={(e) => setSelectedMemberId(Number(e.target.value))}
-              className="whatsapp-page__select"
-            >
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.alias} {m.displayName ? `(${m.displayName})` : ''}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-      </div>
-
-      {/* Vista Previa y Botones de Copiado */}
-      <div className="whatsapp-page__preview-card">
-        <div className="whatsapp-page__preview-header">
-          <div className="whatsapp-page__preview-title-col">
-            <Share2 size={18} className="whatsapp-page__preview-icon" />
-            <span className="whatsapp-page__preview-title">{reportTitle || 'Vista Previa'}</span>
-          </div>
-
-          <div className="whatsapp-page__actions">
-            <button
-              onClick={handleCopy}
-              disabled={isFetching || !reportText}
-              className={`whatsapp-page__copy-btn ${copied ? 'whatsapp-page__copy-btn--copied' : ''}`}
-            >
-              {copied ? <Check size={16} /> : <Copy size={16} />}
-              <span>{copied ? '¡Copiado!' : 'Copiar Texto'}</span>
-            </button>
-
-            <button
-              onClick={handleOpenWhatsApp}
-              disabled={isFetching || !reportText}
-              className="whatsapp-page__open-btn"
-              title="Abrir directamente en WhatsApp"
-            >
-              <ExternalLink size={16} />
-              <span>Abrir WhatsApp</span>
-            </button>
-
-            {reportType === 'reminder' && isOwner && (
-              <button
-                type="button"
-                onClick={handleSendPushFromWhatsApp}
-                disabled={isSendingPush}
-                className={`whatsapp-page__push-btn ${pushSent ? 'whatsapp-page__push-btn--sent' : ''}`}
-                title="Mandar notificación push oficial a todos los miembros de la quiniela"
-              >
-                {isSendingPush ? <Loader2 size={16} className="spin" /> : <BellRing size={16} />}
-                <span>{pushSent ? '✓ ¡Push Enviado!' : 'Mandar Notificación Push 🔔'}</span>
-              </button>
-            )}
-          </div>
+      {/* Parámetros y descripción del reporte activo */}
+      <section className="whatsapp-page__params" aria-label="Parámetros del reporte">
+        <div className="whatsapp-page__summary">
+          <span className="telemetry-tag">COMUNICADO</span>
+          <strong className="whatsapp-page__summary-title">{meta.title}</strong>
+          <span className="whatsapp-page__summary-desc">{meta.description}</span>
         </div>
 
-        {pushMsg && (
-          <div style={{ padding: '10px 20px', background: '#0284c7', color: '#fff', fontSize: '0.8125rem', fontWeight: 600 }}>
-            {pushMsg}
-          </div>
-        )}
+        <div className="whatsapp-page__selectors">
+          {reportType !== 'prizepool' && weekItems.length > 0 && (
+            <div className="whatsapp-page__param-group">
+              <span className="form-group__label">Jornada</span>
+              <Select
+                aria-label="Seleccionar jornada"
+                size="md"
+                items={weekItems}
+                value={selectedWeekId ? String(selectedWeekId) : undefined}
+                onValueChange={(value) => setSelectedWeekId(Number(value))}
+              />
+            </div>
+          )}
 
-        <div className="whatsapp-page__bubble-container">
-          <div className="whatsapp-page__bubble">
-            {isFetching ? (
-              <p className="whatsapp-page__bubble-loading">Generando texto formateado...</p>
+          {reportType === 'player' && memberItems.length > 0 && (
+            <div className="whatsapp-page__param-group">
+              <span className="form-group__label">Participante</span>
+              <Select
+                aria-label="Seleccionar participante"
+                size="md"
+                items={memberItems}
+                value={selectedMemberId ? String(selectedMemberId) : undefined}
+                onValueChange={(value) => setSelectedMemberId(Number(value))}
+              />
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Barra de acciones */}
+      <div className="whatsapp-page__toolbar">
+        <div className="whatsapp-page__toolbar-title">
+          <Share2 size={16} strokeWidth={1.75} aria-hidden="true" />
+          <span>{reportTitle || meta.title}</span>
+        </div>
+
+        <div className="whatsapp-page__actions">
+          <button
+            type="button"
+            onClick={handleCopy}
+            disabled={isFetching || !reportText}
+            className="btn btn--primary btn--sm"
+          >
+            {copied ? (
+              <Check size={15} strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <pre className="whatsapp-page__bubble-text">{reportText || 'Sin datos para generar reporte.'}</pre>
+              <Copy size={15} strokeWidth={1.75} aria-hidden="true" />
+            )}
+            <span>{copied ? 'Copiado' : 'Copiar texto'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportPng}
+            disabled={isFetching || isExporting || !reportText}
+            className="btn btn--secondary btn--sm"
+          >
+            {isExporting ? (
+              <Loader2 size={15} strokeWidth={1.75} className="whatsapp-spin" aria-hidden="true" />
+            ) : (
+              <Download size={15} strokeWidth={1.75} aria-hidden="true" />
+            )}
+            <span>{isExporting ? 'Exportando...' : 'Exportar PNG'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenWhatsApp}
+            disabled={isFetching || !reportText}
+            className="btn btn--ghost btn--sm"
+          >
+            <ExternalLink size={15} strokeWidth={1.75} aria-hidden="true" />
+            <span>Abrir WhatsApp</span>
+          </button>
+
+          {reportType === 'reminder' && isOwner && (
+            <button
+              type="button"
+              onClick={handleSendPushFromWhatsApp}
+              disabled={isSendingPush}
+              className="btn btn--secondary btn--sm"
+            >
+              {isSendingPush ? (
+                <Loader2 size={15} strokeWidth={1.75} className="whatsapp-spin" aria-hidden="true" />
+              ) : pushSent ? (
+                <Check size={15} strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <BellRing size={15} strokeWidth={1.75} aria-hidden="true" />
+              )}
+              <span>{pushSent ? 'Push enviado' : 'Enviar push'}</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {pushMsg && (
+        <div
+          className={`alert ${pushMsg.isError ? 'alert--error' : 'alert--success'}`}
+          role={pushMsg.isError ? 'alert' : 'status'}
+          aria-live="polite"
+        >
+          {pushMsg.text}
+        </div>
+      )}
+
+      {exportMsg && (
+        <div
+          className={`alert ${exportMsg.isError ? 'alert--error' : 'alert--success'}`}
+          role={exportMsg.isError ? 'alert' : 'status'}
+          aria-live="polite"
+        >
+          {exportMsg.text}
+        </div>
+      )}
+
+      {/* Tarjeta de vista previa / exportación 100% sólida opaca */}
+      <div className="whatsapp-page__stage">
+        <div
+          ref={exportCardRef}
+          className="whatsapp-export-card export-opaque-surface"
+        >
+          <header className="whatsapp-export-card__header">
+            <div className="whatsapp-export-card__brand-row">
+              <span className="whatsapp-export-card__wordmark">
+                PICKSPORTS <span className="whatsapp-export-card__sep">//</span>
+              </span>
+              <span className="whatsapp-export-card__tag mono">
+                {selectedWeek ? selectedWeek.name.toUpperCase() : 'TEMPORADA'}
+              </span>
+            </div>
+            <h2 className="whatsapp-export-card__title">{reportTitle || meta.title}</h2>
+            {activeQuiniela && (
+              <p className="whatsapp-export-card__subtitle mono">{activeQuiniela.name}</p>
+            )}
+          </header>
+
+          <div className="whatsapp-export-card__body">
+            {isFetching ? (
+              <div className="whatsapp-export-card__skeleton" role="status" aria-live="polite">
+                <div className="skeleton whatsapp-export-card__line" />
+                <div className="skeleton whatsapp-export-card__line whatsapp-export-card__line--short" />
+                <div className="skeleton whatsapp-export-card__line" />
+              </div>
+            ) : (
+              <pre className="whatsapp-export-card__text">
+                {reportText || 'Sin datos para generar reporte.'}
+              </pre>
             )}
           </div>
+
+          <footer className="whatsapp-export-card__footer mono">
+            <span>{meta.title.toUpperCase()}</span>
+            <span>picksports.app</span>
+          </footer>
         </div>
       </div>
     </div>

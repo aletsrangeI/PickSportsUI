@@ -1,12 +1,17 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Outlet } from 'react-router-dom';
+import { SidebarInset, SidebarProvider } from 'glisse';
 import { Header } from './Header';
 import { BottomNav } from './BottomNav';
+import { DesktopSidebar } from './DesktopSidebar';
+import { TopTelemetryBar } from './TopTelemetryBar';
+import { PageTelemetryProvider, useCurrentPageTelemetry } from './PageTelemetryContext';
 import { CreateQuinielaModal } from '../quiniela/CreateQuinielaModal';
 import { JoinQuinielaModal } from '../quiniela/JoinQuinielaModal';
 import { PushNotificationPrompt } from '../notifications/PushNotificationPrompt';
 import { UpdateNotificationBanner } from '../common/UpdateNotificationBanner';
 import { ForceUpdateModal } from '../common/ForceUpdateModal';
+import type { GlisseModalHandle } from '../common/GlisseModal';
 import { AchievementToastHost } from '../achievements/AchievementToastHost';
 import { useAppVersionMonitor } from '../../hooks/useAppVersionMonitor';
 import { useSelector, useDispatch } from 'react-redux';
@@ -17,9 +22,15 @@ import { DataSourceCredit } from '../common/DataSourceCredit';
 
 import './AppLayout.css';
 
-export const AppLayout: React.FC = () => {
-  const createModalRef = useRef<HTMLDialogElement>(null);
-  const joinModalRef = useRef<HTMLDialogElement>(null);
+const AppMainContainer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const telemetry = useCurrentPageTelemetry();
+  const mainClassName = telemetry?.hideRightRail === true ? 'app-main app-main--wide' : 'app-main';
+  return <div className={mainClassName}>{children}</div>;
+};
+
+const AppLayoutShell: React.FC = () => {
+  const createModalRef = useRef<GlisseModalHandle>(null);
+  const joinModalRef = useRef<GlisseModalHandle>(null);
   const dispatch = useDispatch();
   const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
   const currentUser = useSelector((state: RootState) => state.auth.user);
@@ -27,13 +38,13 @@ export const AppLayout: React.FC = () => {
   // Sincronizar silenciosamente el perfil del usuario activo (incluyendo avatarUrl)
   const { data: meResponse } = useGetMeQuery(undefined, { skip: !isAuthenticated });
 
-  // Liga de la quiniela activa (misma regla que BottomNav) para el crédito del proveedor de datos
+  // Liga de la quiniela activa para el crédito del proveedor de datos
   const activeQuinielaId = useSelector((state: RootState) => state.quiniela.activeQuinielaId);
   const { data: quinielasResponse } = useGetQuinielasQuery(undefined, { skip: !isAuthenticated });
   const quinielas = quinielasResponse?.data ?? [];
   const activeQuiniela = quinielas.find((q) => q.id === activeQuinielaId) || quinielas[0];
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (meResponse?.isSuccess && meResponse.data) {
       const serverUser = meResponse.data;
       if (
@@ -54,7 +65,7 @@ export const AppLayout: React.FC = () => {
     isUpdateAvailable,
     isForceUpdateRequired,
     applyUpdate,
-    dismissUpdate
+    dismissUpdate,
   } = useAppVersionMonitor();
 
   const handleOpenCreate = () => {
@@ -74,7 +85,7 @@ export const AppLayout: React.FC = () => {
   };
 
   return (
-    <div className="app-layout">
+    <>
       {/* Notificación no intrusiva de actualización disponible */}
       {isUpdateAvailable && !isForceUpdateRequired && (
         <UpdateNotificationBanner
@@ -93,30 +104,56 @@ export const AppLayout: React.FC = () => {
         />
       )}
 
-      <Header
-        onCreateClick={handleOpenCreate}
-        onJoinClick={handleOpenJoin}
-      />
+      {isAuthenticated && (
+        <DesktopSidebar onCreateClick={handleOpenCreate} onJoinClick={handleOpenJoin} />
+      )}
 
-      {isAuthenticated && <PushNotificationPrompt />}
-      {isAuthenticated && <AchievementToastHost />}
+      {/* SidebarInset ya renderiza un <main>: el contenido de página va en un <div> para no anidar landmarks. */}
+      <SidebarInset className="app-shell__inset">
+        <Header onCreateClick={handleOpenCreate} onJoinClick={handleOpenJoin} />
 
-      <main className="app-main">
-        <Outlet context={{ openCreateModal: handleOpenCreate, openJoinModal: handleOpenJoin }} />
-        {isAuthenticated && <DataSourceCredit leagueId={activeQuiniela?.leagueId} />}
-      </main>
+        {isAuthenticated && <TopTelemetryBar />}
+        {isAuthenticated && <PushNotificationPrompt />}
+        {isAuthenticated && <AchievementToastHost />}
+
+        <AppMainContainer>
+          <Outlet context={{ openCreateModal: handleOpenCreate, openJoinModal: handleOpenJoin }} />
+          {isAuthenticated && <DataSourceCredit leagueId={activeQuiniela?.leagueId} />}
+        </AppMainContainer>
+      </SidebarInset>
 
       {isAuthenticated && <BottomNav />}
 
-      <CreateQuinielaModal
-        ref={createModalRef}
-        onClose={handleCloseCreate}
-      />
+      <CreateQuinielaModal ref={createModalRef} onClose={handleCloseCreate} />
+      <JoinQuinielaModal ref={joinModalRef} onClose={handleCloseJoin} />
+    </>
+  );
+};
 
-      <JoinQuinielaModal
-        ref={joinModalRef}
-        onClose={handleCloseJoin}
-      />
-    </div>
+export const AppLayout: React.FC = () => {
+  // SPEC-034 §6.B: Tablet (768-1023px) inicia colapsado en rail de 72px; Desktop (>=1024px) expandido 248px.
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => setSidebarOpen(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  return (
+    <PageTelemetryProvider>
+      <SidebarProvider
+        breakpoint={768}
+        open={sidebarOpen}
+        onOpenChange={setSidebarOpen}
+        className="app-layout"
+      >
+        <AppLayoutShell />
+      </SidebarProvider>
+    </PageTelemetryProvider>
   );
 };

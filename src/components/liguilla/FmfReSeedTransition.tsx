@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Check, Lock } from 'lucide-react';
+import { Zap, Check, Lock } from 'lucide-react';
 import type { LiguillaTeam } from '../../types';
 import '../matches/MatchCard.css';
 import '../picks/MatchPicker.css';
@@ -50,7 +50,7 @@ export const FmfReSeedTransition: React.FC<FmfReSeedTransitionProps> = ({
     <div className="reseed-transition">
       <div className="reseed-transition__header">
         <span className="reseed-transition__badge">
-          <Sparkles size={14} className="reseed-transition__badge-icon" /> Fase 2: Semifinales
+          <Zap size={14} className="reseed-transition__badge-icon" aria-hidden="true" /> Fase 2: Semifinales
         </span>
         <h3 className="reseed-transition__title">Duelos de Semifinales</h3>
         <p className="reseed-transition__desc">

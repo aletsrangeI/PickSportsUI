@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSelector } from 'react-redux';
+import { SegmentedControl, Select } from 'glisse';
 import type { RootState } from '../../store';
-import { useOutletContext, Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
   useGetQuinielasQuery,
   useGetQuinielaByIdQuery,
@@ -18,15 +19,15 @@ import {
   useGetPendingChallengesQuery,
 } from '../../services/api';
 import { StandingsTable } from './StandingsTable';
-import { Trophy, Award, Info, CheckCircle2, AlertCircle, RefreshCw, Flame, Swords, Plus, Mail, Shield, Crown } from 'lucide-react';
-import { AWARD_META } from '../Awards/AwardsPage';
+import { Trophy, Info, CheckCircle2, AlertCircle, RefreshCw, Flame, Swords, Mail } from 'lucide-react';
+import { AwardCard } from '../Awards/AwardsPage';
 import { UserAvatar } from '../../components/common/UserAvatar';
+import { usePageTelemetry } from '../../components/layout/PageTelemetryContext';
 import {
   getMostRelevantWeekForStandings,
   getMostRelevantWeekForChallenges,
   getMostRelevantWeekForAwards,
 } from '../../utils/weekSelection';
-import { LiquidGlass } from '@sohumsuthar/liquid-glass';
 import { ChallengeCard } from '../../components/challenges/ChallengeCard';
 import { CreateChallengeModal } from '../../components/challenges/CreateChallengeModal';
 import { RespondChallengeModal } from '../../components/challenges/RespondChallengeModal';
@@ -77,15 +78,25 @@ export const StandingsPage: React.FC = () => {
   const eventRounds = eventRoundsResponse?.data || [];
   const [selectedEventRoundId, setSelectedEventRoundId] = useState<number | null>(null);
 
-  // Auto-seleccionar ronda de eventos si no hay seleccionada
+  // Resetear ronda seleccionada al cambiar de quiniela
   useEffect(() => {
-    if (isCustomEvents && eventRounds.length > 0 && selectedEventRoundId === null) {
+    setSelectedEventRoundId(null);
+  }, [quinielaId]);
+
+  // Auto-seleccionar ronda de eventos si no hay seleccionada; si no hay rondas, forzar vista general
+  useEffect(() => {
+    if (!isCustomEvents) return;
+    if (eventRounds.length === 0) {
+      if (standingsTab !== 'general') setStandingsTab('general');
+      return;
+    }
+    if (selectedEventRoundId === null || !eventRounds.some((r) => r.id === selectedEventRoundId)) {
       const openRound = eventRounds.find((r) => r.status === 'Open' && !r.isLocked);
       const latestRound = eventRounds[eventRounds.length - 1];
       if (openRound) setSelectedEventRoundId(openRound.id);
       else if (latestRound) setSelectedEventRoundId(latestRound.id);
     }
-  }, [isCustomEvents, eventRounds, selectedEventRoundId]);
+  }, [isCustomEvents, eventRounds, selectedEventRoundId, standingsTab]);
 
   useEffect(() => {
     const tabParam = searchParams.get('tab');
@@ -282,7 +293,8 @@ export const StandingsPage: React.FC = () => {
     }
   }, [searchParams, weekChallenges, pendingChallenges, selectedWeekId]);
 
-  const handleTabChange = (tab: MainTab) => {
+  // useCallback: estas referencias alimentan `controls` en usePageTelemetry (estabilidad referencial)
+  const handleTabChange = useCallback((tab: MainTab) => {
     setMainTab(tab);
     const weekPool = displayWeeks.length > 0 ? displayWeeks : weeks;
     if (weekPool.length === 0) return;
@@ -314,9 +326,9 @@ export const StandingsPage: React.FC = () => {
         }
       }
     }
-  };
+  }, [displayWeeks, weeks, isWeekLocked, currentWeek]);
 
-  const handleScoreWeek = async () => {
+  const handleScoreWeek = useCallback(async () => {
     if (!quinielaId || !selectedWeekId || isWeekAlreadyScored) return;
     try {
       const res = await scoreWeek({ quinielaId, weekId: selectedWeekId }).unwrap();
@@ -328,7 +340,7 @@ export const StandingsPage: React.FC = () => {
         type: 'error',
       });
     }
-  };
+  }, [quinielaId, selectedWeekId, isWeekAlreadyScored, scoreWeek, refetch]);
 
   useEffect(() => {
     if (toast) {
@@ -343,6 +355,135 @@ export const StandingsPage: React.FC = () => {
   const liguillaOverview = liguillaOverviewData?.data;
   const isLiguillaVisible = isOwnerOrAdmin || (liguillaOverview && (liguillaOverview.isAvailable || liguillaOverview.status !== 'HIDDEN'));
 
+  const mainTabTitles: Record<MainTab, string> = {
+    standings: 'Posiciones',
+    challenges: 'Retos',
+    awards: 'Premios',
+    duels: 'Duelos',
+    champions: 'Campeones',
+  };
+
+  const showGamificationTab = !!activeQuiniela?.gamificationEnabled;
+
+  // Los tabs principales viven en TopTelemetryBar (Desktop y Mobile): se memoizan porque
+  // PageTelemetryContext los usa como dependencias del registro de telemetría.
+  const mainTabsControl = useMemo(() => {
+    if (isCustomEvents) return undefined;
+    const items = [
+      { value: 'standings', label: 'Posiciones' },
+      {
+        value: 'challenges',
+        label: (
+          <span>
+            Retos
+            {pendingChallengesCount > 0 && (
+              <>
+                {' '}
+                <span className="standings-page__tab-badge">{pendingChallengesCount}</span>
+              </>
+            )}
+          </span>
+        ),
+      },
+      { value: 'awards', label: 'Premios' },
+      ...(showGamificationTab ? [{ value: 'duels', label: 'Duelos' }] : []),
+      ...(championsAvailable ? [{ value: 'champions', label: 'Campeones' }] : []),
+    ];
+    return (
+      <SegmentedControl
+        size="md"
+        aria-label="Secciones de posiciones, retos y premios"
+        items={items}
+        value={mainTab}
+        onValueChange={(value) => handleTabChange(value as MainTab)}
+      />
+    );
+  }, [isCustomEvents, pendingChallengesCount, showGamificationTab, championsAvailable, mainTab, handleTabChange]);
+
+  const primaryAction = useMemo(() => {
+    if (mainTab === 'challenges') {
+      return (
+        <button
+          type="button"
+          onClick={() => setIsCreateModalOpen(true)}
+          disabled={isWeekLocked || !selectedWeekId}
+          className="btn btn--primary"
+          title={
+            isWeekLocked
+              ? 'Esta jornada ya se encuentra cerrada o finalizada, no se pueden lanzar nuevos retos'
+              : 'Lanza un nuevo reto o apuesta a tus amigos'
+          }
+        >
+          <Swords size={16} aria-hidden="true" />
+          <span>+ Lanzar Reto</span>
+        </button>
+      );
+    }
+
+    if (isOwnerOrAdmin && mainTab === 'standings' && !isCustomEvents) {
+      return (
+        <button
+          type="button"
+          onClick={handleScoreWeek}
+          disabled={scoringWeek || !selectedWeekId || isWeekAlreadyScored}
+          className="btn btn--primary"
+          title={
+            isWeekAlreadyScored
+              ? 'Esta jornada ya ha sido calificada y cuenta con resultados oficiales'
+              : 'Evalúa partidos, asigna aciertos, galardones y actualiza la tabla'
+          }
+        >
+          {scoringWeek ? (
+            <>
+              <RefreshCw size={16} className="standings-page__spin" aria-hidden="true" />
+              <span>Calificando...</span>
+            </>
+          ) : isWeekAlreadyScored ? (
+            <>
+              <CheckCircle2 size={16} aria-hidden="true" />
+              <span>Jornada Calificada</span>
+            </>
+          ) : (
+            <>
+              <RefreshCw size={16} aria-hidden="true" />
+              <span>Calificar Jornada</span>
+            </>
+          )}
+        </button>
+      );
+    }
+
+    return undefined;
+  }, [
+    mainTab,
+    isCustomEvents,
+    isOwnerOrAdmin,
+    isWeekLocked,
+    isWeekAlreadyScored,
+    selectedWeekId,
+    scoringWeek,
+    handleScoreWeek,
+  ]);
+
+  usePageTelemetry({
+    mode: mainTab === 'standings' ? 'broadcast' : 'arena',
+    title: mainTabTitles[mainTab],
+    subtitle: `${activeQuiniela?.name || 'Quiniela'}${
+      !isCustomEvents && currentWeek ? ` • J${currentWeek.weekNumber}` : ''
+    }`,
+    statusBadge:
+      mainTab !== 'standings'
+        ? { label: 'ARENA', tone: 'arena' }
+        : isWeekAlreadyScored
+        ? { label: 'CALIFICADA', tone: 'neutral' }
+        : isWeekLocked
+        ? { label: 'EN JUEGO', tone: 'live' }
+        : { label: 'ABIERTA', tone: 'open' },
+    controls: mainTabsControl,
+    primaryAction,
+    hideRightRail: true,
+  });
+
   if (!quinielaId) {
     return (
       <div className="standings-page__no-quiniela">
@@ -353,294 +494,110 @@ export const StandingsPage: React.FC = () => {
     );
   }
 
+  const eventRoundItems = [
+    { value: '', label: 'Tabla General Acumulada' },
+    ...eventRounds.map((r) => ({
+      value: String(r.id),
+      label: `${r.title} (${r.status === 'Resolved' ? 'Finalizada' : r.status === 'Locked' ? 'Bloqueada' : 'Abierta'})`,
+    })),
+  ];
+  const seasonItems = seasons.map((s) => ({
+    value: String(s.id),
+    label: `${s.name}${s.isCurrent ? ' (En Curso)' : s.isFinished ? ' (Concluido)' : ''}`,
+  }));
+  const weekItems = displayWeeks.map((w) => {
+    const statusLabel = formatWeekStatus(w.status);
+    return { value: String(w.id), label: `${w.name}${statusLabel ? ` · ${statusLabel}` : ''}` };
+  });
+  const eventStandingsRows =
+    (standingsTab === 'weekly'
+      ? eventStandingsData?.roundStandings
+      : eventStandingsData?.generalStandings) ?? [];
+
   return (
     <div className="standings-page">
       {/* Toast */}
       {toast && (
-        <div className={`standings-page__toast standings-page__toast--${toast.type}`}>
+        <div
+          className={`standings-page__toast standings-page__toast--${toast.type}`}
+          role={toast.type === 'error' ? 'alert' : 'status'}
+        >
           {toast.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
           <span>{toast.message}</span>
         </div>
-      )}
-
-      {/* Header integrado */}
-      <div className="standings-page__header">
-        <div>
-          <h1 className="standings-page__title">
-            {mainTab === 'standings'
-              ? 'Tabla de Posiciones'
-              : mainTab === 'challenges'
-              ? 'Retos y Apuestas Sociales'
-              : mainTab === 'duels'
-              ? 'Duelos del Coliseo'
-              : mainTab === 'champions'
-              ? 'Salón de Campeones'
-              : 'Premios y Galardones'}
-          </h1>
-          <p className="standings-page__subtitle">
-            {activeQuiniela?.name} •{' '}
-            {isCustomEvents
-              ? 'Puntuación y ranking por rondas y general'
-              : mainTab === 'standings'
-              ? 'Criterio de desempate en cascada estricto'
-              : mainTab === 'challenges'
-              ? 'Duelos y apuestas paralelas entre compañeros'
-              : mainTab === 'duels'
-              ? 'Uno contra uno: gana quien acierte más cada fecha'
-              : mainTab === 'champions'
-              ? 'Podios y cartas de los campeones de cada temporada'
-              : 'Reconocimientos y distinciones por jornada'}
-          </p>
-        </div>
-
-        <div className="standings-page__header-actions">
-          {mainTab === 'challenges' && (
-            <button
-              onClick={() => setIsCreateModalOpen(true)}
-              disabled={isWeekLocked || !selectedWeekId}
-              className={`standings-page__score-btn ${
-                isWeekLocked ? 'standings-page__score-btn--disabled' : ''
-              }`}
-              style={isWeekLocked ? undefined : { background: 'var(--color-primary)' }}
-              title={
-                isWeekLocked
-                  ? 'Esta jornada ya se encuentra cerrada o finalizada, no se pueden lanzar nuevos retos'
-                  : 'Lanza un nuevo reto o apuesta a tus amigos'
-              }
-            >
-              <Swords size={15} />
-              <span>+ Lanzar Reto</span>
-            </button>
-          )}
-
-          {isOwnerOrAdmin && mainTab === 'standings' && !isCustomEvents && (
-            <button
-              onClick={handleScoreWeek}
-              disabled={scoringWeek || !selectedWeekId || isWeekAlreadyScored}
-              className={`standings-page__score-btn ${
-                isWeekAlreadyScored ? 'standings-page__score-btn--disabled' : ''
-              }`}
-              title={
-                isWeekAlreadyScored
-                  ? 'Esta jornada ya ha sido calificada y cuenta con resultados oficiales'
-                  : 'Evalúa partidos, asigna aciertos, galardones y actualiza la tabla'
-              }
-            >
-              {scoringWeek ? (
-                <>
-                  <RefreshCw size={15} className="standings-page__spin" />
-                  <span>Calificando...</span>
-                </>
-              ) : isWeekAlreadyScored ? (
-                <>
-                  <CheckCircle2 size={15} />
-                  <span>Jornada Calificada</span>
-                </>
-              ) : (
-                <>
-                  <RefreshCw size={15} />
-                  <span>Calificar Jornada</span>
-                </>
-              )}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Segmented Control Principal: Posiciones vs Retos vs Premios (Solo deportes) */}
-      {!isCustomEvents && (
-        <LiquidGlass
-          className="standings-page__main-tabs"
-          contentClassName="standings-page__main-tabs-content"
-          macro={true}
-          variant="clear"
-          role="tablist"
-          aria-label="Secciones de posiciones, retos y premios"
-        >
-          <button
-            role="tab"
-            aria-selected={mainTab === 'standings'}
-            className={`standings-page__main-tab ${
-              mainTab === 'standings' ? 'standings-page__main-tab--active' : ''
-            }`}
-            onClick={() => handleTabChange('standings')}
-          >
-            <Trophy size={16} />
-            <span>Posiciones</span>
-          </button>
-          <button
-            role="tab"
-            aria-selected={mainTab === 'challenges'}
-            className={`standings-page__main-tab ${
-              mainTab === 'challenges' ? 'standings-page__main-tab--active' : ''
-            }`}
-            onClick={() => handleTabChange('challenges')}
-          >
-            <Swords size={16} />
-            <span>Retos</span>
-            {pendingChallengesCount > 0 && (
-              <span className="standings-page__tab-badge">{pendingChallengesCount}</span>
-            )}
-          </button>
-          <button
-            role="tab"
-            aria-selected={mainTab === 'awards'}
-            className={`standings-page__main-tab ${
-              mainTab === 'awards' ? 'standings-page__main-tab--active' : ''
-            }`}
-            onClick={() => handleTabChange('awards')}
-          >
-            <Award size={16} />
-            <span>Premios</span>
-          </button>
-          {activeQuiniela?.gamificationEnabled && (
-            <button
-              role="tab"
-              aria-selected={mainTab === 'duels'}
-              className={`standings-page__main-tab ${
-                mainTab === 'duels' ? 'standings-page__main-tab--active' : ''
-              }`}
-              onClick={() => handleTabChange('duels')}
-            >
-              <Shield size={16} />
-              <span>Duelos</span>
-            </button>
-          )}
-          {championsAvailable && (
-            <button
-              role="tab"
-              aria-selected={mainTab === 'champions'}
-              className={`standings-page__main-tab ${
-                mainTab === 'champions' ? 'standings-page__main-tab--active' : ''
-              }`}
-              onClick={() => handleTabChange('champions')}
-            >
-              <Crown size={16} />
-              <span>Campeones</span>
-            </button>
-          )}
-        </LiquidGlass>
       )}
 
       {/* Controles de Selección */}
       {mainTab === 'duels' || mainTab === 'champions' ? null : isCustomEvents ? (
         <div className="standings-page__controls">
           <div className="standings-page__selector-group">
-            <label className="standings-page__label">Ronda / Evento</label>
-            <select
-              value={selectedEventRoundId || ''}
-              onChange={(e) => {
-                const val = e.target.value ? Number(e.target.value) : null;
+            <label className="standings-page__label" id="standings-event-round-label">Ronda / Evento</label>
+            <Select
+              size="md"
+              aria-labelledby="standings-event-round-label"
+              items={eventRoundItems}
+              value={selectedEventRoundId ? String(selectedEventRoundId) : ''}
+              onValueChange={(v) => {
+                const val = v ? Number(v) : null;
                 setSelectedEventRoundId(val);
                 if (!val) setStandingsTab('general');
                 else setStandingsTab('weekly');
               }}
-              className="standings-page__select"
-            >
-              <option value="">🏆 Tabla General Acumulada</option>
-              {eventRounds.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.title} ({r.status === 'Resolved' ? 'Finalizada' : r.status === 'Locked' ? 'Bloqueada' : 'Abierta'})
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
-          <LiquidGlass
-            className="standings-page__tabs"
-            contentClassName="standings-page__tabs-content"
-            macro={true}
-            variant="clear"
-          >
-            {selectedEventRoundId && (
-              <button
-                className={`standings-page__tab ${
-                  standingsTab === 'weekly' ? 'standings-page__tab--active' : ''
-                }`}
-                onClick={() => setStandingsTab('weekly')}
-              >
-                <Trophy size={16} />
-                <span>Ronda Actual</span>
-              </button>
-            )}
-            <button
-              className={`standings-page__tab ${
-                standingsTab === 'general' ? 'standings-page__tab--active' : ''
-              }`}
-              onClick={() => setStandingsTab('general')}
-            >
-              <Award size={16} />
-              <span>Tabla General</span>
-            </button>
-          </LiquidGlass>
+          <SegmentedControl
+            size="md"
+            aria-label="Vista de posiciones del evento"
+            items={[
+              ...(selectedEventRoundId ? [{ value: 'weekly', label: 'Ronda' }] : []),
+              { value: 'general', label: 'General' },
+            ]}
+            value={standingsTab}
+            onValueChange={(v) => setStandingsTab(v as 'weekly' | 'general')}
+          />
         </div>
       ) : (
         <div className="standings-page__controls">
           {seasons.length > 1 && (
             <div className="standings-page__selector-group">
-              <label className="standings-page__label">Temporada</label>
-              <select
-                value={selectedSeasonId || ''}
-                onChange={(e) => {
-                  setSelectedSeasonId(Number(e.target.value));
+              <label className="standings-page__label" id="standings-season-label">Temporada</label>
+              <Select
+                size="md"
+                aria-labelledby="standings-season-label"
+                items={seasonItems}
+                value={selectedSeasonId ? String(selectedSeasonId) : ''}
+                onValueChange={(v) => {
+                  setSelectedSeasonId(Number(v));
                   setSelectedWeekId(null);
                 }}
-                className="standings-page__select"
-              >
-                {seasons.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name} {s.isCurrent ? '★ (En Curso)' : s.isFinished ? '— (Concluido)' : ''}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
           )}
 
           <div className="standings-page__selector-group">
-            <label className="standings-page__label">Jornada</label>
-            <select
-              value={selectedWeekId || ''}
-              onChange={(e) => setSelectedWeekId(Number(e.target.value))}
-              className="standings-page__select"
-            >
-              {displayWeeks.map((w) => {
-                const statusLabel = formatWeekStatus(w.status);
-                return (
-                  <option key={w.id} value={w.id}>
-                    {w.name} {statusLabel ? `· ${statusLabel}` : ''}
-                  </option>
-                );
-              })}
-            </select>
+            <label className="standings-page__label" id="standings-week-label">Jornada</label>
+            <Select
+              size="md"
+              aria-labelledby="standings-week-label"
+              items={weekItems}
+              value={selectedWeekId ? String(selectedWeekId) : ''}
+              onValueChange={(v) => setSelectedWeekId(Number(v))}
+            />
           </div>
 
           {/* Pestañas Semanal vs General (Solo visibles en modo Tabla) */}
           {mainTab === 'standings' && (
-            <LiquidGlass
-              className="standings-page__tabs"
-              contentClassName="standings-page__tabs-content"
-              macro={true}
-              variant="clear"
-            >
-              <button
-                className={`standings-page__tab ${
-                  standingsTab === 'weekly' ? 'standings-page__tab--active' : ''
-                }`}
-                onClick={() => setStandingsTab('weekly')}
-              >
-                <Trophy size={16} />
-                <span>Jornada {currentWeek?.weekNumber || ''}</span>
-              </button>
-              <button
-                className={`standings-page__tab ${
-                  standingsTab === 'general' ? 'standings-page__tab--active' : ''
-                }`}
-                onClick={() => setStandingsTab('general')}
-              >
-                <Award size={16} />
-                <span>Tabla General</span>
-              </button>
-            </LiquidGlass>
+            <SegmentedControl
+              size="md"
+              aria-label="Vista de posiciones semanal o general"
+              items={[
+                { value: 'weekly', label: `Jornada ${currentWeek?.weekNumber || ''}`.trim() },
+                { value: 'general', label: 'General' },
+              ]}
+              value={standingsTab}
+              onValueChange={(v) => setStandingsTab(v as 'weekly' | 'general')}
+            />
           )}
         </div>
       )}
@@ -650,7 +607,7 @@ export const StandingsPage: React.FC = () => {
         isCustomEvents ? (
           <>
             <div className="standings-page__rules-banner">
-              <Info size={18} className="standings-page__rules-icon" />
+              <Info size={18} className="standings-page__rules-icon" aria-hidden="true" />
               <div className="standings-page__rules-text">
                 <strong>Criterio de Posiciones (Eventos):</strong> 1° Mayor puntuación total acumulada → 2° Más preguntas acertadas → 3° Mejor racha consecutiva.
               </div>
@@ -658,30 +615,31 @@ export const StandingsPage: React.FC = () => {
 
             {loadingEventStandings ? (
               <div className="standings-page__loading">
-                <RefreshCw size={28} className="standings-page__spin" />
+                <RefreshCw size={28} className="standings-page__spin" aria-hidden="true" />
                 <p>Cargando posiciones de eventos...</p>
               </div>
             ) : (
-              <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+              <div className="card standings-page__events-card" style={{ padding: 0, overflow: 'hidden' }}>
                 <div style={{ overflowX: 'auto' }}>
                   <table
-                    className="standings-table"
+                    className="standings-table standings-page__events-table"
                     style={{
                       width: '100%',
                       borderCollapse: 'collapse',
                       textAlign: 'left',
-                      fontSize: '0.875rem',
+                      fontSize: 'var(--text-sm)',
                     }}
                   >
                     <thead>
                       <tr
                         style={{
                           borderBottom: '1px solid var(--border-subtle)',
-                          backgroundColor: 'var(--bg-app)',
-                          color: 'var(--text-secondary)',
-                          fontSize: '0.75rem',
+                          backgroundColor: 'var(--bg-surface-inset)',
+                          color: 'var(--ink-secondary)',
+                          fontSize: 'var(--text-micro)',
+                          fontFamily: 'var(--font-mono)',
                           textTransform: 'uppercase',
-                          letterSpacing: '0.05em',
+                          letterSpacing: '0.06em',
                         }}
                       >
                         <th style={{ padding: '12px 16px', width: '50px' }}>#</th>
@@ -693,25 +651,17 @@ export const StandingsPage: React.FC = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {(standingsTab === 'weekly'
-                        ? eventStandingsData?.roundStandings ?? []
-                        : eventStandingsData?.generalStandings ?? []
-                      ).length === 0 ? (
+                      {eventStandingsRows.length === 0 ? (
                         <tr>
                           <td
                             colSpan={6}
-                            style={{ padding: '24px', textAlign: 'center', color: 'var(--text-secondary)' }}
+                            style={{ padding: '24px', textAlign: 'center', color: 'var(--ink-secondary)' }}
                           >
                             No hay registros de posiciones para esta consulta aún.
                           </td>
                         </tr>
                       ) : (
-                        (standingsTab === 'weekly'
-                          ? eventStandingsData?.roundStandings ?? []
-                          : eventStandingsData?.generalStandings ?? []
-                        ).map((row) => {
-                          const medal =
-                            row.rank === 1 ? '🥇' : row.rank === 2 ? '🥈' : row.rank === 3 ? '🥉' : null;
+                        eventStandingsRows.map((row) => {
                           const accuracy =
                             row.totalQuestions > 0
                               ? Math.round((row.hits / row.totalQuestions) * 100)
@@ -720,21 +670,24 @@ export const StandingsPage: React.FC = () => {
                           return (
                             <tr
                               key={row.memberId}
-                              style={{
-                                borderBottom: '1px solid var(--border-subtle)',
-                                transition: 'background-color var(--transition-fast)',
-                              }}
+                              style={{ borderBottom: '1px solid var(--border-subtle)' }}
                             >
                               <td style={{ padding: '12px 16px', fontWeight: 700 }}>
-                                {medal ? <span style={{ fontSize: '1.1rem' }}>{medal}</span> : row.rank}
+                                {row.rank >= 1 && row.rank <= 3 ? (
+                                  <span className={`standings-page__rank standings-page__rank--${row.rank}`}>
+                                    {row.rank}°
+                                  </span>
+                                ) : (
+                                  row.rank
+                                )}
                               </td>
                               <td style={{ padding: '12px 16px' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                   <UserAvatar src={row.avatarUrl || undefined} alt={row.alias} size="sm" />
                                   <div>
-                                    <strong style={{ color: 'var(--text-main)' }}>{row.alias}</strong>
+                                    <strong style={{ color: 'var(--ink-primary)' }}>{row.alias}</strong>
                                     {row.displayName && row.displayName !== row.alias && (
-                                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                                      <div style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-muted)' }}>
                                         {row.displayName}
                                       </div>
                                     )}
@@ -744,31 +697,38 @@ export const StandingsPage: React.FC = () => {
                               <td
                                 style={{
                                   padding: '12px 16px',
+                                  fontFamily: 'var(--font-mono)',
                                   fontWeight: 800,
-                                  color: 'var(--color-primary)',
-                                  fontSize: '1rem',
+                                  color: 'var(--ink-turf)',
+                                  fontSize: 'var(--text-base)',
                                 }}
                               >
                                 {row.points} pts
                               </td>
-                              <td style={{ padding: '12px 16px', fontWeight: 600 }}>
+                              <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
                                 {row.hits} / {row.totalQuestions}
                               </td>
                               <td style={{ padding: '12px 16px' }}>
-                                <span className="badge badge--secondary" style={{ fontSize: '0.75rem' }}>
-                                  {accuracy}%
-                                </span>
+                                <span className="badge badge--secondary">{accuracy}%</span>
                               </td>
                               <td style={{ padding: '12px 16px' }}>
                                 {row.currentStreak > 0 ? (
-                                  <span style={{ color: 'var(--color-primary)', fontWeight: 600 }}>
-                                    🔥 {row.currentStreak}{' '}
-                                    <small style={{ color: 'var(--text-muted)', fontWeight: 400 }}>
+                                  <span
+                                    style={{
+                                      color: 'var(--ink-turf)',
+                                      fontWeight: 600,
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '4px',
+                                    }}
+                                  >
+                                    <Flame size={14} aria-hidden="true" /> {row.currentStreak}{' '}
+                                    <small style={{ color: 'var(--ink-muted)', fontWeight: 400 }}>
                                       (Mejor: {row.bestStreak})
                                     </small>
                                   </span>
                                 ) : (
-                                  <span style={{ color: 'var(--text-muted)' }}>
+                                  <span style={{ color: 'var(--ink-muted)' }}>
                                     - <small>(Mejor: {row.bestStreak})</small>
                                   </span>
                                 )}
@@ -787,7 +747,7 @@ export const StandingsPage: React.FC = () => {
           <>
             {/* Banner explicativo del desempate en cascada */}
             <div className="standings-page__rules-banner">
-              <Info size={18} className="standings-page__rules-icon" />
+              <Info size={18} className="standings-page__rules-icon" aria-hidden="true" />
               <div className="standings-page__rules-text">
                 <strong>Regla de Desempate Oficial:</strong> 1° Más aciertos totales (Hits) → 2° Más sorpresas acertadas (Upsets ≤25%) → 3° Menos humillaciones (derrotas por 3+ goles).
               </div>
@@ -796,7 +756,7 @@ export const StandingsPage: React.FC = () => {
             {/* Tabla de Posiciones */}
             {loadingStandings ? (
               <div className="standings-page__loading">
-                <RefreshCw size={28} className="standings-page__spin" />
+                <RefreshCw size={28} className="standings-page__spin" aria-hidden="true" />
                 <p>Cargando posiciones...</p>
               </div>
             ) : (
@@ -821,7 +781,7 @@ export const StandingsPage: React.FC = () => {
       {/* VISTA: SALÓN DE CAMPEONES (SPEC-024) */}
       {mainTab === 'champions' && <ChampionsHall />}
 
-      {/* VISTA 2: PREMIOS Y GALARDONES */}
+      {/* VISTA 2: PREMIOS Y GALARDONES (Arena Expresivo, mismo markup que AwardsPage) */}
       {mainTab === 'awards' && (
         <div className="standings-page__awards-container">
           {/* Acceso destacado al Salón de Campeones (SPEC-024) */}
@@ -829,12 +789,12 @@ export const StandingsPage: React.FC = () => {
 
           {loadingAwards ? (
             <div className="awards-page__loading">
-              <RefreshCw size={28} className="standings-page__spin" />
+              <RefreshCw size={28} className="standings-page__spin" aria-hidden="true" />
               <p>Cargando reconocimientos de la jornada...</p>
             </div>
           ) : awards.length === 0 ? (
             <div className="awards-page__empty">
-              <Trophy size={48} className="awards-page__empty-icon" />
+              <Trophy size={48} className="awards-page__empty-icon" aria-hidden="true" />
               <h3>Aún no hay galardones asignados</h3>
               <p>
                 Los reconocimientos y premios se calculan automáticamente al finalizar y calificar
@@ -843,74 +803,9 @@ export const StandingsPage: React.FC = () => {
             </div>
           ) : (
             <div className="awards-page__grid">
-              {awards.map((award) => {
-                const meta = AWARD_META[award.awardType] || {
-                  title: award.awardType,
-                  icon: <Trophy size={28} />,
-                  badgeClass: 'awards-card__badge--gold',
-                  cardClass: '',
-                };
-
-                return (
-                  <div key={award.id} className={`awards-card ${meta.cardClass}`}>
-                    <div className="awards-card__header">
-                      <div className="awards-card__icon-wrapper">{meta.icon}</div>
-                      <span className={`awards-card__badge ${meta.badgeClass}`}>
-                        {award.awardValue1} {award.awardValue2 ? `(${award.awardValue2})` : ''}
-                      </span>
-                    </div>
-
-                    <div className="awards-card__content">
-                      <span className="awards-card__category">{meta.title}</span>
-                      <div className="awards-card__winner">
-                        {award.awardType === 'PARTIDO_DIFICIL' ? (
-                          <span className="awards-card__winner-alias">{award.awardValue1}</span>
-                        ) : (
-                          <>
-                            <UserAvatar
-                              src={award.avatarUrl}
-                              alt={award.memberAlias}
-                              size="sm"
-                            />
-                            <div className="awards-card__winner-info">
-                              <span className="awards-card__winner-alias">{award.memberAlias}</span>
-                              {award.displayName && award.displayName !== award.memberAlias && (
-                                <span className="awards-card__winner-sub">{award.displayName}</span>
-                              )}
-                            </div>
-                          </>
-                        )}
-                      </div>
-                      <div className="awards-card__notes">
-                        <span className="awards-card__notes-label">Detalle</span>
-                        {award.matchDetails && award.matchDetails.length > 0 ? (
-                          <div className="awards-card__triggers">
-                            {award.notes && (
-                              <span className="awards-card__trigger-summary">
-                                {award.notes.split('. Partidos:')[0]}
-                              </span>
-                            )}
-                            {award.matchDetails.map((det, idx) => (
-                              <div key={idx} className="awards-card__trigger-row">
-                                <div className="awards-card__trigger-top">
-                                  <span className="awards-card__trigger-match">{det.teamsAbbr || det.matchTitle}</span>
-                                  <span className="awards-card__trigger-score">{det.score}</span>
-                                  <span className="awards-card__trigger-pick">Pronóstico: {det.pickAbbr}</span>
-                                </div>
-                                {det.contextText && (
-                                  <span className="awards-card__trigger-context">{det.contextText}</span>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <span>{award.notes}</span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+              {awards.map((award) => (
+                <AwardCard key={award.id} award={award} />
+              ))}
             </div>
           )}
         </div>
@@ -918,28 +813,18 @@ export const StandingsPage: React.FC = () => {
 
       {/* VISTA 3: RETOS Y APUESTAS SOCIALES (SPEC-022) */}
       {mainTab === 'challenges' && (
-        <div className="standings-page__challenges-container" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
+        <div className="standings-page__challenges-container">
           {/* Si el usuario tiene invitaciones pendientes en esta jornada, destacarlas */}
           {userPendingChallenges.length > 0 && (
-            <section style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
-              <h2
-                style={{
-                  fontSize: '1.1rem',
-                  fontWeight: 700,
-                  color: 'var(--color-accent)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  margin: 0,
-                }}
-              >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <Mail size={16} />
+            <section className="standings-page__section">
+              <h2 className="standings-page__section-title">
+                <span className="standings-page__section-label">
+                  <Mail size={16} aria-hidden="true" />
                   <span>Mis Invitaciones Pendientes</span>
                 </span>
                 <span className="standings-page__tab-badge">{userPendingChallenges.length}</span>
               </h2>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
+              <div className="challenges-grid">
                 {userPendingChallenges.map((c) => (
                   <ChallengeCard
                     key={c.id}
@@ -954,72 +839,45 @@ export const StandingsPage: React.FC = () => {
           )}
 
           {/* Muro público de Retos de la Jornada */}
-          <section style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-              <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Swords size={20} />
+          <section className="standings-page__section">
+            <div className="standings-page__section-header">
+              <h2 className="standings-page__section-title">
+                <Swords size={20} aria-hidden="true" />
                 <span>Retos de la Jornada {currentWeek?.name ? `(${currentWeek.name})` : ''}</span>
               </h2>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+              <span className="standings-page__section-meta">
                 {weekChallenges.length} reto{weekChallenges.length !== 1 ? 's' : ''} registrado{weekChallenges.length !== 1 ? 's' : ''}
               </span>
             </div>
 
             {loadingChallenges ? (
-              <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-secondary)' }}>
-                <RefreshCw size={24} className="standings-page__spin" style={{ margin: '0 auto 8px' }} />
+              <div className="standings-page__loading">
+                <RefreshCw size={24} className="standings-page__spin" aria-hidden="true" />
                 <p>Cargando retos de la jornada...</p>
               </div>
             ) : weekChallenges.length === 0 ? (
-              <div
-                style={{
-                  padding: '48px 24px',
-                  textAlign: 'center',
-                  background: 'var(--bg-card)',
-                  borderRadius: 'var(--radius-lg)',
-                  border: '1px dashed var(--border-medium)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: '12px',
-                }}
-              >
-                <div
-                  style={{
-                    width: '52px',
-                    height: '52px',
-                    borderRadius: '50%',
-                    background: 'rgba(234, 179, 8, 0.15)',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#eab308',
-                  }}
-                >
-                  <Swords size={26} />
-                </div>
-                <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-main)' }}>
+              <div className="standings-page__empty">
+                <h3 className="standings-page__empty-title">
                   Aún no hay retos lanzados para esta jornada
                 </h3>
-                <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-secondary)', maxWidth: '440px', lineHeight: 1.5 }}>
+                <p className="standings-page__empty-text">
                   {isWeekLocked
                     ? 'Esta jornada ya se encuentra cerrada o concluida. Los retos solo pueden lanzarse antes del inicio del primer partido.'
-                    : '¡Ponte a prueba con tus compañeros! Reta a quién saca más puntos, el marcador exacto del clásico o quién resiste más en muerte súbita.'}
+                    : 'Ponte a prueba con tus compañeros: reta a quién saca más puntos, el marcador exacto del clásico o quién resiste más en muerte súbita.'}
                 </p>
                 {!isWeekLocked && selectedWeekId && (
                   <button
                     type="button"
-                    className="challenge-btn challenge-btn--primary"
+                    className="btn btn--primary"
                     onClick={() => setIsCreateModalOpen(true)}
-                    style={{ marginTop: '8px' }}
                   >
-                    <Swords size={16} />
-                    <span>¡Lanzar Reto Ahora!</span>
+                    <Swords size={16} aria-hidden="true" />
+                    <span>Lanzar Reto Ahora</span>
                   </button>
                 )}
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
+              <div className="challenges-grid">
                 {weekChallenges.map((c) => (
                   <ChallengeCard
                     key={c.id}

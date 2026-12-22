@@ -1,6 +1,7 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Trophy, ChevronDown, Check, Plus, UserPlus, CalendarPlus, Archive } from 'lucide-react';
+import { Menu, Select } from 'glisse';
+import { Plus, UserPlus, CalendarPlus } from 'lucide-react';
 import type { RootState } from '../../store';
 import { setActiveQuinielaId } from '../../store/quinielaSlice';
 import { useGetQuinielasQuery } from '../../services/api';
@@ -11,14 +12,20 @@ import './QuinielaSelector.css';
 interface QuinielaSelectorProps {
   onCreateClick: () => void;
   onJoinClick: () => void;
+  /** Versión compacta (MobileTopPill): sin insignia de liga/temporada. */
+  compact?: boolean;
 }
+
+const quinielaLabel = (q: Quiniela): string => {
+  const base = q.seasonName ? `${q.name} · ${q.seasonName}` : q.name;
+  return q.isArchived ? `[Histórica] ${base}` : base;
+};
 
 export const QuinielaSelector: React.FC<QuinielaSelectorProps> = ({
   onCreateClick,
   onJoinClick,
+  compact = false,
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
   const dispatch = useDispatch();
 
   const activeQuinielaId = useSelector(
@@ -39,26 +46,7 @@ export const QuinielaSelector: React.FC<QuinielaSelectorProps> = ({
     }
   }, [quinielas, currentQuinielas, activeQuinielaId, dispatch]);
 
-  // Cerrar dropdown al hacer clic fuera
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
   const activeQuiniela = quinielas.find((q) => q.id === activeQuinielaId);
-
-  const handleSelect = (id: number) => {
-    dispatch(setActiveQuinielaId(id));
-    setIsOpen(false);
-  };
 
   const canStartNextSeason =
     !!activeQuiniela &&
@@ -72,130 +60,62 @@ export const QuinielaSelector: React.FC<QuinielaSelectorProps> = ({
     setNextSeasonTarget(null);
   };
 
-  const renderItem = (q: Quiniela) => {
-    const isActive = q.id === activeQuinielaId;
-    return (
-      <li
-        key={q.id}
-        className={`quiniela-selector__item ${
-          isActive ? 'quiniela-selector__item--active' : ''
-        } ${q.isArchived ? 'quiniela-selector__item--archived' : ''}`}
-        onClick={() => handleSelect(q.id)}
-        role="option"
-        aria-selected={isActive}
-      >
-        <div className="quiniela-selector__item-info">
-          <span className="quiniela-selector__item-title">
-            {q.name}
-            {q.seasonName && (
-              <span className="quiniela-selector__season-tag">{q.seasonName}</span>
-            )}
-          </span>
-          <span className="quiniela-selector__item-subtitle">
-            {q.leagueName} • {q.membersCount} miembros • Rol: {q.userRole}
-          </span>
-        </div>
-        {isActive && <Check size={16} />}
-      </li>
-    );
-  };
+  const selectItems =
+    quinielas.length === 0
+      ? [
+          {
+            value: '',
+            label: isLoading ? 'Cargando...' : 'No estás en ninguna quiniela',
+            disabled: true,
+          },
+        ]
+      : [
+          ...(activeQuiniela ? [] : [{ value: '', label: 'Selecciona Quiniela', disabled: true }]),
+          ...currentQuinielas.map((q) => ({ value: String(q.id), label: quinielaLabel(q) })),
+          ...archivedQuinielas.map((q) => ({ value: String(q.id), label: quinielaLabel(q) })),
+        ];
+
+  const menuItems = [
+    ...(canStartNextSeason && activeQuiniela
+      ? [
+          {
+            label: 'Nueva temporada',
+            icon: <CalendarPlus size={16} />,
+            onSelect: () => setNextSeasonTarget(activeQuiniela),
+          },
+        ]
+      : []),
+    { label: 'Crear nueva quiniela', icon: <Plus size={16} />, onSelect: onCreateClick },
+    { label: 'Unirse con código', icon: <UserPlus size={16} />, onSelect: onJoinClick },
+  ];
+
+  const badgeText = activeQuiniela
+    ? activeQuiniela.seasonName
+      ? `${activeQuiniela.leagueCode} • ${activeQuiniela.seasonName}`
+      : activeQuiniela.leagueCode
+    : null;
 
   return (
-    <div className="quiniela-selector" ref={dropdownRef}>
-      <button
-        type="button"
-        className="quiniela-selector__trigger"
-        onClick={() => setIsOpen(!isOpen)}
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-      >
-        <Trophy className="quiniela-selector__icon" size={18} />
-        <span className="quiniela-selector__name">
-          {isLoading
-            ? 'Cargando...'
-            : activeQuiniela?.name || 'Selecciona Quiniela'}
-        </span>
-        {activeQuiniela && (
-          <span className="quiniela-selector__badge">
-            {activeQuiniela.seasonName
-              ? `${activeQuiniela.leagueCode} • ${activeQuiniela.seasonName}`
-              : activeQuiniela.leagueCode}
-          </span>
-        )}
-        <ChevronDown
-          className={`quiniela-selector__chevron ${
-            isOpen ? 'quiniela-selector__chevron--open' : ''
-          }`}
-          size={16}
+    <div className={`quiniela-selector${compact ? ' quiniela-selector--compact' : ''}`}>
+      <div className="quiniela-selector__row">
+        <Select
+          className="quiniela-selector__select"
+          aria-label="Quiniela activa"
+          items={selectItems}
+          value={activeQuiniela ? String(activeQuiniela.id) : ''}
+          onValueChange={(id) => {
+            if (id) dispatch(setActiveQuinielaId(Number(id)));
+          }}
         />
-      </button>
+        <Menu
+          aria-label="Acciones de quiniela"
+          icon={<Plus size={15} />}
+          align="end"
+          items={menuItems}
+        />
+      </div>
 
-      {isOpen && (
-        <div className="quiniela-selector__dropdown" role="listbox">
-          <ul className="quiniela-selector__list">
-            {quinielas.length === 0 ? (
-              <li className="quiniela-selector__item" style={{ cursor: 'default' }}>
-                <span className="quiniela-selector__item-subtitle">
-                  No estás en ninguna quiniela
-                </span>
-              </li>
-            ) : (
-              <>
-                {currentQuinielas.map(renderItem)}
-                {archivedQuinielas.length > 0 && (
-                  <>
-                    <li className="quiniela-selector__group-label" role="presentation">
-                      <Archive size={12} />
-                      Históricas
-                    </li>
-                    {archivedQuinielas.map(renderItem)}
-                  </>
-                )}
-              </>
-            )}
-          </ul>
-
-          <div className="quiniela-selector__divider" />
-
-          <div className="quiniela-selector__actions">
-            {canStartNextSeason && activeQuiniela && (
-              <button
-                type="button"
-                className="quiniela-selector__action-btn"
-                onClick={() => {
-                  setIsOpen(false);
-                  setNextSeasonTarget(activeQuiniela);
-                }}
-              >
-                <CalendarPlus size={16} />
-                Nueva temporada
-              </button>
-            )}
-            <button
-              type="button"
-              className="quiniela-selector__action-btn"
-              onClick={() => {
-                setIsOpen(false);
-                onCreateClick();
-              }}
-            >
-              <Plus size={16} />
-              Crear nueva quiniela
-            </button>
-            <button
-              type="button"
-              className="quiniela-selector__action-btn"
-              onClick={() => {
-                setIsOpen(false);
-                onJoinClick();
-              }}
-            >
-              <UserPlus size={16} />
-              Unirse con código
-            </button>
-          </div>
-        </div>
-      )}
+      {!compact && badgeText && <span className="quiniela-selector__badge">{badgeText}</span>}
 
       {nextSeasonTarget && (
         <NextSeasonDialog

@@ -1,352 +1,84 @@
-/* Header Styles - Mobile First & Desktop */
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background-color: rgba(22, 27, 34, 0.95);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border-subtle);
-  width: 100%;
-  padding-top: var(--safe-area-top, env(safe-area-inset-top, 0px));
+/* Header — SPEC-034. MobileTopPill (autenticado, < 768px) y barra simple para invitados. */
+
+.header__wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.header__main {
-  height: var(--header-height);
+.header__wordmark:hover {
+  color: var(--ink-primary);
+  text-decoration: none;
+}
+
+.header__wordmark-slash {
+  margin-left: 2px;
+  color: var(--ink-turf);
+}
+
+/* ── Invitado ───────────────────────────────────────────────────────────── */
+.header--guest {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 var(--space-lg);
-  max-width: var(--max-content-width, 1400px);
-  margin: 0 auto;
-  width: 100%;
-  gap: var(--space-md);
-}
-
-.header__left {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  flex-shrink: 0;
-}
-
-.header__logo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-  flex-shrink: 0;
-}
-
-.header__logo-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  color: var(--color-primary);
-}
-
-.header__logo-text {
-  font-family: var(--font-family-heading);
-  font-weight: 800;
-  font-size: 1.25rem;
-  letter-spacing: -0.02em;
-  color: var(--text-main);
-}
-
-.header__selector-wrapper {
-  display: block;
-  flex-shrink: 0;
-}
-
-/* Center Nav */
-.header__nav {
-  display: flex;
-  align-items: center;
-  justify-content: safe center;
-  gap: 6px;
-  flex: 1;
-  min-width: 0;
-  position: relative;
-  overflow-x: auto;
-  scrollbar-width: none;
-  isolation: isolate;
-}
-
-.header__nav::-webkit-scrollbar {
-  display: none;
-}
-
-.header__nav-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  text-decoration: none;
-  transition: all var(--transition-fast);
-  border: 1px solid transparent;
-  white-space: nowrap;
-}
-
-.header__nav-link:hover {
-  color: var(--text-main);
-  background-color: var(--bg-surface);
-  text-decoration: none;
-}
-
-.header__nav-link--active {
-  color: var(--color-primary);
-  background-color: rgba(16, 185, 129, 0.12);
-  border-color: rgba(16, 185, 129, 0.25);
-}
-
-.header__nav-link--admin {
-  color: #a78bfa;
-  background-color: rgba(167, 139, 250, 0.08);
-  border-color: rgba(167, 139, 250, 0.2);
-}
-
-.header__nav-link--admin:hover {
-  color: #c4b5fd;
-  background-color: rgba(167, 139, 250, 0.15);
-  border-color: rgba(167, 139, 250, 0.35);
-}
-
-.header__nav-link--admin.header__nav-link--active {
-  color: #c4b5fd;
-  background-color: rgba(167, 139, 250, 0.22);
-  border-color: rgba(167, 139, 250, 0.45);
-}
-
-.header__right {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  flex-shrink: 0;
-  justify-content: flex-end;
-}
-
-.header__actions-desktop {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.header__quick-action-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-
-.header__user-menu {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 8px 4px 6px;
-  background-color: var(--bg-elevated);
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border-subtle);
-}
-
-.header__user-avatar-link,
-.header__user-name-link {
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-}
-
-.header__user-avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-full);
-  background: linear-gradient(135deg, var(--color-primary), #047857);
-  color: #ffffff;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  overflow: hidden;
-  position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.header__user-avatar-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: var(--radius-full);
-}
-
-.header__user-avatar-initial {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-}
-
-.header__user-name {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--text-main);
-  max-width: 140px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.header__logout-btn {
-  color: var(--text-secondary);
-  padding: 4px;
-  border-radius: var(--radius-full);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color var(--transition-fast), background-color var(--transition-fast);
-}
-
-.header__logout-btn:hover {
-  color: var(--color-danger);
-  background-color: rgba(239, 68, 68, 0.15);
+  gap: var(--space-3);
+  min-height: var(--topbar-height);
+  padding: var(--space-2) var(--space-4);
+  padding-top: calc(var(--space-2) + var(--safe-top));
+  background-color: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .header__auth-links {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
-/* Escritorio: solo iconos en Crear, Unirse y Migración; sin nombre de usuario ni etiqueta liga/temporada */
-@media (min-width: 769px) {
-  .header__quick-action-btn span,
-  .header__nav-link--admin span {
-    display: none;
-  }
-
-  .header__user-name-link {
-    display: none;
-  }
-
-  .header .quiniela-selector__trigger .quiniela-selector__badge {
-    display: none;
-  }
+/* ── MobileTopPill ──────────────────────────────────────────────────────── */
+.header--mobile-pill {
+  display: none;
 }
 
-/* Tablet / Intermediate Laptop Screen Adjustments */
-@media (max-width: 1360px) and (min-width: 769px) {
-  .header__main {
-    padding: 0 var(--space-md);
-    gap: var(--space-sm);
-  }
-
-  .header__quick-action-btn {
-    padding: 6px 10px;
-  }
-
-  .header__nav {
-    gap: 4px;
-  }
-
-  .header__nav-link {
-    padding: 6px 8px;
-    font-size: 0.75rem;
-  }
-
-  .header__user-name {
-    max-width: 100px;
-  }
+.mobile-top-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
 }
 
-/* Laptop pequeña: se ocultan logo y iconos de los enlaces con texto (Migración conserva su icono) */
-@media (max-width: 1220px) and (min-width: 769px) {
-  .header__logo-text {
-    display: none;
-  }
-
-  .header__nav-link:not(.header__nav-link--admin) > svg {
-    display: none;
-  }
-
-  .header .quiniela-selector__name {
-    max-width: 120px;
-  }
+.mobile-top-pill__selector {
+  flex: 1;
+  min-width: 0;
 }
 
-/* Laptop muy estrecha: Crear y Unirse quedan en el desplegable del selector de quiniela */
-@media (max-width: 1000px) and (min-width: 769px) {
-  .header__actions-desktop {
-    display: none;
+@media (max-width: 767px) {
+  .header--mobile-pill {
+    position: sticky;
+    top: calc(var(--safe-top) + var(--space-2));
+    z-index: var(--z-topbar);
+    display: block;
+    margin: var(--space-2) var(--space-3) 0;
   }
 
-  .header .quiniela-selector__name {
-    max-width: 80px;
+  .header--guest {
+    padding-inline: var(--space-3);
   }
 
-  .header__nav {
-    gap: 2px;
-  }
-
-  .header__nav-link {
-    padding: 6px 5px;
-  }
-}
-
-@media (max-width: 768px) {
-  .header__main {
-    height: 54px;
-    padding: 0 12px;
-    gap: 8px;
-  }
-
-  .header__left {
-    gap: 8px;
-    flex: 1;
-    min-width: 0;
-  }
-
-  .header__logo-text {
-    font-size: 1.0625rem;
-  }
-
-  .header__selector-wrapper {
-    flex: 1;
-    min-width: 0;
-    max-width: 165px;
-  }
-
-  .header__nav {
-    display: none;
-  }
-
-  .header__actions-desktop {
-    display: none;
-  }
-
-  .header__user-menu {
-    padding: 2px;
-    background-color: transparent;
-    border: none;
-    gap: 4px;
-  }
-
-  .header__user-name {
-    display: none;
-  }
-
-  .header__user-avatar {
-    width: 30px;
-    height: 30px;
-    font-size: 0.8125rem;
+  .header--guest .btn {
+    min-height: 44px;
   }
 }

@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { Glass } from 'glisse';
+import { Bell, Check, Send } from 'lucide-react';
 import { usePushNotifications } from '../../hooks/usePushNotifications';
 import './PushNotificationPrompt.css';
 
@@ -56,34 +58,47 @@ export const PushNotificationPrompt: React.FC<PushNotificationPromptProps> = ({ 
   // Modo Inline (e.g. configuraciones)
   if (inline) {
     return (
-      <div className="push-prompt-inline card">
-        <div className="push-prompt-header">
-          <div className="push-icon-circle">🔔</div>
+      <div className="push-prompt-inline broadcast-card">
+        <div className="push-prompt-inline__header">
+          <Bell size={20} className="push-prompt-inline__icon" aria-hidden="true" />
           <div>
-            <h3 className="push-prompt-title">Notificaciones Web Push</h3>
-            <p className="push-prompt-subtitle">
+            <h3 className="push-prompt-inline__title">Notificaciones Web Push</h3>
+            <p className="push-prompt-inline__subtitle">
               Recibe avisos inmediatos en tu dispositivo cuando termine cada partido y se califiquen tus picks.
             </p>
           </div>
         </div>
 
-        {error && <div className="push-error-banner">{error}</div>}
+        {error && <div className="alert alert--error" role="alert">{error}</div>}
 
-        <div className="push-actions-row">
+        <div className="push-prompt-inline__actions">
           {isSubscribed ? (
             <>
-              <span className="badge badge-success">✓ Notificaciones activadas</span>
+              <span className="badge badge--primary">
+                <Check size={12} aria-hidden="true" />
+                Notificaciones activadas
+              </span>
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className="btn btn--secondary btn--sm"
                 onClick={handleSendTest}
                 disabled={isLoading}
               >
-                {testSent ? '✓ ¡Notificación enviada!' : 'Probar notificación 🚀'}
+                {testSent ? (
+                  <>
+                    <Check size={14} aria-hidden="true" />
+                    ¡Notificación enviada!
+                  </>
+                ) : (
+                  <>
+                    <Send size={14} aria-hidden="true" />
+                    Probar notificación
+                  </>
+                )}
               </button>
               <button
                 type="button"
-                className="btn btn-ghost btn-sm text-danger"
+                className="btn btn--ghost btn--sm push-prompt-inline__disable"
                 onClick={unsubscribe}
                 disabled={isLoading}
               >
@@ -93,7 +108,7 @@ export const PushNotificationPrompt: React.FC<PushNotificationPromptProps> = ({ 
           ) : (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn--primary"
               onClick={handleSubscribe}
               disabled={isLoading || permission === 'denied'}
             >
@@ -105,37 +120,35 @@ export const PushNotificationPrompt: React.FC<PushNotificationPromptProps> = ({ 
     );
   }
 
-  // Modo Banner Flotante / Banner superior
+  // Modo Banner (superior)
   return (
     <aside className="push-prompt-banner" aria-label="Notificaciones Push">
-      <div className="push-prompt-content">
-        <div className="push-icon-circle pulse">🔔</div>
-        <div className="push-text-block">
-          <strong className="push-title">¡No te pierdas los marcadores en vivo!</strong>
-          <span className="push-desc">
-            Activa las notificaciones Web Push y recibe al instante en tu iPhone, Android o PC si acertaste o fallaste tu pick con el marcador oficial.
-          </span>
-          {error && <span className="push-error-text">{error}</span>}
+      <Glass variant="regular" className="push-prompt-banner__glass">
+        <div className="push-prompt-banner__content">
+          <Bell size={20} className="push-prompt-banner__icon" aria-hidden="true" />
+          <div className="push-prompt-banner__text">
+            <strong className="push-prompt-banner__title">¡No te pierdas los marcadores en vivo!</strong>
+            <span className="push-prompt-banner__desc">
+              Activa las notificaciones Web Push y recibe al instante en tu iPhone, Android o PC si acertaste o fallaste tu pick con el marcador oficial.
+            </span>
+            {error && <span className="push-prompt-banner__error">{error}</span>}
+          </div>
         </div>
-      </div>
 
-      <div className="push-button-group">
-        <button
-          type="button"
-          className="btn btn-primary btn-sm push-btn-activate"
-          onClick={handleSubscribe}
-          disabled={isLoading}
-        >
-          {isLoading ? 'Activando...' : 'Activar en 1 clic'}
-        </button>
-        <button
-          type="button"
-          className="btn btn-ghost btn-sm push-btn-dismiss"
-          onClick={handleDismiss}
-        >
-          Más tarde
-        </button>
-      </div>
+        <div className="push-prompt-banner__actions">
+          <button
+            type="button"
+            className="btn btn--primary push-prompt-banner__activate"
+            onClick={handleSubscribe}
+            disabled={isLoading}
+          >
+            {isLoading ? 'Activando...' : 'Activar en 1 clic'}
+          </button>
+          <button type="button" className="btn btn--ghost" onClick={handleDismiss}>
+            Más tarde
+          </button>
+        </div>
+      </Glass>
     </aside>
   );
 };

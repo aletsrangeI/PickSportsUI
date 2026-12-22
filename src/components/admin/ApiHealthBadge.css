@@ -1,64 +1,89 @@
+/* ==========================================================================
+   ApiHealthBadge.css — ESPN Telemetry Health (SPEC-034 · ui-broadcast)
+   Vanilla CSS + BEM · 100% tokens.css · ZERO hex · ZERO emojis
+   ========================================================================== */
+
 .api-health-badge {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 2px;
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  font-size: 0.75rem;
-  border: 1px solid transparent;
-  transition: all var(--transition-fast);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
 }
 
 .api-health-badge--green {
-  background: rgba(16, 185, 129, 0.08);
-  border-color: rgba(16, 185, 129, 0.2);
+  background: var(--accent-turf-tint);
+  border-color: var(--accent-turf);
 }
 
 .api-health-badge--yellow {
-  background: rgba(245, 158, 11, 0.08);
-  border-color: rgba(245, 158, 11, 0.2);
+  background: var(--arena-gold-tint);
+  border-color: var(--arena-gold);
 }
 
 .api-health-badge--red {
-  background: rgba(239, 68, 68, 0.08);
-  border-color: rgba(239, 68, 68, 0.2);
+  background: var(--status-loss-tint);
+  border-color: var(--status-loss);
 }
 
 .api-health-badge--loading {
   background: var(--bg-surface);
-  color: var(--text-muted);
+  color: var(--ink-muted);
   border-color: var(--border-subtle);
 }
 
 .api-health-badge__indicator {
-  font-weight: 600;
-  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-primary);
 }
 
 .api-health-badge__latency {
-  font-weight: 400;
-  color: var(--text-muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
 }
 
 .api-health-badge__time {
-  font-size: 0.6875rem;
-  color: var(--text-muted);
+  font-size: var(--text-micro);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .api-health-badge__contingency {
-  margin-top: 4px;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-radius: var(--radius-sm);
-  padding: 3px 8px;
+  margin-top: var(--space-1);
+  min-height: 36px;
+  padding: 4px var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-loss);
+  background: var(--status-loss-tint);
+  border: 1px solid var(--status-loss);
+  border-radius: var(--radius-control);
   cursor: pointer;
-  transition: background var(--transition-fast);
 }
 
 .api-health-badge__contingency:hover {
-  background: rgba(239, 68, 68, 0.18);
+  background: var(--status-loss);
+  color: var(--ink-on-loss);
+}
+
+.status-dot--warning {
+  background-color: var(--ink-warning);
+}
+
+.status-dot--loss {
+  background-color: var(--status-loss);
 }

@@ -1,11 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
-import { Download, Loader2, Share2 } from 'lucide-react';
+import { Award, Download, Loader2, Share2 } from 'lucide-react';
 import { UserAvatar } from '../../components/common/UserAvatar';
 import type { WrappedFinalCardDto } from '../../types';
 import './WrappedShareCard.css';
 
-/** Tamano base 9:16; con pixelRatio 3 la exportacion es exactamente 1080x1920. */
+/** Tamaño base 9:16; con pixelRatio 3 la exportación es exactamente 1080x1920. */
 const CARD_WIDTH = 360;
 const CARD_HEIGHT = 640;
 const EXPORT_PIXEL_RATIO = 3;
@@ -17,27 +17,31 @@ interface WrappedCardCanvasProps {
   ref?: React.Ref<HTMLDivElement>;
 }
 
-/** Tarjeta visual (nodo que se exporta a PNG). */
+/** Tarjeta visual 100% sólida opaca (nodo exportable a PNG con html-to-image). */
 export const WrappedCardCanvas: React.FC<WrappedCardCanvasProps> = ({ card, ref }) => {
-  const theme = HEX_RE.test(card.themeColor) ? card.themeColor : '#10b981';
+  const customTheme = HEX_RE.test(card.themeColor) ? card.themeColor : undefined;
 
   return (
     <div
       ref={ref}
-      className="wrapped-card"
+      data-theme="dark"
+      className="wrapped-card export-opaque-surface"
       style={
         {
-          '--wrapped-theme': theme,
+          ...(customTheme ? { '--wrapped-theme': customTheme } : {}),
           width: CARD_WIDTH,
           height: CARD_HEIGHT,
         } as React.CSSProperties
       }
     >
-      <div className="wrapped-card__glow wrapped-card__glow--top" aria-hidden="true" />
-      <div className="wrapped-card__glow wrapped-card__glow--bottom" aria-hidden="true" />
-
-      <header className="wrapped-card__header">
-        <span className="wrapped-card__brand">PickSports Wrapped</span>
+      <header className="wrapped-card__header arena-banner">
+        <Award
+          size={72}
+          strokeWidth={1.5}
+          className="arena-banner__watermark"
+          aria-hidden="true"
+        />
+        <span className="wrapped-card__brand mono">PICKSPORTS // WRAPPED</span>
         <span className="wrapped-card__season">{card.seasonName}</span>
       </header>
 
@@ -47,28 +51,30 @@ export const WrappedCardCanvas: React.FC<WrappedCardCanvasProps> = ({ card, ref 
         </div>
         <h3 className="wrapped-card__name">{card.displayName}</h3>
         <p className="wrapped-card__position">
-          <span className="wrapped-card__position-number">#{card.finalPosition}</span>
-          <span className="wrapped-card__position-total">de {card.totalMembers}</span>
+          <span className="wrapped-card__position-number mono tabular-nums">
+            #{card.finalPosition}
+          </span>
+          <span className="wrapped-card__position-total mono">
+            de {card.totalMembers}
+          </span>
         </p>
       </div>
 
       <div className="wrapped-card__archetype">
-        <span className="wrapped-card__archetype-emoji" aria-hidden="true">
-          {card.archetypeEmoji}
-        </span>
+        <Award size={16} strokeWidth={1.75} aria-hidden="true" />
         <span className="wrapped-card__archetype-title">{card.archetypeTitle}</span>
       </div>
 
       <ul className="wrapped-card__stats">
         {card.stats.slice(0, 4).map((stat) => (
           <li key={stat.label} className="wrapped-card__stat">
-            <span className="wrapped-card__stat-value">{stat.value}</span>
-            <span className="wrapped-card__stat-label">{stat.label}</span>
+            <span className="wrapped-card__stat-value mono tabular-nums">{stat.value}</span>
+            <span className="wrapped-card__stat-label mono">{stat.label}</span>
           </li>
         ))}
       </ul>
 
-      <footer className="wrapped-card__footer">picksports.app</footer>
+      <footer className="wrapped-card__footer mono">picksports.app</footer>
     </div>
   );
 };
@@ -78,12 +84,13 @@ interface WrappedShareCardProps {
 }
 
 async function renderCardBlob(node: HTMLElement): Promise<Blob> {
+  const computedBg = getComputedStyle(node).backgroundColor;
   const options = {
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
     pixelRatio: EXPORT_PIXEL_RATIO,
     cacheBust: true,
-    // Quita la animacion de entrada para capturar el estado final.
+    backgroundColor: computedBg || undefined,
     style: { animation: 'none', transform: 'none' },
   };
 
@@ -91,7 +98,7 @@ async function renderCardBlob(node: HTMLElement): Promise<Blob> {
   try {
     dataUrl = await toPng(node, options);
   } catch {
-    // Reintento sin imagenes remotas (avatares sin CORS) para no bloquear la exportacion.
+    // Reintento sin imágenes remotas (avatares sin CORS) para no bloquear la exportación.
     dataUrl = await toPng(node, {
       ...options,
       filter: (el) => !(el instanceof HTMLImageElement),
@@ -170,21 +177,29 @@ export const WrappedShareCard: React.FC<WrappedShareCardProps> = ({ card }) => {
       <div className="wrapped-share__actions" data-no-tap>
         <button
           type="button"
-          className="wrapped-share__btn wrapped-share__btn--primary"
+          className="btn btn--primary wrapped-share__btn"
           onClick={handleShare}
           disabled={busy !== null}
         >
-          {busy === 'share' ? <Loader2 size={18} className="wrapped-share__spin" /> : <Share2 size={18} />}
+          {busy === 'share' ? (
+            <Loader2 size={18} strokeWidth={1.75} className="wrapped-share__spin" aria-hidden="true" />
+          ) : (
+            <Share2 size={18} strokeWidth={1.75} aria-hidden="true" />
+          )}
           Compartir Tarjeta
         </button>
         <button
           type="button"
-          className="wrapped-share__btn wrapped-share__btn--ghost"
+          className="btn btn--secondary btn--icon wrapped-share__download"
           onClick={handleDownload}
           disabled={busy !== null}
           aria-label="Descargar imagen"
         >
-          {busy === 'download' ? <Loader2 size={18} className="wrapped-share__spin" /> : <Download size={18} />}
+          {busy === 'download' ? (
+            <Loader2 size={18} strokeWidth={1.75} className="wrapped-share__spin" aria-hidden="true" />
+          ) : (
+            <Download size={18} strokeWidth={1.75} aria-hidden="true" />
+          )}
         </button>
       </div>
 

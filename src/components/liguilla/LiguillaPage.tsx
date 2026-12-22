@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { Trophy, Shield, Ticket, Lock, Clock, Eye, AlertCircle } from 'lucide-react';
+import { SegmentedControl } from 'glisse';
+import { Ticket, Lock, Clock, Eye, AlertCircle } from 'lucide-react';
 import type { RootState } from '../../store';
 import {
   useGetLiguillaOverviewQuery,
@@ -21,6 +22,7 @@ import { isLolFormat } from './lolBracketLogic';
 import { useLolBracket } from './useLolBracket';
 import { LolBracketPicker } from './LolBracketPicker';
 import { UserAvatar } from '../common/UserAvatar';
+import { usePageTelemetry } from '../layout/PageTelemetryContext';
 import './LiguillaPage.css';
 
 const FMF_FORMAT_CODE = 'FMF_LIGUILLA';
@@ -188,6 +190,35 @@ export const LiguillaPage: React.FC = () => {
     }
   };
 
+  // Los tabs de la página viven en TopTelemetryBar; se memoizan porque PageTelemetryContext
+  // los usa como dependencia del registro de telemetría.
+  const liguillaTabsControl = useMemo(
+    () => (
+      <SegmentedControl
+        size="md"
+        aria-label="Vistas de Pick'em"
+        items={[
+          { value: 'bracket', label: 'Mi Bracket' },
+          { value: 'standings', label: "Tabla Pick'em" },
+        ]}
+        value={activeTab}
+        onValueChange={(value) => setActiveTab(value as 'bracket' | 'standings')}
+      />
+    ),
+    [activeTab]
+  );
+
+  usePageTelemetry({
+    title: isLiguillaText ? "Pick'em Liguilla" : "Pick'em Playoffs",
+    subtitle: activeQuiniela?.name,
+    statusBadge: userBracket
+      ? { label: 'CONFIRMADO', tone: 'open' }
+      : { label: 'ARENA PLAYOFFS', tone: 'arena' },
+    controls: liguillaTabsControl,
+    hideRightRail: true,
+    mode: 'arena',
+  });
+
   if (loadingOverview) {
     return (
       <div className="liguilla-loading-state">
@@ -204,9 +235,9 @@ export const LiguillaPage: React.FC = () => {
       {/* Banner de Admin Preview / Simulación */}
       {/* El botón de simulación solo existe en desarrollo; no se incluye en el build de producción. */}
       {import.meta.env.DEV && isAdmin && (
-        <div className="liguilla-admin-banner" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Eye size={18} />
+        <div className="liguilla-admin-banner" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <Eye size={18} aria-hidden="true" />
             <span>
               <strong>Panel Admin:</strong> {isAdminPreview ? 'El torneo va en torneo regular.' : 'Modo de prueba activo.'} {isGeneric
                 ? 'Puedes sembrar el campo con la tabla de posiciones de hoy para QA.'
@@ -215,18 +246,9 @@ export const LiguillaPage: React.FC = () => {
           </div>
           <button
             type="button"
-            className="btn btn--sm"
+            className="btn btn--sm btn--secondary liguilla-admin-btn"
             onClick={handleSeedSimulation}
             disabled={seeding}
-            style={{
-              background: '#eab308',
-              color: '#000',
-              fontWeight: 700,
-              border: 'none',
-              padding: '6px 12px',
-              borderRadius: '6px',
-              cursor: 'pointer',
-            }}
           >
             {seeding
               ? 'Sembrando...'
@@ -237,38 +259,17 @@ export const LiguillaPage: React.FC = () => {
         </div>
       )}
 
-      {/* Header */}
-      <div className="liguilla-header">
-        <h1 className="liguilla-header__title">{isLiguillaText ? "Pick'em Liguilla" : "Pick'em Playoffs"}</h1>
-        <p className="liguilla-header__desc">
-          {isLiguillaText
-            ? 'Predice la ruta completa al campeonato. Acumula puntos y gana el trofeo de la Fiesta Grande.'
-            : 'Predice la ruta completa al campeonato y acumula puntos en cada ronda.'}
-        </p>
-      </div>
-
-      {/* Pestañas de Navegación */}
-      <div className="liguilla-tabs">
-        <button
-          type="button"
-          onClick={() => setActiveTab('bracket')}
-          className={`liguilla-tab ${activeTab === 'bracket' ? 'liguilla-tab--active' : ''}`}
-        >
-          <Trophy size={16} /> Mi Bracket
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('standings')}
-          className={`liguilla-tab ${activeTab === 'standings' ? 'liguilla-tab--active' : ''}`}
-        >
-          <Shield size={16} /> Tabla Pick'em
-        </button>
-      </div>
+      {/* Título, estado y tabs viven en TopTelemetryBar (usePageTelemetry) */}
+      <p className="liguilla-page__desc">
+        {isLiguillaText
+          ? 'Predice la ruta completa al campeonato. Acumula puntos y gana el trofeo de la Fiesta Grande.'
+          : 'Predice la ruta completa al campeonato y acumula puntos en cada ronda.'}
+      </p>
 
       {/* Vista de espera de los 8 clasificados */}
       {overview?.status === 'WAITING_FIELD' && activeTab === 'bracket' && (
         <div className="liguilla-status-card">
-          <Clock size={40} className="liguilla-status-card__icon" />
+          <Clock size={40} className="liguilla-status-card__icon" aria-hidden="true" />
           {isLiguillaText ? (
             <>
               <h3 className="liguilla-status-card__title">Esperando a los 8 clasificados</h3>
@@ -294,9 +295,7 @@ export const LiguillaPage: React.FC = () => {
           {userBracket && (
             <div className="liguilla-locked-banner">
               <div className="liguilla-locked-banner__left">
-                <div className="liguilla-locked-banner__icon-box">
-                  <Lock size={18} />
-                </div>
+                <Lock size={18} className="liguilla-locked-banner__icon" aria-hidden="true" />
                 <div className="liguilla-locked-banner__details">
                   <span className="liguilla-locked-banner__title">Pronóstico Confirmado</span>
                   <span className="liguilla-locked-banner__sub">
@@ -306,10 +305,10 @@ export const LiguillaPage: React.FC = () => {
               </div>
               <button
                 type="button"
-                className="liguilla-pass-btn"
+                className="btn btn--secondary liguilla-pass-btn"
                 onClick={() => setShowPassModal(true)}
               >
-                <Ticket size={16} />
+                <Ticket size={16} aria-hidden="true" />
                 <span>Ver Mi Boleto</span>
               </button>
             </div>
@@ -331,7 +330,7 @@ export const LiguillaPage: React.FC = () => {
               )
             ) : (
               <div className="liguilla-status-card">
-                <Lock size={36} className="text-slate-500 mb-2" />
+                <Lock size={36} className="liguilla-status-card__icon" aria-hidden="true" />
                 <h3 className="liguilla-status-card__title">Pronósticos Cerrados</h3>
                 <p className="liguilla-status-card__desc">
                   {isLiguillaText
@@ -343,7 +342,7 @@ export const LiguillaPage: React.FC = () => {
           ) : isGeneric && isBracketNotReady ? (
             /* Formato genérico sin cruces publicados todavía: no hay nada que armar */
             <div className="liguilla-status-card">
-              <Clock size={40} className="liguilla-status-card__icon" />
+              <Clock size={40} className="liguilla-status-card__icon" aria-hidden="true" />
               <h3 className="liguilla-status-card__title">La llave aún no está lista</h3>
               <p className="liguilla-status-card__desc">
                 Cuando se publiquen los cruces de los playoffs podrás armar tu pronóstico aquí.
@@ -358,8 +357,8 @@ export const LiguillaPage: React.FC = () => {
               <GenericBracketRounds formatCode={overview?.formatCode} nodes={overview?.nodes ?? []} bracket={generic} />
 
               {generic.errorMessage && (
-                <div className="p-3 bg-red-900/30 border border-red-500/50 rounded-xl text-red-200 text-sm flex items-center gap-2 mb-4">
-                  <AlertCircle size={16} />
+                <div className="alert alert--error" role="alert">
+                  <AlertCircle size={16} aria-hidden="true" />
                   <span>{generic.errorMessage}</span>
                 </div>
               )}
@@ -372,7 +371,7 @@ export const LiguillaPage: React.FC = () => {
                     onClick={handleSubmitGeneric}
                     className="liguilla-submit-btn"
                   >
-                    <Lock size={18} />
+                    <Lock size={18} aria-hidden="true" />
                     {generic.submitting
                       ? 'Confirmando Pronóstico...'
                       : generic.isComplete
@@ -416,8 +415,8 @@ export const LiguillaPage: React.FC = () => {
 
               {/* Mensaje de Error */}
               {errorMessage && (
-                <div className="p-3 bg-red-900/30 border border-red-500/50 rounded-xl text-red-200 text-sm flex items-center gap-2 mb-4">
-                  <AlertCircle size={16} />
+                <div className="alert alert--error" role="alert">
+                  <AlertCircle size={16} aria-hidden="true" />
                   <span>{errorMessage}</span>
                 </div>
               )}
@@ -431,7 +430,7 @@ export const LiguillaPage: React.FC = () => {
                     onClick={handleSubmit}
                     className="liguilla-submit-btn"
                   >
-                    <Lock size={18} />
+                    <Lock size={18} aria-hidden="true" />
                     {submitting
                       ? 'Confirmando Pronóstico...'
                       : isTreeComplete
@@ -451,17 +450,17 @@ export const LiguillaPage: React.FC = () => {
           <table className="liguilla-table">
             <thead>
               <tr>
-                <th style={{ width: '40px' }}>#</th>
+                <th className="liguilla-table__rank">#</th>
                 <th>Participante</th>
                 {isGeneric ? (
                   (isLol ? lol.rounds : generic.rounds).map((round) => (
-                    <th key={round.code} style={{ textAlign: 'center' }}>{round.label || roundTitleOf(round.code)}</th>
+                    <th key={round.code} className="liguilla-table__num">{round.label || roundTitleOf(round.code)}</th>
                   ))
                 ) : (
                   <>
-                    <th style={{ textAlign: 'center' }}>QF</th>
-                    <th style={{ textAlign: 'center' }}>SF</th>
-                    <th style={{ textAlign: 'center' }}>Final</th>
+                    <th className="liguilla-table__num">QF</th>
+                    <th className="liguilla-table__num">SF</th>
+                    <th className="liguilla-table__num">Final</th>
                   </>
                 )}
                 <th>Total</th>
@@ -483,8 +482,12 @@ export const LiguillaPage: React.FC = () => {
                     }`}
                   >
                     <td>
-                      <span className="liguilla-rank-badge">
-                        {isTop1 ? '🥇' : isTop2 ? '🥈' : isTop3 ? '🥉' : `${item.rank}°`}
+                      <span
+                        className={`liguilla-rank-badge ${
+                          isTop1 || isTop2 || isTop3 ? `liguilla-rank-badge--${item.rank}` : ''
+                        }`}
+                      >
+                        {item.rank}°
                       </span>
                     </td>
                     <td>
@@ -495,15 +498,15 @@ export const LiguillaPage: React.FC = () => {
                     </td>
                     {isGeneric ? (
                       (isLol ? lol.rounds : generic.rounds).map((round) => (
-                        <td key={round.code} style={{ textAlign: 'center', color: '#94a3b8' }}>
+                        <td key={round.code} className="liguilla-table__num">
                           {item.pointsByRound?.[round.code] ?? 0}
                         </td>
                       ))
                     ) : (
                       <>
-                        <td style={{ textAlign: 'center', color: '#94a3b8' }}>{item.qfPoints}</td>
-                        <td style={{ textAlign: 'center', color: '#94a3b8' }}>{item.sfPoints}</td>
-                        <td style={{ textAlign: 'center', color: '#94a3b8' }}>
+                        <td className="liguilla-table__num">{item.qfPoints}</td>
+                        <td className="liguilla-table__num">{item.sfPoints}</td>
+                        <td className="liguilla-table__num">
                           {item.championPoints + item.bonusPoints}
                         </td>
                       </>

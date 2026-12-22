@@ -1,15 +1,14 @@
 import React, { useState } from 'react';
 import {
-  X,
   Share2,
   Copy,
   Check,
   CheckCircle2,
   Clock,
-  Sparkles,
   ExternalLink,
   MessageCircle,
 } from 'lucide-react';
+import { GlisseModal } from '../common/GlisseModal';
 import { useGetClaimLinksQuery } from '../../services/api';
 import './ClaimLinksModal.css';
 
@@ -20,24 +19,27 @@ interface ClaimLinksModalProps {
   onClose: () => void;
 }
 
+/** Mensaje genérico para el grupo de WhatsApp (texto plano, sin emojis). */
+const buildCommunityMessage = (origin: string): string =>
+  `¡Muchachos! Ya tenemos la app lista para meter los pronósticos de la Jornada 10.\n\nPara activar su cuenta y que se les pasen en automático todos sus puntos y aciertos acumulados, solo entren a este enlace y seleccionen su nombre:\n\n${origin}/activar\n\n¡No olviden meter sus picks antes de que arranquen los partidos!`;
+
 export const ClaimLinksModal: React.FC<ClaimLinksModalProps> = ({
   quinielaId,
   quinielaName,
   isOpen,
   onClose,
 }) => {
-  const { data: claimResponse, isLoading, isError, refetch } = useGetClaimLinksQuery(
+  const { data: claimResponse, isLoading, isError } = useGetClaimLinksQuery(
     quinielaId,
     { skip: !isOpen || !quinielaId }
   );
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  if (!isOpen) return null;
-
   const members = claimResponse?.data || [];
   const pendingMembers = members.filter((m) => !m.isClaimed);
   const claimedMembers = members.filter((m) => m.isClaimed);
+  const communityMessage = buildCommunityMessage(window.location.origin);
 
   const handleCopyLink = async (memberId: number, url?: string) => {
     if (!url) return;
@@ -68,34 +70,45 @@ export const ClaimLinksModal: React.FC<ClaimLinksModalProps> = ({
   };
 
   return (
-    <div className="claim-modal-overlay" onClick={onClose}>
-      <div className="claim-modal" onClick={(e) => e.stopPropagation()}>
-        {/* Header */}
-        <div className="claim-modal__header">
-          <div className="claim-modal__title-group">
-            <div className="claim-modal__badge">
-              <Sparkles size={14} />
-              <span>Flujo de Activación WhatsApp</span>
-            </div>
-            <h2 className="claim-modal__title">Invitar / Activar Participantes</h2>
-            <p className="claim-modal__subtitle">
-              {quinielaName ? `Quiniela: ${quinielaName}` : 'Comparte a cada amigo su enlace para ligar sus puntos acumulados.'}
-            </p>
-          </div>
-          <button type="button" className="claim-modal__close-btn" onClick={onClose}>
-            <X size={20} />
+    <GlisseModal
+      open={isOpen}
+      onOpenChange={(o) => {
+        if (!o) onClose();
+      }}
+      title="Invitar / Activar Participantes"
+      footer={
+        <div className="claim-modal__footer">
+          <p className="claim-modal__footer-tip">
+            <strong>¿Cómo funciona?</strong> Tu amigo da tap al link desde su celular, escribe su
+            correo real y contraseña. Inmediatamente queda logueado con todos sus puntos y premios
+            de las Jornadas 1 a 9.
+          </p>
+          <button type="button" className="btn btn--secondary" onClick={onClose}>
+            Cerrar
           </button>
         </div>
+      }
+    >
+      <div className="claim-modal__content">
+        <p className="claim-modal__subtitle">
+          {quinielaName
+            ? `Quiniela: ${quinielaName}`
+            : 'Comparte a cada amigo su enlace para ligar sus puntos acumulados.'}
+        </p>
 
         {/* Resumen de estados */}
         <div className="claim-modal__summary-bar">
           <div className="claim-modal__summary-item">
-            <span className="claim-modal__summary-num text-warning">{pendingMembers.length}</span>
+            <span className="claim-modal__summary-num claim-modal__summary-num--pending">
+              {pendingMembers.length}
+            </span>
             <span className="claim-modal__summary-lbl">Pendientes de activar</span>
           </div>
           <div className="claim-modal__summary-divider" />
           <div className="claim-modal__summary-item">
-            <span className="claim-modal__summary-num text-primary">{claimedMembers.length}</span>
+            <span className="claim-modal__summary-num claim-modal__summary-num--active">
+              {claimedMembers.length}
+            </span>
             <span className="claim-modal__summary-lbl">Cuentas activas</span>
           </div>
         </div>
@@ -103,14 +116,14 @@ export const ClaimLinksModal: React.FC<ClaimLinksModalProps> = ({
         {/* Contenido / Listado */}
         <div className="claim-modal__body">
           {isLoading && (
-            <div className="claim-modal__loading">
+            <div className="claim-modal__loading" role="status">
               <div className="claim-modal__spinner" />
               <span>Generando enlaces de activación seguros...</span>
             </div>
           )}
 
           {isError && (
-            <div className="alert alert--error">
+            <div className="alert alert--error" role="alert">
               Error al consultar los enlaces. Asegúrate de ser el administrador de esta quiniela.
             </div>
           )}
@@ -121,15 +134,12 @@ export const ClaimLinksModal: React.FC<ClaimLinksModalProps> = ({
             </div>
           )}
 
-          {/* BANNER RECOMENDADO: ENLACE GENÉRICO PARA LA COMUNIDAD / GRUPO */}
+          {/* ENLACE GENÉRICO PARA LA COMUNIDAD / GRUPO */}
           <div className="claim-modal__community-banner">
             <div className="claim-modal__community-header">
               <div className="claim-modal__community-title-row">
-                <Sparkles size={18} className="text-primary" />
-                <h4 className="claim-modal__community-title">Enlace Único para el Grupo de WhatsApp</h4>
-                <span className="badge badge--success" style={{ backgroundColor: '#25d366', color: '#073315' }}>
-                  Más Fácil
-                </span>
+                <h4 className="claim-modal__community-title">Enlace único para el grupo de WhatsApp</h4>
+                <span className="telemetry-tag telemetry-tag--open">MÁS FÁCIL</span>
               </div>
               <p className="claim-modal__community-desc">
                 Pega este mensaje en tu grupo. Cada amigo entrará, seleccionará su nombre de una lista desplegable y activará su cuenta en 1 minuto.
@@ -138,50 +148,35 @@ export const ClaimLinksModal: React.FC<ClaimLinksModalProps> = ({
 
             <div className="claim-modal__community-box">
               <span className="claim-modal__community-box-label">Mensaje listo para enviar:</span>
-              <p className="claim-modal__community-box-text">
-                "¡Muchachos! Ya tenemos la app lista para meter los pronósticos de la Jornada 10 ⚽🔥{"\n\n"}
-                Para activar su cuenta y que se les pasen en automático todos sus puntos acumulados, solo entren a este enlace y seleccionen su nombre:{"\n\n"}
-                👉 {window.location.origin}/activar{"\n\n"}
-                ¡No olviden meter sus picks antes de que arranquen los partidos! 🏆"
-              </p>
+              <p className="claim-modal__community-box-text">"{communityMessage}"</p>
             </div>
 
             <div className="claim-modal__community-actions">
               <button
                 type="button"
                 className="btn btn--primary claim-card__btn-wa"
-                style={{ flex: '1 1 200px' }}
-                onClick={() =>
-                  handleOpenWhatsApp(
-                    `¡Muchachos! Ya tenemos la app lista para meter los pronósticos de la Jornada 10 ⚽🔥\n\nPara activar su cuenta y que se les pasen en automático todos sus puntos y aciertos acumulados, solo entren a este enlace y seleccionen su nombre:\n\n👉 ${window.location.origin}/activar\n\n¡No olviden meter sus picks antes de que arranquen los partidos! 🏆`
-                  )
-                }
+                onClick={() => handleOpenWhatsApp(communityMessage)}
               >
-                <MessageCircle size={17} />
+                <MessageCircle size={17} aria-hidden="true" />
                 <span>Enviar al Grupo de WhatsApp</span>
-                <ExternalLink size={13} />
+                <ExternalLink size={13} aria-hidden="true" />
               </button>
 
               <button
                 type="button"
-                className="btn btn--outline"
-                onClick={() =>
-                  handleCopyMessage(
-                    99999,
-                    `¡Muchachos! Ya tenemos la app lista para meter los pronósticos de la Jornada 10 ⚽🔥\n\nPara activar su cuenta y que se les pasen en automático todos sus puntos y aciertos acumulados, solo entren a este enlace y seleccionen su nombre:\n\n👉 ${window.location.origin}/activar\n\n¡No olviden meter sus picks antes de que arranquen los partidos! 🏆`
-                  )
-                }
+                className="btn btn--secondary"
+                onClick={() => handleCopyMessage(99999, communityMessage)}
               >
-                {copiedId === 'msg-99999' ? <Check size={16} className="text-primary" /> : <Copy size={16} />}
+                {copiedId === 'msg-99999' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
                 <span>{copiedId === 'msg-99999' ? '¡Mensaje Copiado!' : 'Copiar Mensaje'}</span>
               </button>
 
               <button
                 type="button"
-                className="btn btn--outline"
+                className="btn btn--secondary"
                 onClick={() => handleCopyLink(99999, `${window.location.origin}/activar`)}
               >
-                {copiedId === 'link-99999' ? <Check size={16} className="text-primary" /> : <Share2 size={16} />}
+                {copiedId === 'link-99999' ? <Check size={16} aria-hidden="true" /> : <Share2 size={16} aria-hidden="true" />}
                 <span>{copiedId === 'link-99999' ? '¡Link Copiado!' : 'Copiar Link'}</span>
               </button>
             </div>
@@ -189,10 +184,10 @@ export const ClaimLinksModal: React.FC<ClaimLinksModalProps> = ({
 
           {/* Participantes pendientes de activación individual */}
           {pendingMembers.length > 0 && (
-            <div className="claim-modal__section" style={{ marginTop: '1.75rem' }}>
+            <div className="claim-modal__section">
               <h4 className="claim-modal__section-title">
-                <Clock size={16} className="text-warning" />
-                Enlaces Individuales por Persona ({pendingMembers.length})
+                <Clock size={16} aria-hidden="true" />
+                Enlaces individuales por persona ({pendingMembers.length})
               </h4>
 
               <div className="claim-modal__list">
@@ -208,7 +203,7 @@ export const ClaimLinksModal: React.FC<ClaimLinksModalProps> = ({
                           <span className="claim-card__hits">{m.totalHits} aciertos acumulados</span>
                         </div>
                         <span className="claim-card__badge claim-card__badge--pending">
-                          ⏳ Pendiente
+                          <Clock size={12} aria-hidden="true" /> Pendiente
                         </span>
                       </div>
 
@@ -226,28 +221,28 @@ export const ClaimLinksModal: React.FC<ClaimLinksModalProps> = ({
                           onClick={() => handleOpenWhatsApp(m.shareMessage)}
                           title="Abrir WhatsApp para enviar"
                         >
-                          <MessageCircle size={16} />
+                          <MessageCircle size={16} aria-hidden="true" />
                           <span>WhatsApp</span>
-                          <ExternalLink size={12} />
+                          <ExternalLink size={12} aria-hidden="true" />
                         </button>
 
                         <button
                           type="button"
-                          className="btn btn--outline claim-card__btn-action"
+                          className="btn btn--secondary claim-card__btn-action"
                           onClick={() => handleCopyMessage(m.memberId, m.shareMessage)}
                           title="Copiar mensaje con saludo y link"
                         >
-                          {isMsgCopied ? <Check size={16} className="text-primary" /> : <Copy size={16} />}
+                          {isMsgCopied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
                           <span>{isMsgCopied ? '¡Copiado!' : 'Copiar Texto'}</span>
                         </button>
 
                         <button
                           type="button"
-                          className="btn btn--outline claim-card__btn-action"
+                          className="btn btn--secondary claim-card__btn-action"
                           onClick={() => handleCopyLink(m.memberId, m.claimUrl)}
                           title="Copiar únicamente el enlace"
                         >
-                          {isLinkCopied ? <Check size={16} className="text-primary" /> : <Share2 size={16} />}
+                          {isLinkCopied ? <Check size={16} aria-hidden="true" /> : <Share2 size={16} aria-hidden="true" />}
                           <span>{isLinkCopied ? '¡Link Copiado!' : 'Link'}</span>
                         </button>
                       </div>
@@ -260,10 +255,10 @@ export const ClaimLinksModal: React.FC<ClaimLinksModalProps> = ({
 
           {/* Participantes que ya activaron */}
           {claimedMembers.length > 0 && (
-            <div className="claim-modal__section" style={{ marginTop: '1.5rem' }}>
+            <div className="claim-modal__section">
               <h4 className="claim-modal__section-title">
-                <CheckCircle2 size={16} className="text-primary" />
-                Cuentas Ya Activadas ({claimedMembers.length})
+                <CheckCircle2 size={16} aria-hidden="true" />
+                Cuentas ya activadas ({claimedMembers.length})
               </h4>
 
               <div className="claim-modal__list">
@@ -277,7 +272,7 @@ export const ClaimLinksModal: React.FC<ClaimLinksModalProps> = ({
                       <div className="claim-card__right">
                         <span className="claim-card__hits">{m.totalHits} pts</span>
                         <span className="claim-card__badge claim-card__badge--claimed">
-                          ✓ Activo
+                          <Check size={12} aria-hidden="true" /> Activo
                         </span>
                       </div>
                     </div>
@@ -287,20 +282,8 @@ export const ClaimLinksModal: React.FC<ClaimLinksModalProps> = ({
             </div>
           )}
         </div>
-
-        {/* Footer */}
-        <div className="claim-modal__footer">
-          <p className="claim-modal__footer-tip">
-            💡 <strong>¿Cómo funciona?</strong> Tu amigo da tap al link desde su celular, escribe su
-            correo real y contraseña. Inmediatamente queda logueado con todos sus puntos y premios
-            de las Jornadas 1 a 9.
-          </p>
-          <button type="button" className="btn btn--outline" onClick={onClose}>
-            Cerrar
-          </button>
-        </div>
       </div>
-    </div>
+    </GlisseModal>
   );
 };
 export default ClaimLinksModal;

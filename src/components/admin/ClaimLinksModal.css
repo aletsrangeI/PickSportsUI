@@ -1,105 +1,54 @@
-.claim-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: var(--space-md);
-  animation: modal-fade-in 0.2s ease-out;
-}
+/* ==========================================================================
+   ClaimLinksModal.css — Activación WhatsApp (SPEC-034 · ui-broadcast)
+   Contenido plano dentro de GlisseModal · ZERO hex · ZERO backdrop-filter
+   ========================================================================== */
 
-.claim-modal {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xl);
-  max-width: 640px;
-  width: 100%;
-  max-height: 90vh;
+.claim-modal__content {
   display: flex;
   flex-direction: column;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-  overflow: hidden;
-}
-
-.claim-modal__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: var(--space-lg);
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.claim-modal__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background-color: rgba(16, 185, 129, 0.15);
-  color: var(--color-primary);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 6px;
-}
-
-.claim-modal__title {
-  font-size: 1.25rem;
-  font-weight: 800;
-  margin: 0 0 4px 0;
+  gap: var(--space-4);
 }
 
 .claim-modal__subtitle {
-  font-size: 0.8125rem;
-  color: var(--text-secondary);
   margin: 0;
-}
-
-.claim-modal__close-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  padding: 6px;
-  border-radius: var(--radius-md);
-  transition: all var(--transition-fast);
-}
-
-.claim-modal__close-btn:hover {
-  background-color: var(--bg-hover);
-  color: var(--text-main);
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
 }
 
 .claim-modal__summary-bar {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  padding: 10px var(--space-lg);
-  background-color: rgba(0, 0, 0, 0.2);
-  border-bottom: 1px solid var(--border-subtle);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
 }
 
 .claim-modal__summary-item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .claim-modal__summary-num {
-  font-size: 1.125rem;
-  font-weight: 800;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.claim-modal__summary-num--pending {
+  color: var(--ink-warning);
+}
+
+.claim-modal__summary-num--active {
+  color: var(--ink-turf);
 }
 
 .claim-modal__summary-lbl {
-  font-size: 0.75rem;
-  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
   font-weight: 600;
 }
 
@@ -110,266 +59,260 @@
 }
 
 .claim-modal__body {
-  padding: var(--space-lg);
-  overflow-y: auto;
-  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
 .claim-modal__loading {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 2rem;
-  color: var(--text-secondary);
-  font-size: 0.875rem;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
 }
 
 .claim-modal__spinner {
-  width: 36px;
-  height: 36px;
-  border: 3px solid rgba(16, 185, 129, 0.2);
-  border-top-color: var(--color-primary);
-  border-radius: 50%;
-  animation: modal-spin 0.8s linear infinite;
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--bg-surface-inset);
+  border-top-color: var(--accent-turf);
+  border-radius: var(--radius-pill);
+  animation: claim-modal-spin 0.8s linear infinite;
+}
+
+@keyframes claim-modal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .claim-modal__spinner {
+    animation: none;
+  }
 }
 
 .claim-modal__empty {
   text-align: center;
-  padding: 2rem;
-  color: var(--text-muted);
-  font-size: 0.875rem;
+  padding: var(--space-6);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.claim-modal__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .claim-modal__section-title {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.875rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
-  margin: 0 0 10px 0;
+  letter-spacing: 0.06em;
+  color: var(--ink-secondary);
+  margin: 0;
 }
 
 .claim-modal__list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--bg-surface);
 }
 
 .claim-card {
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface);
-  padding: var(--space-md);
-  transition: border-color var(--transition-fast);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.claim-card:last-child {
+  border-bottom: none;
 }
 
 .claim-card--pending {
-  border-left: 3px solid #f59e0b;
+  border-left: 3px solid var(--ink-warning);
 }
 
 .claim-card--claimed {
-  border-left: 3px solid #10b981;
-  opacity: 0.85;
+  border-left: 3px solid var(--accent-turf);
 }
 
 .claim-card__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
 }
 
 .claim-card__user-info {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--space-2);
+  flex-wrap: wrap;
 }
 
 .claim-card__alias {
-  font-size: 1rem;
+  font-size: var(--text-sm);
   font-weight: 700;
-  color: var(--text-main);
+  color: var(--ink-primary);
 }
 
 .claim-card__hits {
-  font-size: 0.75rem;
-  color: var(--color-primary);
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  color: var(--ink-turf);
+  font-weight: 700;
 }
 
 .claim-card__email {
-  font-size: 0.75rem;
-  color: var(--text-muted);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
 }
 
 .claim-card__badge {
-  font-size: 0.6875rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
   font-weight: 700;
+  text-transform: uppercase;
   padding: 2px 8px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-subtle);
 }
 
 .claim-card__badge--pending {
-  background-color: rgba(245, 158, 11, 0.15);
-  color: #f59e0b;
+  background-color: var(--arena-gold-tint);
+  border-color: var(--arena-gold);
+  color: var(--ink-warning);
 }
 
 .claim-card__badge--claimed {
-  background-color: rgba(16, 185, 129, 0.15);
-  color: #10b981;
+  background-color: var(--accent-turf-tint);
+  border-color: var(--accent-turf);
+  color: var(--ink-turf);
 }
 
 .claim-card__preview {
-  margin: 10px 0 12px 0;
-  background-color: rgba(0, 0, 0, 0.25);
-  padding: 8px 10px;
-  border-radius: var(--radius-md);
+  background-color: var(--bg-surface-inset);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
   border: 1px dashed var(--border-subtle);
 }
 
 .claim-card__preview-label {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--ink-muted);
   display: block;
   margin-bottom: 2px;
 }
 
 .claim-card__preview-text {
-  font-size: 0.75rem;
-  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
   margin: 0;
-  line-height: 1.35;
-  font-family: inherit;
+  line-height: 1.4;
 }
 
 .claim-card__actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
 .claim-card__btn-wa {
-  flex: 1;
-  min-width: 130px;
-  background-color: #25d366 !important;
-  color: #073315 !important;
-  font-weight: 700 !important;
-  font-size: 0.8125rem !important;
-  padding: 6px 12px !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border: none !important;
-}
-
-.claim-card__btn-wa:hover {
-  background-color: #20ba59 !important;
+  flex: 1 1 140px;
 }
 
 .claim-card__btn-action {
-  font-size: 0.75rem !important;
-  padding: 6px 10px !important;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  min-height: 44px;
 }
 
 .claim-card__right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
-.claim-modal__footer {
-  padding: var(--space-md) var(--space-lg);
-  border-top: 1px solid var(--border-subtle);
-  background-color: rgba(0, 0, 0, 0.15);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-}
-
-.claim-modal__footer-tip {
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-  margin: 0;
-  line-height: 1.35;
-}
-
-@keyframes modal-fade-in {
-  from {
-    opacity: 0;
-    transform: scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes modal-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Banner de Enlace Comunitario Único */
 .claim-modal__community-banner {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.04));
-  border: 1.5px solid rgba(16, 185, 129, 0.4);
-  border-radius: var(--radius-xl);
-  padding: var(--space-md);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  background: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-turf);
+  border-radius: var(--radius-control);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.claim-modal__community-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .claim-modal__community-title-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
+  gap: var(--space-2);
+  flex-wrap: wrap;
 }
 
 .claim-modal__community-title {
-  font-size: 1rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 700;
   margin: 0;
-  color: var(--text-main);
+  color: var(--ink-primary);
 }
 
 .claim-modal__community-desc {
-  font-size: 0.8125rem;
-  color: var(--text-secondary);
-  margin: 0 0 12px 0;
-  line-height: 1.4;
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+  margin: 0;
+  line-height: 1.45;
 }
 
 .claim-modal__community-box {
-  background-color: rgba(0, 0, 0, 0.35);
-  border: 1px dashed rgba(16, 185, 129, 0.4);
-  border-radius: var(--radius-md);
-  padding: 10px 12px;
-  margin-bottom: 12px;
+  background-color: var(--bg-surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-control);
+  padding: var(--space-3);
 }
 
 .claim-modal__community-box-label {
-  font-size: 0.6875rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--color-primary);
+  color: var(--ink-turf);
   display: block;
   margin-bottom: 4px;
 }
 
 .claim-modal__community-box-text {
-  font-size: 0.78125rem;
-  color: var(--text-main);
+  font-size: var(--text-xs);
+  color: var(--ink-primary);
   margin: 0;
   white-space: pre-line;
   line-height: 1.45;
@@ -378,7 +321,23 @@
 .claim-modal__community-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
+.claim-modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.claim-modal__footer-tip {
+  flex: 1 1 240px;
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+  margin: 0;
+  line-height: 1.4;
+}

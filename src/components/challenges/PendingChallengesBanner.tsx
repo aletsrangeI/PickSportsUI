@@ -31,16 +31,20 @@ export const PendingChallengesBanner: React.FC<PendingChallengesBannerProps> = (
   return (
     <>
       <div
-        className="pending-challenges-banner"
+        className="pending-challenges-banner arena-banner"
         onClick={() => setSelectedChallenge(latestChallenge)}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setSelectedChallenge(latestChallenge);
+          }
+        }}
         role="button"
         tabIndex={0}
         aria-label="Tienes invitaciones a retos pendientes"
       >
         <div className="pending-challenges-banner__left">
-          <div className="pending-challenges-banner__icon-wrap">
-            <Swords size={18} color="#eab308" />
-          </div>
           <div className="pending-challenges-banner__text">
             <div className="pending-challenges-banner__title">
               <span>¡Te han retado!</span>
@@ -63,8 +67,15 @@ export const PendingChallengesBanner: React.FC<PendingChallengesBannerProps> = (
           }}
         >
           <span>Responder</span>
-          <ChevronRight size={14} />
+          <ChevronRight size={14} aria-hidden="true" />
         </button>
+
+        <Swords
+          size={68}
+          strokeWidth={1.5}
+          className="arena-banner__watermark"
+          aria-hidden="true"
+        />
       </div>
 
       {selectedChallenge && (

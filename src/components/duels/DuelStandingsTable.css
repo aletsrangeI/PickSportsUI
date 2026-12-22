@@ -1,40 +1,45 @@
 .duel-standings {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
   overflow: hidden;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  color: var(--ink-primary);
 }
 
 .duel-standings__scroll {
   overflow-x: auto;
+  background-color: var(--bg-surface);
 }
 
 .duel-standings__table {
   width: 100%;
+  background-color: var(--bg-surface);
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
 
 .duel-standings__caption {
-  text-align: left;
-  padding: var(--space-md) var(--space-md) var(--space-xs);
-  font-family: var(--font-family-heading);
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
   font-weight: 700;
-  font-size: 1.05rem;
-  color: var(--text-main);
+  text-align: left;
 }
 
 .duel-standings__th {
-  padding: var(--space-xs) var(--space-sm);
-  text-align: center;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--bg-surface-elevated);
   border-bottom: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .duel-standings__th--player {
@@ -45,49 +50,59 @@
   width: 44px;
 }
 
+.duel-standings__th--hits,
+.duel-standings__cell--hits {
+  color: var(--ink-secondary);
+}
+
 .duel-standings__th--points {
-  color: var(--color-accent);
+  color: var(--ink-gold);
 }
 
 .duel-standings__row {
   border-bottom: 1px solid var(--border-subtle);
-  transition: background-color var(--transition-fast);
+  transition: background-color var(--duration-fast) var(--ease-enter);
 }
 
 .duel-standings__row:last-child {
-  border-bottom: none;
+  border-bottom: 0;
 }
 
 .duel-standings__row:hover {
-  background: var(--bg-card-hover);
+  background-color: var(--bg-surface-elevated);
 }
 
-.duel-standings__row--me {
-  background: rgba(var(--color-primary-rgb), 0.08);
-  box-shadow: inset 3px 0 0 var(--color-primary);
+.duel-standings__row--me,
+.duel-standings__row--me:hover {
+  background-color: var(--accent-turf-tint);
+}
+
+.duel-standings__row--me .duel-standings__cell:first-child {
+  border-left: 3px solid var(--accent-turf);
 }
 
 .duel-standings__row--leader .duel-standings__cell--rank {
-  color: var(--color-accent);
+  color: var(--ink-gold);
 }
 
 .duel-standings__cell {
-  padding: var(--space-xs) var(--space-sm);
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink-secondary);
   text-align: center;
-  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .duel-standings__cell--rank {
+  color: var(--ink-primary);
   font-weight: 700;
-  color: var(--text-main);
 }
 
 .duel-standings__cell--player {
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
-  text-align: left;
+  gap: var(--space-2);
   min-width: 170px;
+  text-align: left;
 }
 
 .duel-standings__name {
@@ -97,39 +112,39 @@
 }
 
 .duel-standings__alias {
-  font-weight: 600;
-  color: var(--text-main);
   overflow: hidden;
+  color: var(--ink-primary);
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .duel-standings__title {
-  font-size: 0.7rem;
-  color: var(--color-accent);
+  color: var(--ink-gold);
+  font-size: var(--text-micro);
   letter-spacing: 0.03em;
 }
 
 .duel-standings__cell--points {
+  color: var(--ink-primary);
+  font-size: var(--text-base);
   font-weight: 800;
-  font-size: 1rem;
-  color: var(--text-main);
 }
 
 .duel-standings__legend {
-  margin: 0;
-  padding: var(--space-xs) var(--space-md) var(--space-sm);
-  font-size: 0.75rem;
-  color: var(--text-muted);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
 }
 
 .duel-standings__empty {
-  padding: var(--space-xl) var(--space-md);
+  padding: var(--space-8) var(--space-4);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  color: var(--ink-secondary);
   text-align: center;
-  color: var(--text-secondary);
-  background: var(--bg-card);
-  border: 1px dashed var(--border-medium);
-  border-radius: var(--radius-lg);
 }
 
 @media (max-width: 520px) {

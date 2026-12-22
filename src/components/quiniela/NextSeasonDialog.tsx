@@ -1,7 +1,8 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
-import { X, CalendarPlus, AlertCircle } from 'lucide-react';
+import React, { useId, useState } from 'react';
+import { AlertCircle } from 'lucide-react';
 import { useStartNextSeasonMutation } from '../../services/api';
 import type { Quiniela } from '../../types';
+import { GlisseModal } from '../common/GlisseModal';
 import './NextSeasonDialog.css';
 
 const SUCCESS_MESSAGE = 'Nueva temporada creada exitosamente.';
@@ -10,19 +11,18 @@ interface NextSeasonDialogProps {
   quiniela: Quiniela;
   onClose: () => void;
   onCreated: (newQuiniela: Quiniela) => void | Promise<void>;
-  ref?: React.Ref<HTMLDialogElement>;
 }
 
 export const NextSeasonDialog: React.FC<NextSeasonDialogProps> = ({
   quiniela,
   onClose,
   onCreated,
-  ref,
 }) => {
-  const innerRef = useRef<HTMLDialogElement>(null);
+  const formId = useId();
   const nameId = useId();
   const gamificationId = useId();
   const gamificationHelpId = useId();
+  const [open, setOpen] = useState(true);
   const [name, setName] = useState(quiniela.name);
   const [gamificationEnabled, setGamificationEnabled] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -30,35 +30,26 @@ export const NextSeasonDialog: React.FC<NextSeasonDialogProps> = ({
   const [createdQuiniela, setCreatedQuiniela] = useState<Quiniela | null>(null);
   const [startNextSeason, { isLoading }] = useStartNextSeasonMutation();
 
-  const setRefs = (node: HTMLDialogElement | null) => {
-    innerRef.current = node;
-    if (typeof ref === 'function') ref(node);
-    else if (ref) (ref as React.RefObject<HTMLDialogElement | null>).current = node;
-  };
-
-  useEffect(() => {
-    const dialog = innerRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
+  const isCreated = createdQuiniela !== null;
 
   // La quiniela ya existe: el único cierre posible es avisar a onCreated.
   const handleAcknowledge = () => {
     if (createdQuiniela) void onCreated(createdQuiniela);
   };
 
-  const handleCancel = (e: React.SyntheticEvent<HTMLDialogElement>) => {
-    if (createdQuiniela) {
-      e.preventDefault();
-      handleAcknowledge();
-    }
+  const handleCancel = () => {
+    setOpen(false);
+    onClose();
   };
 
-  const handleCloseClick = () => {
-    if (createdQuiniela) {
+  // Escape, clic fuera o botón de cierre del modal.
+  const handleOpenChange = (next: boolean) => {
+    if (next) return;
+    if (isCreated) {
       handleAcknowledge();
       return;
     }
-    innerRef.current?.close();
+    if (!isLoading) handleCancel();
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -90,116 +81,90 @@ export const NextSeasonDialog: React.FC<NextSeasonDialogProps> = ({
     }
   };
 
-  const isCreated = createdQuiniela !== null;
-
   return (
-    <dialog
-      ref={setRefs}
-      className="modal next-season-dialog"
-      aria-labelledby={`${nameId}-title`}
-      onClose={onClose}
-      onCancel={handleCancel}
-    >
-      <div className="modal__handle" />
-      <div className="modal__header">
-        <div className="next-season-dialog__heading">
-          <CalendarPlus className="quiniela-selector__icon" size={20} />
-          <h2 className="modal__title" id={`${nameId}-title`}>
-            Nueva temporada
-          </h2>
-        </div>
-        <button
-          type="button"
-          className="modal__close"
-          onClick={handleCloseClick}
-          aria-label="Cerrar"
-        >
-          <X size={20} />
-        </button>
-      </div>
-
-      <form onSubmit={handleSubmit} className="next-season-dialog__form">
-        <div className="modal__body">
-          <p className="next-season-dialog__text">
-            Se creará una quiniela nueva para la siguiente temporada con los mismos miembros,
-            roles y configuración, y todos los acumulados en cero. La quiniela actual pasará a{' '}
-            <strong>Históricas</strong> y quedará de solo lectura.
-          </p>
-
-          {errorMessage && (
-            <div className="alert alert--error" role="alert">
-              <AlertCircle size={18} />
-              <span>{errorMessage}</span>
-            </div>
-          )}
-
-          {warningMessage && (
-            <div className="alert next-season-dialog__warning" role="alert">
-              <AlertCircle size={18} />
-              <span>{warningMessage}</span>
-            </div>
-          )}
-
-          <div className="form-group">
-            <label className="form-group__label" htmlFor={nameId}>
-              Nombre de la nueva quiniela
-            </label>
-            <input
-              id={nameId}
-              type="text"
-              className="form-group__input"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={100}
-              autoFocus
-              disabled={isLoading || isCreated}
-            />
-          </div>
-
-          <div className="next-season-dialog__toggle">
-            <input
-              id={gamificationId}
-              type="checkbox"
-              className="next-season-dialog__checkbox"
-              checked={gamificationEnabled}
-              onChange={(e) => setGamificationEnabled(e.target.checked)}
-              disabled={isLoading || isCreated}
-              aria-describedby={gamificationHelpId}
-            />
-            <div className="next-season-dialog__toggle-text">
-              <label className="next-season-dialog__toggle-label" htmlFor={gamificationId}>
-                Activar trofeos y duelos
-              </label>
-              <p className="next-season-dialog__help" id={gamificationHelpId}>
-                Se sortea un calendario de duelos con los miembros actuales. Puedes volver a sortearlo antes del
-                primer duelo.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="modal__footer">
-          {isCreated ? (
-            <button type="button" className="btn btn--primary" onClick={handleAcknowledge}>
-              Entendido
+    <GlisseModal
+      open={open}
+      onOpenChange={handleOpenChange}
+      title="Nueva temporada"
+      className="next-season-dialog"
+      footer={
+        isCreated ? (
+          <button type="button" className="btn btn--primary" onClick={handleAcknowledge}>
+            Entendido
+          </button>
+        ) : (
+          <>
+            <button type="button" className="btn btn--secondary" onClick={handleCancel} disabled={isLoading}>
+              Cancelar
             </button>
-          ) : (
-            <>
-              <button
-                type="button"
-                className="btn btn--secondary"
-                onClick={() => innerRef.current?.close()}
-                disabled={isLoading}
-              >
-                Cancelar
-              </button>
-              <button type="submit" className="btn btn--primary" disabled={isLoading || !name.trim()}>
-                {isLoading ? 'Creando...' : 'Crear'}
-              </button>
-            </>
-          )}
+            <button
+              type="submit"
+              form={formId}
+              className="btn btn--primary"
+              disabled={isLoading || !name.trim()}
+            >
+              {isLoading ? 'Creando...' : 'Crear'}
+            </button>
+          </>
+        )
+      }
+    >
+      <form id={formId} onSubmit={handleSubmit} className="next-season-dialog__form">
+        <p className="next-season-dialog__text">
+          Se creará una quiniela nueva para la siguiente temporada con los mismos miembros,
+          roles y configuración, y todos los acumulados en cero. La quiniela actual pasará a{' '}
+          <strong>Históricas</strong> y quedará de solo lectura.
+        </p>
+
+        {errorMessage && (
+          <div className="alert alert--error" role="alert">
+            <AlertCircle size={18} />
+            <span>{errorMessage}</span>
+          </div>
+        )}
+
+        {warningMessage && (
+          <div className="alert next-season-dialog__warning" role="alert">
+            <AlertCircle size={18} />
+            <span>{warningMessage}</span>
+          </div>
+        )}
+
+        <div className="form-group">
+          <label className="form-group__label" htmlFor={nameId}>
+            Nombre de la nueva quiniela
+          </label>
+          <input
+            id={nameId}
+            type="text"
+            className="form-group__input"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={100}
+            autoFocus
+            disabled={isLoading || isCreated}
+          />
         </div>
+
+        <label className="next-season-dialog__toggle" htmlFor={gamificationId}>
+          <input
+            id={gamificationId}
+            type="checkbox"
+            className="next-season-dialog__checkbox"
+            checked={gamificationEnabled}
+            onChange={(e) => setGamificationEnabled(e.target.checked)}
+            disabled={isLoading || isCreated}
+            aria-describedby={gamificationHelpId}
+          />
+          <span className="next-season-dialog__toggle-text">
+            <span className="next-season-dialog__toggle-label">Activar trofeos y duelos</span>
+            <span className="next-season-dialog__help" id={gamificationHelpId}>
+              Se sortea un calendario de duelos con los miembros actuales. Puedes volver a sortearlo antes del
+              primer duelo.
+            </span>
+          </span>
+        </label>
       </form>
-    </dialog>
+    </GlisseModal>
   );
 };

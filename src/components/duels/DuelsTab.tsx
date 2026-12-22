@@ -1,4 +1,5 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
+import { Select } from 'glisse';
 import { AlertCircle, CalendarDays, Moon, RefreshCw, Swords, Zap } from 'lucide-react';
 import {
   useGenerateDuelScheduleMutation,
@@ -8,6 +9,7 @@ import {
 } from '../../services/api';
 import type { DuelFixtureDto } from '../../types';
 import { UserAvatar } from '../common/UserAvatar';
+import { GlisseModal } from '../common/GlisseModal';
 import { DuelStandingsTable } from './DuelStandingsTable';
 import { MatchupScreen } from './MatchupScreen';
 import './DuelsTab.css';
@@ -26,8 +28,8 @@ const resultLabel = (f: DuelFixtureDto): string => {
 };
 
 export const DuelsTab: React.FC<DuelsTabProps> = ({ quinielaId, isOwnerOrAdmin, currentUserId }) => {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const reshuffleRef = useRef<HTMLDialogElement>(null);
+  const [isGenerateOpen, setIsGenerateOpen] = useState(false);
+  const [isReshuffleOpen, setIsReshuffleOpen] = useState(false);
   const [pickedWeek, setPickedWeek] = useState<number | null>(null);
   const [openFixtureId, setOpenFixtureId] = useState<number | null>(null);
   const [genError, setGenError] = useState<string | null>(null);
@@ -63,7 +65,7 @@ export const DuelsTab: React.FC<DuelsTabProps> = ({ quinielaId, isOwnerOrAdmin, 
     setGenError(null);
     try {
       await generate(quinielaId).unwrap();
-      dialogRef.current?.close();
+      setIsGenerateOpen(false);
     } catch (err) {
       const e = err as { data?: { message?: string } };
       setGenError(e?.data?.message || 'No se pudo generar el calendario.');
@@ -74,7 +76,7 @@ export const DuelsTab: React.FC<DuelsTabProps> = ({ quinielaId, isOwnerOrAdmin, 
     setGenError(null);
     try {
       await generate(quinielaId).unwrap();
-      reshuffleRef.current?.close();
+      setIsReshuffleOpen(false);
       setPickedWeek(null);
     } catch (err) {
       const e = err as { data?: { message?: string } };
@@ -98,9 +100,7 @@ export const DuelsTab: React.FC<DuelsTabProps> = ({ quinielaId, isOwnerOrAdmin, 
   if (!hasSchedule) {
     return (
       <div className="duels-tab__empty">
-        <div className="duels-tab__empty-icon">
-          <Swords size={30} />
-        </div>
+        <Swords size={30} className="duels-tab__empty-icon" aria-hidden="true" />
         <h3 className="duels-tab__empty-title">El Coliseo aún no abre sus puertas</h3>
         {isOwnerOrAdmin ? (
           <>
@@ -108,8 +108,8 @@ export const DuelsTab: React.FC<DuelsTabProps> = ({ quinielaId, isOwnerOrAdmin, 
               Genera el calendario de duelos: cada fecha enfrenta a los participantes uno contra uno. Quien acierte
               más gana. Una vez resuelto el primer duelo no se puede regenerar.
             </p>
-            <button type="button" className="duels-tab__btn" onClick={() => dialogRef.current?.showModal()}>
-              <CalendarDays size={16} />
+            <button type="button" className="btn btn--primary" onClick={() => setIsGenerateOpen(true)}>
+              <CalendarDays size={16} aria-hidden="true" />
               <span>Generar calendario</span>
             </button>
           </>
@@ -119,28 +119,40 @@ export const DuelsTab: React.FC<DuelsTabProps> = ({ quinielaId, isOwnerOrAdmin, 
           </p>
         )}
 
-        <dialog ref={dialogRef} className="duels-tab__dialog" onClose={() => setGenError(null)}>
-          <h4 className="duels-tab__dialog-title">Generar calendario de duelos</h4>
+        <GlisseModal
+          open={isGenerateOpen}
+          onOpenChange={(open) => {
+            setIsGenerateOpen(open);
+            if (!open) setGenError(null);
+          }}
+          title="Generar calendario de duelos"
+          footer={
+            <div className="duels-tab__dialog-actions">
+              <button type="button" className="btn btn--secondary" onClick={() => setIsGenerateOpen(false)}>
+                Cancelar
+              </button>
+              <button type="button" className="btn btn--primary" onClick={handleGenerate} disabled={generating}>
+                {generating ? (
+                  <RefreshCw size={16} className="duels-tab__spin" aria-hidden="true" />
+                ) : (
+                  <Swords size={16} aria-hidden="true" />
+                )}
+                <span>{generating ? 'Generando...' : 'Confirmar y generar'}</span>
+              </button>
+            </div>
+          }
+        >
           <p className="duels-tab__dialog-text">
             Se sortearán los enfrentamientos con los miembros actuales. Quien se una después no entrará en duelos
             hasta la siguiente temporada.
           </p>
           {genError && (
-            <p className="duels-tab__dialog-error" role="alert">
-              <AlertCircle size={14} />
+            <div className="alert alert--error" role="alert">
+              <AlertCircle size={14} aria-hidden="true" />
               <span>{genError}</span>
-            </p>
+            </div>
           )}
-          <div className="duels-tab__dialog-actions">
-            <button type="button" className="duels-tab__btn duels-tab__btn--ghost" onClick={() => dialogRef.current?.close()}>
-              Cancelar
-            </button>
-            <button type="button" className="duels-tab__btn" onClick={handleGenerate} disabled={generating}>
-              {generating ? <RefreshCw size={16} className="duels-tab__spin" /> : <Swords size={16} />}
-              <span>{generating ? 'Generando...' : 'Confirmar y generar'}</span>
-            </button>
-          </div>
-        </dialog>
+        </GlisseModal>
       </div>
     );
   }
@@ -163,58 +175,63 @@ export const DuelsTab: React.FC<DuelsTabProps> = ({ quinielaId, isOwnerOrAdmin, 
         <label className="duels-tab__label" htmlFor="duels-week-select">
           Fecha
         </label>
-        <select
+        <Select
           id="duels-week-select"
-          className="duels-tab__select"
-          value={selectedWeek ?? ''}
-          onChange={(e) => setPickedWeek(Number(e.target.value))}
-        >
-          {allWeeks.map((w) => (
-            <option key={w} value={w}>
-              Fecha {w}
-              {schedule.restWeeks.includes(w) ? ' · Descanso' : ''}
-            </option>
-          ))}
-        </select>
+          size="md"
+          items={allWeeks.map((w) => ({
+            value: String(w),
+            label: `Fecha ${w}${schedule.restWeeks.includes(w) ? ' · Descanso' : ''}`,
+          }))}
+          value={selectedWeek ? String(selectedWeek) : ''}
+          onValueChange={(v) => setPickedWeek(Number(v))}
+        />
       </div>
 
       {canReshuffle && (
         <>
           <button
             type="button"
-            className="duels-tab__btn duels-tab__btn--ghost duels-tab__reshuffle"
-            onClick={() => reshuffleRef.current?.showModal()}
+            className="btn btn--ghost duels-tab__reshuffle"
+            onClick={() => setIsReshuffleOpen(true)}
           >
-            <RefreshCw size={16} />
+            <RefreshCw size={16} aria-hidden="true" />
             <span>Volver a sortear</span>
           </button>
 
-          <dialog ref={reshuffleRef} className="duels-tab__dialog" onClose={() => setGenError(null)}>
-            <h4 className="duels-tab__dialog-title">Volver a sortear el calendario</h4>
+          <GlisseModal
+            open={isReshuffleOpen}
+            onOpenChange={(open) => {
+              setIsReshuffleOpen(open);
+              if (!open) setGenError(null);
+            }}
+            title="Volver a sortear el calendario"
+            footer={
+              <div className="duels-tab__dialog-actions">
+                <button type="button" className="btn btn--secondary" onClick={() => setIsReshuffleOpen(false)}>
+                  Cancelar
+                </button>
+                <button type="button" className="btn btn--primary" onClick={handleReshuffle} disabled={generating}>
+                  <RefreshCw
+                    size={16}
+                    className={generating ? 'duels-tab__spin' : undefined}
+                    aria-hidden="true"
+                  />
+                  <span>{generating ? 'Sorteando...' : 'Confirmar y volver a sortear'}</span>
+                </button>
+              </div>
+            }
+          >
             <p className="duels-tab__dialog-text">
               Se reemplazará el calendario actual por uno nuevo con los miembros de hoy. Hazlo si alguien se unió
               después del sorteo.
             </p>
             {genError && (
-              <p className="duels-tab__dialog-error" role="alert">
-                <AlertCircle size={14} />
+              <div className="alert alert--error" role="alert">
+                <AlertCircle size={14} aria-hidden="true" />
                 <span>{genError}</span>
-              </p>
+              </div>
             )}
-            <div className="duels-tab__dialog-actions">
-              <button
-                type="button"
-                className="duels-tab__btn duels-tab__btn--ghost"
-                onClick={() => reshuffleRef.current?.close()}
-              >
-                Cancelar
-              </button>
-              <button type="button" className="duels-tab__btn" onClick={handleReshuffle} disabled={generating}>
-                {generating ? <RefreshCw size={16} className="duels-tab__spin" /> : <RefreshCw size={16} />}
-                <span>{generating ? 'Sorteando...' : 'Confirmar y volver a sortear'}</span>
-              </button>
-            </div>
-          </dialog>
+          </GlisseModal>
         </>
       )}
 
@@ -267,7 +284,7 @@ export const DuelsTab: React.FC<DuelsTabProps> = ({ quinielaId, isOwnerOrAdmin, 
                 )}
 
                 {!isBye && (
-                  <button type="button" className="duel-card__open" onClick={() => setOpenFixtureId(f.id)}>
+                  <button type="button" className="btn btn--secondary btn--sm duel-card__open" onClick={() => setOpenFixtureId(f.id)}>
                     Ver cara a cara
                   </button>
                 )}

@@ -11,7 +11,8 @@ import {
   Award,
   Users,
   Edit3,
-  Sparkles,
+  Radio,
+  X,
   Check,
   Lock,
   Unlock,
@@ -87,7 +88,7 @@ const CountdownTimer: React.FC<CountdownProps> = ({ lockDateUtc, isLocked }) => 
   if (timeLeft.isPast || isLocked) {
     return (
       <div className="custom-events-countdown custom-events-countdown--locked">
-        <Lock size={15} />
+        <Lock size={15} aria-hidden="true" />
         <span>Pronósticos Cerrados</span>
       </div>
     );
@@ -95,7 +96,7 @@ const CountdownTimer: React.FC<CountdownProps> = ({ lockDateUtc, isLocked }) => 
 
   return (
     <div className="custom-events-countdown">
-      <Clock size={15} style={{ color: 'var(--color-primary)' }} />
+      <Clock size={15} className="custom-events-countdown__icon" aria-hidden="true" />
       <span>Cierra en:</span>
       <div className="custom-events-countdown__digits">
         {timeLeft.days > 0 && (
@@ -218,7 +219,7 @@ export const CustomEventsArena: React.FC<CustomEventsArenaProps> = ({
         body: { picks: picksPayload },
       }).unwrap();
 
-      setToastMessage('Pronóstico guardado ✓');
+      setToastMessage('Pronóstico guardado');
       setTimeout(() => setToastMessage(null), 2500);
       refetchDetail();
       refetchRounds();
@@ -241,7 +242,7 @@ export const CustomEventsArena: React.FC<CustomEventsArenaProps> = ({
     if (status === 'Resolved') {
       return (
         <span className="round-status-badge round-status-badge--resolved">
-          <CheckCircle2 size={13} />
+          <CheckCircle2 size={13} aria-hidden="true" />
           <span>Finalizada</span>
         </span>
       );
@@ -249,14 +250,14 @@ export const CustomEventsArena: React.FC<CustomEventsArenaProps> = ({
     if (isLocked || status === 'Locked') {
       return (
         <span className="round-status-badge round-status-badge--locked">
-          <Lock size={13} />
+          <Lock size={13} aria-hidden="true" />
           <span>Bloqueada</span>
         </span>
       );
     }
     return (
       <span className="round-status-badge round-status-badge--open">
-        <Sparkles size={13} />
+        <Radio size={13} aria-hidden="true" />
         <span>Abierta</span>
       </span>
     );
@@ -275,7 +276,7 @@ export const CustomEventsArena: React.FC<CustomEventsArenaProps> = ({
     return (
       <div className="card custom-events-arena__empty">
         <div className="custom-events-arena__empty-icon">
-          <Trophy size={48} />
+          <Trophy size={48} aria-hidden="true" />
         </div>
         <h3 style={{ fontSize: '1.25rem', marginBottom: '8px' }}>
           ¡Bienvenido a la Quiniela de Eventos Personalizados!
@@ -294,7 +295,7 @@ export const CustomEventsArena: React.FC<CustomEventsArenaProps> = ({
             onClick={() => setShowCreateRoundModal(true)}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
           >
-            <Plus size={18} />
+            <Plus size={18} aria-hidden="true" />
             <span>Crear Primera Ronda de Eventos</span>
           </button>
         )}
@@ -315,7 +316,7 @@ export const CustomEventsArena: React.FC<CustomEventsArenaProps> = ({
       {/* Toast flotante */}
       {toastMessage && (
         <div className="custom-events-toast">
-          <Check size={16} />
+          <Check size={16} aria-hidden="true" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -346,12 +347,12 @@ export const CustomEventsArena: React.FC<CustomEventsArenaProps> = ({
           <div className="custom-events-arena__admin-quick-add">
             <button
               type="button"
-              className="btn btn--outline btn--sm"
+              className="btn btn--secondary btn--sm"
               onClick={() => setShowCreateRoundModal(true)}
               title="Crear nueva ronda"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
             >
-              <Plus size={14} />
+              <Plus size={14} aria-hidden="true" />
               <span>Nueva Ronda</span>
             </button>
           </div>
@@ -405,37 +406,35 @@ export const CustomEventsArena: React.FC<CustomEventsArenaProps> = ({
           {isOwnerOrAdmin && (
             <div className="custom-events-admin-toolbar">
               <span className="custom-events-admin-toolbar__badge">
-                <Shield size={14} /> Panel Organizador
+                <Shield size={14} aria-hidden="true" /> Panel Organizador
               </span>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 <button
                   type="button"
-                  className="btn btn--outline btn--sm"
+                  className="btn btn--secondary btn--sm"
                   onClick={() => setShowEditRoundModal(true)}
                 >
-                  <Edit3 size={14} />
+                  <Edit3 size={14} aria-hidden="true" />
                   <span>Editar Ronda</span>
                 </button>
                 <button
                   type="button"
-                  className="btn btn--outline btn--sm"
+                  className="btn btn--secondary btn--sm"
                   onClick={() => setShowAddQuestionModal(true)}
                 >
-                  <Plus size={14} />
+                  <Plus size={14} aria-hidden="true" />
                   <span>+ Agregar Pregunta</span>
                 </button>
                 <button
                   type="button"
-                  className="btn btn--primary btn--sm"
+                  className={
+                    roundDetail.status === 'Resolved'
+                      ? 'btn btn--secondary btn--sm'
+                      : 'btn btn--primary btn--sm'
+                  }
                   onClick={() => setShowResolveModal(true)}
-                  style={{
-                    backgroundColor:
-                      roundDetail.status === 'Resolved'
-                        ? 'var(--bg-elevated)'
-                        : 'var(--color-primary)',
-                  }}
                 >
-                  <Trophy size={14} />
+                  <Trophy size={14} aria-hidden="true" />
                   <span>
                     {roundDetail.status === 'Resolved'
                       ? 'Re-dictaminar Ganadores'
@@ -453,7 +452,7 @@ export const CustomEventsArena: React.FC<CustomEventsArenaProps> = ({
         <div className="custom-events-picks-section">
           {totalQuestions === 0 ? (
             <div className="card" style={{ textAlign: 'center', padding: '36px 16px' }}>
-              <HelpCircle size={36} style={{ color: 'var(--text-muted)', marginBottom: '8px' }} />
+              <HelpCircle size={36} className="custom-events-picks-section__empty-icon" aria-hidden="true" />
               <h4 style={{ margin: '0 0 6px 0' }}>Esta ronda aún no tiene preguntas</h4>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', margin: 0 }}>
                 {isOwnerOrAdmin
@@ -558,17 +557,17 @@ export const CustomEventsArena: React.FC<CustomEventsArenaProps> = ({
                             {/* Badges de resultado o selección */}
                             {isWinner && (
                               <span className="badge badge--primary event-option-chip__badge">
-                                ✓ Ganador
+                                <Check size={12} aria-hidden="true" /> Ganador
                               </span>
                             )}
                             {isWrongSelection && (
                               <span className="badge badge--danger event-option-chip__badge">
-                                ✗ Fallo
+                                <X size={12} aria-hidden="true" /> Fallo
                               </span>
                             )}
                             {!isRoundResolved && isSelected && (
                               <span className="badge badge--primary event-option-chip__badge">
-                                ✓ Tu Pick
+                                <Check size={12} aria-hidden="true" /> Tu Pick
                               </span>
                             )}
                           </button>
@@ -588,7 +587,7 @@ export const CustomEventsArena: React.FC<CustomEventsArenaProps> = ({
         <div className="custom-events-matrix card">
           <div className="custom-events-matrix__header">
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Users size={18} style={{ color: 'var(--color-primary)' }} />
+              <Users size={18} className="custom-events-matrix__icon" aria-hidden="true" />
               <h3 style={{ fontSize: '1.125rem', margin: 0 }}>
                 Matriz de Pronósticos de Rivales — {roundDetail.title}
               </h3>
@@ -598,7 +597,7 @@ export const CustomEventsArena: React.FC<CustomEventsArenaProps> = ({
 
           {!roundDetail.isLocked && roundDetail.status !== 'Resolved' ? (
             <div className="custom-events-matrix__locked-notice">
-              <Shield size={32} style={{ color: 'var(--color-accent)' }} />
+              <Shield size={32} className="custom-events-matrix__lock-icon" aria-hidden="true" />
               <h4>Juego Limpio Activo</h4>
               <p>
                 Los pronósticos de los demás participantes se revelarán en esta tabla una vez que

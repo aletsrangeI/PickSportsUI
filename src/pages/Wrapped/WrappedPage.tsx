@@ -8,7 +8,10 @@ import './WrappedShareCard.css';
 
 export const WrappedPage: React.FC = () => {
   const navigate = useNavigate();
-  const { seasonId, quinielaId: quinielaIdParam } = useParams<{ seasonId: string; quinielaId: string }>();
+  const { seasonId, quinielaId: quinielaIdParam } = useParams<{
+    seasonId: string;
+    quinielaId: string;
+  }>();
   const parsedSeasonId = Number(seasonId);
   const parsedQuinielaId = Number(quinielaIdParam);
   const quinielaId = Number.isFinite(parsedQuinielaId) && parsedQuinielaId > 0 ? parsedQuinielaId : 0;
@@ -23,8 +26,13 @@ export const WrappedPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="wrapped-page-state" role="status">
-        <Loader2 size={36} className="wrapped-page-state__spinner" />
+      <div className="wrapped-page-state" data-theme="dark" role="status" aria-live="polite">
+        <Loader2
+          size={32}
+          strokeWidth={1.75}
+          className="wrapped-page-state__spinner"
+          aria-hidden="true"
+        />
         <p className="wrapped-page-state__text">Preparando tu Wrapped...</p>
       </div>
     );
@@ -35,12 +43,13 @@ export const WrappedPage: React.FC = () => {
       data && !data.isSuccess && data.message
         ? data.message
         : isError
-          ? 'No pudimos cargar tu Wrapped. Intenta de nuevo mas tarde.'
-          : 'Tu Wrapped aun no esta disponible.';
+          ? 'No pudimos cargar tu Wrapped. Intenta de nuevo más tarde.'
+          : 'Tu Wrapped aún no está disponible.';
     return (
-      <div className="wrapped-page-state">
+      <div className="wrapped-page-state" data-theme="dark">
+        <p className="wrapped-page-state__eyebrow mono">PICKSPORTS // WRAPPED</p>
         <p className="wrapped-page-state__text">{message}</p>
-        <button type="button" className="wrapped-page-state__btn" onClick={close}>
+        <button type="button" className="btn btn--primary" onClick={close}>
           Volver
         </button>
       </div>

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Flame, UserPlus, AlertCircle, CheckCircle2, LogIn, ArrowRight } from 'lucide-react';
+import { UserPlus, AlertCircle, CheckCircle2, LogIn, ArrowRight } from 'lucide-react';
 import { useAuthForm } from '../../hooks/useAuthForm';
+import './ActivatePage.css';
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
@@ -47,55 +48,30 @@ export const RegisterPage: React.FC = () => {
   }, [isSuccessRegistered, navigate, registeredUser]);
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: '75vh',
-      }}
-    >
-      <div className="card" style={{ maxWidth: '460px', width: '100%' }}>
+    <div className="auth-page">
+      <div className="auth-card auth-card--wide broadcast-card">
         {isSuccessRegistered ? (
           /* Estado de éxito con feedback visual claro */
-          <div style={{ textAlign: 'center', padding: 'var(--space-md) 0' }}>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '64px',
-                height: '64px',
-                borderRadius: 'var(--radius-full)',
-                backgroundColor: 'rgba(16, 185, 129, 0.15)',
-                color: 'var(--color-primary)',
-                marginBottom: 'var(--space-md)',
-                boxShadow: '0 0 24px rgba(16, 185, 129, 0.3)',
-              }}
-            >
-              <CheckCircle2 size={36} />
+          <div className="auth-card__success">
+            <div className="auth-wordmark">
+              PICKSPORTS <span className="auth-wordmark__sep">//</span>
             </div>
 
-            <h1 style={{ fontSize: '1.5rem', marginBottom: '8px' }}>
-              ¡Cuenta Creada Exitosamente!
-            </h1>
+            <h1 className="auth-card__title">¡Cuenta Creada Exitosamente!</h1>
 
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9375rem', marginBottom: 'var(--space-lg)' }}>
-              Bienvenido a PickSports, <strong style={{ color: 'var(--text-main)' }}>{registeredUser?.displayName || registeredUser?.username}</strong>.
+            <p className="auth-card__subtitle">
+              Bienvenido a PickSports, <strong>{registeredUser?.displayName || registeredUser?.username}</strong>.
             </p>
 
-            <div
-              className="alert alert--success"
-              style={{ textAlign: 'left', marginBottom: 'var(--space-lg)', fontSize: '0.875rem' }}
-            >
-              <CheckCircle2 size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
+            <div className="alert alert--success" role="status">
+              <CheckCircle2 size={18} className="auth-alert__icon" aria-hidden="true" />
               <div>
                 Tu usuario <strong>@{registeredUser?.username}</strong> ha sido registrado con el correo <strong>{registeredUser?.email}</strong>.
               </div>
             </div>
 
-            <p style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginBottom: 'var(--space-lg)' }}>
-              Redirigiendo automáticamente al inicio de sesión en <strong>{countdown}</strong> segundos...
+            <p className="auth-card__hint">
+              Redirigiendo automáticamente al inicio de sesión en <strong className="auth-card__countdown">{countdown}</strong> segundos...
             </p>
 
             <Link
@@ -105,42 +81,29 @@ export const RegisterPage: React.FC = () => {
                 email: registeredUser?.email,
                 message: '¡Cuenta creada con éxito! Ingresa tu contraseña para comenzar.',
               }}
-              className="btn btn--primary"
-              style={{ width: '100%', textDecoration: 'none' }}
+              className="btn btn--primary auth-card__submit"
             >
-              <LogIn size={18} />
+              <LogIn size={18} aria-hidden="true" />
               <span>Ir a Iniciar Sesión Ahora</span>
-              <ArrowRight size={16} />
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
         ) : (
           /* Formulario de Registro */
           <>
-            <div style={{ textAlign: 'center', marginBottom: 'var(--space-lg)' }}>
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: '48px',
-                  height: '48px',
-                  borderRadius: 'var(--radius-md)',
-                  backgroundColor: 'rgba(16, 185, 129, 0.15)',
-                  color: 'var(--color-primary)',
-                  marginBottom: '12px',
-                }}
-              >
-                <Flame size={28} />
+            <div className="auth-card__header">
+              <div className="auth-wordmark">
+                PICKSPORTS <span className="auth-wordmark__sep">//</span>
               </div>
-              <h1 style={{ fontSize: '1.5rem', marginBottom: '6px' }}>Crea tu Cuenta</h1>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
+              <h1 className="auth-card__title">Crea tu Cuenta</h1>
+              <p className="auth-card__subtitle">
                 Únete a PickSports para competir en quinielas con tus amigos
               </p>
             </div>
 
             {errorMessage && (
-              <div className="alert alert--error">
-                <AlertCircle size={18} />
+              <div className="alert alert--error" role="alert">
+                <AlertCircle size={18} className="auth-alert__icon" aria-hidden="true" />
                 <span>{errorMessage}</span>
               </div>
             )}
@@ -209,29 +172,15 @@ export const RegisterPage: React.FC = () => {
                 />
               </div>
 
-              <button
-                type="submit"
-                className="btn btn--primary"
-                style={{ width: '100%', marginTop: 'var(--space-sm)' }}
-                disabled={isLoading}
-              >
-                <UserPlus size={18} />
+              <button type="submit" className="btn btn--primary auth-card__submit" disabled={isLoading}>
+                <UserPlus size={18} aria-hidden="true" />
                 <span>{isLoading ? 'Creando cuenta...' : 'Registrarse'}</span>
               </button>
             </form>
 
-            <div
-              style={{
-                marginTop: 'var(--space-lg)',
-                textAlign: 'center',
-                fontSize: '0.875rem',
-                color: 'var(--text-secondary)',
-                borderTop: '1px solid var(--border-subtle)',
-                paddingTop: 'var(--space-md)',
-              }}
-            >
+            <div className="auth-card__footer">
               ¿Ya tienes cuenta?{' '}
-              <Link to="/login" style={{ fontWeight: 600 }}>
+              <Link to="/login" className="auth-card__footer-link">
                 Inicia sesión aquí
               </Link>
             </div>

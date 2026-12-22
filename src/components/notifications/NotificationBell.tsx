@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useState } from 'react';
 import { Bell } from 'lucide-react';
 import { useNotificationInbox } from '../../hooks/useNotificationInbox';
 import type { NotificationInboxItemDto } from '../../types';
@@ -6,18 +6,18 @@ import { NotificationInboxPanel } from './NotificationInboxPanel';
 import './NotificationInbox.css';
 
 export const NotificationBell: React.FC = () => {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
   const inbox = useNotificationInbox();
 
   const handleOpen = () => {
     // Refresca la bandeja al abrirla para no mostrar datos de hace 60 s.
     inbox.refetch();
-    dialogRef.current?.showModal();
+    setIsOpen(true);
   };
 
   const handleOpenItem = (item: NotificationInboxItemDto) => {
     inbox.openItem(item);
-    dialogRef.current?.close();
+    setIsOpen(false);
   };
 
   const unreadLabel = inbox.unreadCount > 99 ? '99+' : String(inbox.unreadCount);
@@ -44,7 +44,8 @@ export const NotificationBell: React.FC = () => {
       </button>
 
       <NotificationInboxPanel
-        ref={dialogRef}
+        open={isOpen}
+        onOpenChange={setIsOpen}
         groups={inbox.groups}
         unreadCount={inbox.unreadCount}
         isLoading={inbox.isLoading}

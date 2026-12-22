@@ -25,13 +25,23 @@ export const PodiumBlock: React.FC<PodiumBlockProps> = ({ title, variant, entrie
 
   return (
     <section className={`podium-block podium-block--${variant}`} aria-label={title}>
-      <header className="podium-block__header">
-        {variant === 'duel' ? (
-          <Swords size={18} className="podium-block__icon" />
-        ) : (
-          <Trophy size={18} className="podium-block__icon" />
-        )}
+      <header className="podium-block__header arena-banner">
         <h4 className="podium-block__title">{title}</h4>
+        {variant === 'duel' ? (
+          <Swords
+            size={68}
+            strokeWidth={1.5}
+            className="arena-banner__watermark"
+            aria-hidden="true"
+          />
+        ) : (
+          <Trophy
+            size={68}
+            strokeWidth={1.5}
+            className="arena-banner__watermark"
+            aria-hidden="true"
+          />
+        )}
       </header>
 
       <ol className="podium-block__list">
@@ -44,9 +54,9 @@ export const PodiumBlock: React.FC<PodiumBlockProps> = ({ title, variant, entrie
             >
               <span className={`podium-block__rank podium-block__rank--${modifier}`}>
                 {entry.place === 1 ? (
-                  <Crown size={16} />
+                  <Crown size={16} aria-label="1.er lugar" />
                 ) : entry.place === 2 || entry.place === 3 ? (
-                  <Medal size={16} />
+                  <Medal size={16} aria-label={`${entry.place}.° lugar`} />
                 ) : (
                   <span>{entry.place}°</span>
                 )}

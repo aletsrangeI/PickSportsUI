@@ -8,14 +8,13 @@ interface TotyCardProps {
   entry: HallOfFameEntryDto;
 }
 
-/** Carta TOTY / Gladiador Legendario: negro y oro holográfico. */
+/** Carta TOTY (Arena Gold): superficie opaca con acento oro sólido, sin overlays de brillo. */
 export const TotyCard: React.FC<TotyCardProps> = ({ entry }) => {
   const [won = '0', drawn = '0', lost = '0'] = entry.record.split('-');
   const { champion } = entry;
 
   return (
     <article className="toty-card" aria-label={`${entry.title}: ${champion.alias}`}>
-      <div className="toty-card__shine" aria-hidden="true" />
       <div className="toty-card__inner">
         <header className="toty-card__top">
           <div className="toty-card__rating">
@@ -23,7 +22,7 @@ export const TotyCard: React.FC<TotyCardProps> = ({ entry }) => {
             <span className="toty-card__points-label">PTS</span>
           </div>
           <div className="toty-card__badge">
-            <Crown size={18} />
+            <Crown size={18} aria-hidden="true" />
             <span>TOTY</span>
           </div>
         </header>
