@@ -17,6 +17,10 @@ interface RespondChallengeModalProps {
   onClose: () => void;
   challenge: Challenge | null;
   weekMatches: Match[];
+  /** Liga PandaScore (LoL): los marcadores son mapas, no goles */
+  isLoL?: boolean;
+  /** Fuente: picks de la jornada (mismo dato que usa MatchPicker). Falso en NFL/NHL/LoL */
+  allowsDraw?: boolean;
 }
 
 export const RespondChallengeModal: React.FC<RespondChallengeModalProps> = ({
@@ -24,8 +28,11 @@ export const RespondChallengeModal: React.FC<RespondChallengeModalProps> = ({
   onClose,
   challenge,
   weekMatches,
+  isLoL = false,
+  allowsDraw = true,
 }) => {
   const [respondChallenge, { isLoading }] = useRespondChallengeMutation();
+  const unit = isLoL ? 'mapas' : 'goles';
 
   const [predictedWinnerAbbr, setPredictedWinnerAbbr] = useState<string>('');
   const [predictedHomeScore, setPredictedHomeScore] = useState<number | ''>('');
@@ -84,7 +91,7 @@ export const RespondChallengeModal: React.FC<RespondChallengeModalProps> = ({
     if (predictedTotalGoals !== '') {
       const occupant = getTotalGoalsOccupant(Number(predictedTotalGoals));
       if (occupant) {
-        duplicateWarning = `La cifra de ${predictedTotalGoals} goles ya está ocupada por ${occupant}. Debes elegir otra cantidad.`;
+        duplicateWarning = `La cifra de ${predictedTotalGoals} ${unit} ya está ocupada por ${occupant}. Debes elegir otra cantidad.`;
       }
     }
   }
@@ -117,11 +124,11 @@ export const RespondChallengeModal: React.FC<RespondChallengeModalProps> = ({
 
       if (challenge.challengeType === 'TOTAL_GOALS') {
         if (predictedTotalGoals === '' || Number(predictedTotalGoals) < 0) {
-          setErrorMsg('Ingresa tu predicción de goles.');
+          setErrorMsg(`Ingresa tu predicción de ${unit}.`);
           return;
         }
         if (getTotalGoalsOccupant(Number(predictedTotalGoals))) {
-          setErrorMsg(duplicateWarning || 'Esa cantidad de goles ya está ocupada.');
+          setErrorMsg(duplicateWarning || `Esa cantidad de ${unit} ya está ocupada.`);
           return;
         }
       }
@@ -274,7 +281,7 @@ export const RespondChallengeModal: React.FC<RespondChallengeModalProps> = ({
 
             <div className="challenge-match-options">
               {renderWinnerOption(homeAbbr)}
-              {renderWinnerOption('EMPATE')}
+              {allowsDraw && renderWinnerOption('EMPATE')}
               {renderWinnerOption(awayAbbr)}
             </div>
           </div>
@@ -348,7 +355,7 @@ export const RespondChallengeModal: React.FC<RespondChallengeModalProps> = ({
         {challenge.challengeType === 'TOTAL_GOALS' && (
           <div className="challenge-prediction-box form-group">
             <label className="form-group__label" htmlFor="respond-goals-input">
-              Tu pronóstico de goles totales en la jornada
+              Tu pronóstico de {unit} totales en la jornada
             </label>
 
             {/* Lista de goles ya ocupados */}
@@ -357,7 +364,7 @@ export const RespondChallengeModal: React.FC<RespondChallengeModalProps> = ({
               <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', marginTop: 'var(--space-1)' }}>
                 {acceptedParticipants.map((p) => (
                   <span key={p.id} className="badge badge--secondary">
-                    {p.alias}: <strong>{p.predictedTotalGoals} goles</strong>
+                    {p.alias}: <strong>{p.predictedTotalGoals} {unit}</strong>
                   </span>
                 ))}
               </div>

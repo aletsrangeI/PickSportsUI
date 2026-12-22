@@ -13,6 +13,7 @@ import {
   useGetAwardsQuery,
   useScoreWeekMutation,
   useGetEventStandingsQuery,
+  useGetPicksQuery,
   useGetEventRoundsQuery,
   useGetLiguillaOverviewQuery,
   useGetWeekChallengesQuery,
@@ -20,7 +21,8 @@ import {
 } from '../../services/api';
 import { StandingsTable } from './StandingsTable';
 import { Trophy, Info, CheckCircle2, AlertCircle, RefreshCw, Flame, Swords, Mail } from 'lucide-react';
-import { AwardCard } from '../Awards/AwardsPage';
+import { AwardCard, FOOTBALL_ONLY_AWARD_TYPES } from '../Awards/AwardsPage';
+import { useIsPandaScoreLeague } from '../../hooks/useIsPandaScoreLeague';
 import { UserAvatar } from '../../components/common/UserAvatar';
 import { usePageTelemetry } from '../../components/layout/PageTelemetryContext';
 import {
@@ -36,6 +38,7 @@ import { ChampionsHall } from '../../components/champions/ChampionsHall';
 import { ChampionsAccessCard } from '../../components/champions/ChampionsAccessCard';
 import { useChampionsHall } from '../../hooks/useChampionsHall';
 import { resolveQuinielaSeason } from '../../utils/quinielaSeason';
+import { formatWeekStatus } from '../../utils/weekStatus';
 import type { Challenge } from '../../types';
 import '../Awards/AwardsPage.css';
 import './StandingsPage.css';
@@ -67,6 +70,8 @@ export const StandingsPage: React.FC = () => {
   const quinielas = quinielasResponse?.data || [];
   const activeQuiniela = quinielas.find((q) => q.id === activeQuinielaId) || quinielas[0];
   const quinielaId = activeQuiniela?.id || 0;
+  // Ligas PandaScore (esports): nombres de jornada y sin términos de fútbol.
+  const isPandaScore = useIsPandaScoreLeague(activeQuiniela?.leagueId);
 
   const isOwnerOrAdmin = activeQuiniela?.userRole === 'OWNER' || activeQuiniela?.userRole === 'ADMIN';
   const isCustomEvents = activeQuiniela?.quinielaType === 'CustomEvents';
@@ -163,22 +168,6 @@ export const StandingsPage: React.FC = () => {
     }
   }, [activeQuiniela, seasonsLoading, championsLoading, championsAvailable, mainTab]);
 
-  const formatWeekStatus = (status?: string | null): string => {
-    switch (status?.toUpperCase()) {
-      case 'SCORED':
-        return 'Finalizada';
-      case 'LOCKED':
-      case 'IN_PROGRESS':
-        return 'En Juego';
-      case 'PUBLISHED':
-        return 'Abierta';
-      case 'DRAFT':
-        return 'Próxima';
-      default:
-        return '';
-    }
-  };
-
   const { data: weeksData } = useGetWeeksBySeasonQuery(selectedSeasonId!, {
     skip: !selectedSeasonId || isCustomEvents,
   });
@@ -230,7 +219,10 @@ export const StandingsPage: React.FC = () => {
   const [scoreWeek, { isLoading: scoringWeek }] = useScoreWeekMutation();
 
   const standingsData = standingsResponse?.data;
-  const awards = awardsResponse?.data ?? [];
+  // En LoL no se muestran Humillado, Somnífero ni Empate Fallido (ni aunque haya ganadores)
+  const awards = (awardsResponse?.data ?? []).filter(
+    (a) => !(isPandaScore && FOOTBALL_ONLY_AWARD_TYPES.has(a.awardType))
+  );
   const currentWeek = weeks.find((w) => w.id === selectedWeekId);
   const isWeekAlreadyScored = currentWeek?.status?.toUpperCase() === 'SCORED';
   const isWeekLocked =
@@ -253,6 +245,12 @@ export const StandingsPage: React.FC = () => {
     skip: !selectedWeekId,
   });
   const weekMatches = matchesResponse?.data || [];
+  // Empate: mismo dato que usa MatchPicker (allowsDraw de los picks de la jornada); misma caché RTK
+  const { data: challengePicksResponse } = useGetPicksQuery(
+    { quinielaId, weekId: selectedWeekId! },
+    { skip: !quinielaId || !selectedWeekId || isCustomEvents || mainTab !== 'challenges' }
+  );
+  const allowsDraw = challengePicksResponse?.data?.allowsDraw ?? true;
 
   const {
     data: weekChallengesResponse,
@@ -592,7 +590,12 @@ export const StandingsPage: React.FC = () => {
               size="md"
               aria-label="Vista de posiciones semanal o general"
               items={[
-                { value: 'weekly', label: `Jornada ${currentWeek?.weekNumber || ''}`.trim() },
+                {
+                  value: 'weekly',
+                  label: isPandaScore
+                    ? currentWeek?.name || ''
+                    : `Jornada ${currentWeek?.weekNumber || ''}`.trim(),
+                },
                 { value: 'general', label: 'General' },
               ]}
               value={standingsTab}
@@ -749,7 +752,9 @@ export const StandingsPage: React.FC = () => {
             <div className="standings-page__rules-banner">
               <Info size={18} className="standings-page__rules-icon" aria-hidden="true" />
               <div className="standings-page__rules-text">
-                <strong>Regla de Desempate Oficial:</strong> 1° Más aciertos totales (Hits) → 2° Más sorpresas acertadas (Upsets ≤25%) → 3° Menos humillaciones (derrotas por 3+ goles).
+                <strong>Regla de Desempate Oficial:</strong>{isPandaScore
+                  ? ' 1° Más aciertos totales (Hits) → 2° Más sorpresas acertadas (Upsets ≤25%).'
+                  : ' 1° Más aciertos totales (Hits) → 2° Más sorpresas acertadas (Upsets ≤25%) → 3° Menos humillaciones (derrotas por 3+ goles).'}
               </div>
             </div>
 
@@ -767,6 +772,7 @@ export const StandingsPage: React.FC = () => {
                     : standingsData?.generalStandings ?? []
                 }
                 isWeeklyView={standingsTab === 'weekly'}
+                isPandaScore={isPandaScore}
               />
             )}
           </>
@@ -832,6 +838,7 @@ export const StandingsPage: React.FC = () => {
                     currentMemberId={currentMember?.id}
                     isOwnerOrAdmin={isOwnerOrAdmin}
                     onRespond={(ch) => setRespondingChallenge(ch)}
+                    isLoL={isPandaScore}
                   />
                 ))}
               </div>
@@ -885,6 +892,7 @@ export const StandingsPage: React.FC = () => {
                     currentMemberId={currentMember?.id}
                     isOwnerOrAdmin={isOwnerOrAdmin}
                     onRespond={(ch) => setRespondingChallenge(ch)}
+                    isLoL={isPandaScore}
                   />
                 ))}
               </div>
@@ -903,6 +911,8 @@ export const StandingsPage: React.FC = () => {
           members={quinielaMembers}
           currentMemberId={currentMember?.id}
           weekMatches={weekMatches}
+          isLoL={isPandaScore}
+          allowsDraw={allowsDraw}
         />
       )}
 
@@ -912,6 +922,8 @@ export const StandingsPage: React.FC = () => {
           onClose={() => setRespondingChallenge(null)}
           challenge={respondingChallenge}
           weekMatches={weekMatches}
+          isLoL={isPandaScore}
+          allowsDraw={allowsDraw}
         />
       )}
     </div>

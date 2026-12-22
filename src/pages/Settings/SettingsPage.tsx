@@ -40,6 +40,7 @@ import { NotificationPreferencesSection } from './NotificationPreferencesSection
 import { UserAvatar } from '../../components/common/UserAvatar';
 import { GlisseModal } from '../../components/common/GlisseModal';
 import { useTheme, type ThemeMode } from '../../hooks/useTheme';
+import { useIsPandaScoreLeague } from '../../hooks/useIsPandaScoreLeague';
 import { TrophyShowcase } from '../../components/achievements/TrophyShowcase';
 import { TitlePicker } from '../../components/achievements/TitlePicker';
 import { useTrophyShowcase } from '../../components/achievements/useTrophyShowcase';
@@ -110,6 +111,8 @@ export const SettingsPage: React.FC = () => {
   const activeQuinielaId = useSelector((state: RootState) => state.quiniela.activeQuinielaId);
   const { data: quinielasResponse } = useGetQuinielasQuery();
   const activeQuiniela = quinielasResponse?.data?.find(q => q.id === activeQuinielaId);
+  // Ligas PandaScore (LoL): tarjetas de partidos sin Liga MX ni ESPN
+  const isPandaScore = useIsPandaScoreLeague(activeQuiniela?.leagueId);
 
   const [uploadAvatar, { isLoading: isUploading }] = useUploadAvatarMutation();
   const [removeAvatar, { isLoading: isDeleting }] = useRemoveAvatarMutation();
@@ -430,9 +433,11 @@ export const SettingsPage: React.FC = () => {
             <Link to="/fixtures" className="settings-tool-card">
               <CalendarDays size={18} className="settings-tool-card__glyph" aria-hidden="true" />
               <div className="settings-tool-card__content">
-                <h4 className="settings-tool-card__title">Partidos & Resultados de Jornada</h4>
+                <h4 className="settings-tool-card__title">{isPandaScore ? 'Partidos y calendario' : 'Partidos & Resultados de Jornada'}</h4>
                 <p className="settings-tool-card__desc">
-                  Revisa el calendario oficial de Liga MX, horarios, canales de transmisión y marcadores en vivo.
+                  {isPandaScore
+                    ? 'Revisa el calendario, horarios, canales de transmisión y resultados en vivo.'
+                    : 'Revisa el calendario oficial de Liga MX, horarios, canales de transmisión y marcadores en vivo.'}
                 </p>
               </div>
               <ChevronRight size={20} className="settings-tool-card__arrow" aria-hidden="true" />
@@ -486,9 +491,11 @@ export const SettingsPage: React.FC = () => {
             <Link to="/fixtures" className="settings-tool-card">
               <CalendarDays size={18} className="settings-tool-card__glyph" aria-hidden="true" />
               <div className="settings-tool-card__content">
-                <h4 className="settings-tool-card__title">Partidos & Sincronización ESPN</h4>
+                <h4 className="settings-tool-card__title">{isPandaScore ? 'Partidos y calendario' : 'Partidos & Sincronización ESPN'}</h4>
                 <p className="settings-tool-card__desc">
-                  Revisa el calendario oficial de Liga MX, marcadores en vivo y resultados actualizados por jornada.
+                  {isPandaScore
+                    ? 'Revisa el calendario, marcadores en vivo y resultados actualizados automáticamente.'
+                    : 'Revisa el calendario oficial de Liga MX, marcadores en vivo y resultados actualizados por jornada.'}
                 </p>
               </div>
               <ChevronRight size={20} className="settings-tool-card__arrow" aria-hidden="true" />

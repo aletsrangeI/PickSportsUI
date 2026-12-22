@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useDashboard } from '../../hooks/useDashboard';
 import { usePicks } from '../../hooks/usePicks';
+import { useIsPandaScoreLeague } from '../../hooks/useIsPandaScoreLeague';
 import { useGetLiguillaOverviewQuery } from '../../services/api';
 import { usePageTelemetry } from '../../components/layout/PageTelemetryContext';
 import { MatchCard } from '../../components/matches/MatchCard';
@@ -74,6 +75,8 @@ export const DashboardPage: React.FC = () => {
     handleCopyInviteCode,
     handleTogglePayment,
   } = useDashboard();
+
+  const isPandaScoreLeague = useIsPandaScoreLeague(quiniela?.leagueId);
 
   const { data: liguillaData } = useGetLiguillaOverviewQuery(quiniela?.id || 0, {
     skip: !quiniela?.id,
@@ -458,7 +461,12 @@ export const DashboardPage: React.FC = () => {
               {/* 4. Alertas / Arena */}
               <section className="dashboard-rail__section">
                 <WrappedBanner quinielaId={quiniela.id} />
-                <PendingChallengesBanner quinielaId={quiniela.id} weekMatches={matches} />
+                <PendingChallengesBanner
+                  quinielaId={quiniela.id}
+                  weekMatches={matches}
+                  isLoL={isPandaScoreLeague}
+                  allowsDraw={allowsDraw}
+                />
 
                 {showLiguillaHero && (
                   <Link to="/liguilla" className="dashboard-rail__alert-link">
@@ -528,6 +536,7 @@ export const DashboardPage: React.FC = () => {
                 members={pickMembers}
                 picks={allPicks}
                 currentUserMemberId={effectiveCurrentUserMemberId}
+                allowsDraw={allowsDraw}
               />
             )}
           </div>

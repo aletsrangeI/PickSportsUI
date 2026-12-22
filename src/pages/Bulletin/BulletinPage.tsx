@@ -5,6 +5,7 @@ import { usePageTelemetry } from '../../components/layout/PageTelemetryContext';
 import type { BulletinPulse, BulletinWinner, PodiumMember, RadarMover } from '../../types';
 import { UserAvatar } from '../../components/common/UserAvatar';
 import { BulletinChronicle } from './BulletinChronicle';
+import { useIsPandaScoreLeague } from '../../hooks/useIsPandaScoreLeague';
 import {
   Activity,
   AlertCircle,
@@ -80,7 +81,10 @@ const WinnerRow: React.FC<{ winner: BulletinWinner }> = ({ winner }) => (
   </div>
 );
 
-const PodiumCard: React.FC<{ member: PodiumMember }> = ({ member }) => {
+const PodiumCard: React.FC<{ member: PodiumMember; isPandaScore?: boolean }> = ({
+  member,
+  isPandaScore = false,
+}) => {
   const medal = MEDALS[member.position] ?? { label: `${member.position}°`, modifier: 'default' };
   return (
     <article className={`podium-item podium-item--${medal.modifier}`}>
@@ -93,7 +97,7 @@ const PodiumCard: React.FC<{ member: PodiumMember }> = ({ member }) => {
       <p className="podium-item__stats mono tabular-nums">
         {member.hits} aciertos · {member.accuracyPct}%
       </p>
-      {(member.upsetHits > 0 || member.humillaciones > 0) && (
+      {(member.upsetHits > 0 || (!isPandaScore && member.humillaciones > 0)) && (
         <p className="podium-item__extra">
           {member.upsetHits > 0 && (
             <span className="podium-item__chip podium-item__chip--upset mono">
@@ -101,7 +105,7 @@ const PodiumCard: React.FC<{ member: PodiumMember }> = ({ member }) => {
               {member.upsetHits} sorpresa{member.upsetHits > 1 ? 's' : ''}
             </span>
           )}
-          {member.humillaciones > 0 && (
+          {!isPandaScore && member.humillaciones > 0 && (
             <span className="podium-item__chip podium-item__chip--infamy mono">
               <Skull size={12} strokeWidth={1.75} aria-hidden="true" />
               {member.humillaciones} goleada{member.humillaciones > 1 ? 's' : ''}
@@ -287,6 +291,7 @@ const CHALLENGE_TYPE_META: Record<
 export const BulletinPage: React.FC = () => {
   const {
     quinielaId,
+    activeQuiniela,
     seasons,
     weeks,
     selectedSeasonId,
@@ -315,6 +320,9 @@ export const BulletinPage: React.FC = () => {
     handleRegenerateChronicle,
     handleSaveChronicle,
   } = useBulletin();
+
+  // Ligas PandaScore (esports): nombres de jornada propios y sin términos de fútbol.
+  const isPandaScore = useIsPandaScoreLeague(activeQuiniela?.leagueId);
 
   const handleSeasonChange = (id: number) => {
     setSelectedSeasonId(id);
@@ -370,7 +378,7 @@ export const BulletinPage: React.FC = () => {
   usePageTelemetry({
     title: 'BOLETÍN',
     subtitle: bulletin
-      ? `EDICIÓN JORNADA ${bulletin.weekNumber} // WEEKLY`
+      ? `EDICIÓN ${isPandaScore ? bulletin.weekName : `JORNADA ${bulletin.weekNumber}`} // WEEKLY`
       : 'PICKSPORTS WEEKLY // CRÓNICA',
     mode: 'arena',
     hideRightRail: true,
@@ -451,7 +459,7 @@ export const BulletinPage: React.FC = () => {
             />
             <div className="bulletin-masthead__top">
               <span className="bulletin-masthead__seal mono tabular-nums">
-                EDICIÓN JORNADA {bulletin.weekNumber}
+                EDICIÓN {isPandaScore ? bulletin.weekName : `JORNADA ${bulletin.weekNumber}`}
               </span>
               <span className="bulletin-masthead__official mono">
                 <BadgeCheck size={13} strokeWidth={1.75} aria-hidden="true" />
@@ -590,6 +598,7 @@ export const BulletinPage: React.FC = () => {
                 generatedByAi={bulletin.generatedByAi}
                 narrativeModel={bulletin.narrativeModel}
                 weekNumber={bulletin.weekNumber}
+                weekLabel={isPandaScore ? bulletin.weekName : undefined}
                 isOwnerOrAdmin={isOwnerOrAdmin}
                 isEditing={isEditingChronicle}
                 headlineDraft={headlineDraft}
@@ -619,7 +628,7 @@ export const BulletinPage: React.FC = () => {
                 ) : (
                   <div className="bulletin-podium">
                     {bulletin.podium.map((member) => (
-                      <PodiumCard key={member.memberId} member={member} />
+                      <PodiumCard key={member.memberId} member={member} isPandaScore={isPandaScore} />
                     ))}
                   </div>
                 )}
@@ -714,7 +723,8 @@ export const BulletinPage: React.FC = () => {
                 </div>
               </section>
 
-              {/* Sala de la Infamia */}
+              {/* Sala de la Infamia (solo fútbol: en PandaScore no aplica) */}
+              {!isPandaScore && (
               <section className="bulletin-section bulletin-infamy" aria-label="Sala de la Infamia">
                 <header className="bulletin-infamy__header arena-banner arena-banner--loss">
                   <Skull
@@ -768,6 +778,7 @@ export const BulletinPage: React.FC = () => {
                   </div>
                 </div>
               </section>
+              )}
 
               {/* Resumen de Retos de la Jornada (SPEC-022) */}
               {bulletin.challenges && bulletin.challenges.length > 0 && (
@@ -804,7 +815,9 @@ export const BulletinPage: React.FC = () => {
                               }`}
                             >
                               {TypeIcon && <TypeIcon size={13} strokeWidth={1.75} aria-hidden />}
-                              <span>{typeMeta?.label ?? challenge.challengeType}</span>
+                              <span>{isPandaScore && challenge.challengeType === 'TOTAL_GOALS'
+                                ? 'Total de Mapas'
+                                : typeMeta?.label ?? challenge.challengeType}</span>
                             </span>
                             <span
                               className={`bulletin-challenge-item__mode mono ${
@@ -843,7 +856,7 @@ export const BulletinPage: React.FC = () => {
                                 <strong>Nadie le atinó</strong>
                                 <p>
                                   {challenge.resolutionSummary ||
-                                    'Todos los participantes fallaron su pronóstico o se pasaron de goles.'}
+                                    `Todos los participantes fallaron su pronóstico o se pasaron de ${isPandaScore ? 'mapas' : 'goles'}.`}
                                 </p>
                               </div>
                             </div>
@@ -935,7 +948,7 @@ export const BulletinPage: React.FC = () => {
                 <div className="bulletin-rail__head">
                   <span className="bulletin-rail__eyebrow mono">RESUMEN RÁPIDO</span>
                   <strong className="bulletin-rail__heading">
-                    Jornada {bulletin.weekNumber}
+                    {isPandaScore ? bulletin.weekName : `Jornada ${bulletin.weekNumber}`}
                   </strong>
                 </div>
 
@@ -951,6 +964,7 @@ export const BulletinPage: React.FC = () => {
                   )}
                 </div>
 
+                {!isPandaScore && (
                 <div className="bulletin-rail__block">
                   <span className="bulletin-rail__label mono bulletin-tone--loss">
                     <Skull size={13} strokeWidth={1.75} aria-hidden="true" />
@@ -962,6 +976,7 @@ export const BulletinPage: React.FC = () => {
                     <p className="bulletin-empty-note">Nadie sufrió goleada.</p>
                   )}
                 </div>
+                )}
 
                 {bulletin.radar && (
                   <div className="bulletin-rail__block">

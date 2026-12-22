@@ -15,7 +15,11 @@ import { ChampionsAccessCard } from '../../components/champions/ChampionsAccessC
 import { usePageTelemetry } from '../../components/layout/PageTelemetryContext';
 import { getMostRelevantWeekForAwards } from '../../utils/weekSelection';
 import { resolveQuinielaSeason } from '../../utils/quinielaSeason';
+import { useIsPandaScoreLeague } from '../../hooks/useIsPandaScoreLeague';
 import './AwardsPage.css';
+
+/** Premios de fútbol (goles/empates) que no aplican a ligas PandaScore (LoL) */
+export const FOOTBALL_ONLY_AWARD_TYPES = new Set(['HUMILLADO', 'SOMNIFERO', 'EMPATE_FALLIDO']);
 
 export interface AwardCardMeta {
   title: string;
@@ -173,6 +177,8 @@ export const AwardsPage: React.FC = () => {
   const quinielas = quinielasResponse?.data || [];
   const activeQuiniela = quinielas.find((q) => q.id === activeQuinielaId) || quinielas[0];
   const quinielaId = activeQuiniela?.id || 0;
+  // Ligas PandaScore (LoL): sin premios de goles/empates
+  const isPandaScore = useIsPandaScoreLeague(activeQuiniela?.leagueId);
 
   usePageTelemetry({
     title: 'Premios',
@@ -212,7 +218,9 @@ export const AwardsPage: React.FC = () => {
     { skip: !quinielaId }
   );
 
-  const awards = awardsResponse?.data ?? [];
+  const awards = (awardsResponse?.data ?? []).filter(
+    (a) => !(isPandaScore && FOOTBALL_ONLY_AWARD_TYPES.has(a.awardType))
+  );
 
   if (!quinielaId) {
     return (

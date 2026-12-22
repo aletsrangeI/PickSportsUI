@@ -543,3 +543,13 @@ select option {
 :is(.lg-tab-bar, .lg-segmented) > .lg-tab-bar-glass {
   --lg-blur: 3px;
 }
+
+/* Logos de PandaScore (negros en su mayoría): contorno blanco para que se lean sobre fondo oscuro.
+   En tema claro no hace falta. */
+:root:not([data-theme="light"]) img[src*="pandascore.co"] {
+  filter:
+    drop-shadow(1px 0 0 #ffffff)
+    drop-shadow(-1px 0 0 #ffffff)
+    drop-shadow(0 1px 0 #ffffff)
+    drop-shadow(0 -1px 0 #ffffff);
+}

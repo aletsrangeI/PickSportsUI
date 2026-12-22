@@ -33,12 +33,26 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 const OwnerOrAdminRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, isAuthenticated } = useSelector((state: RootState) => state.auth);
   const activeQuinielaId = useSelector((state: RootState) => state.quiniela.activeQuinielaId);
-  const { data: quinielasResponse } = useGetQuinielasQuery(undefined, { skip: !isAuthenticated });
+  const { data: quinielasResponse, isLoading: isQuinielasLoading, isError: isQuinielasError } =
+    useGetQuinielasQuery(undefined, { skip: !isAuthenticated });
   const quinielas = quinielasResponse?.data || [];
   const activeQuiniela = quinielas.find((q) => q.id === activeQuinielaId);
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
+  }
+
+  // Carga inicial de quinielas: no redirigir mientras llegan los datos (ni en recargas de /share o /admin/migracion)
+  const isGlobalAdmin =
+    user?.role?.toUpperCase() === 'ADMIN' || user?.role?.toUpperCase() === 'OWNER';
+  const isInitialQuinielasLoad =
+    !isGlobalAdmin && (isQuinielasLoading || (!quinielasResponse && !isQuinielasError));
+  if (isInitialQuinielasLoad) {
+    return (
+      <div style={{ padding: 'var(--space-2xl) 0', textAlign: 'center' }}>
+        <p style={{ color: 'var(--text-secondary)' }}>Cargando información de quinielas...</p>
+      </div>
+    );
   }
 
   const isOwnerOrAdmin =
