@@ -502,10 +502,9 @@ select option {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  height: 100%;
-  padding: 0 40px 0 var(--lg-control-pad, 14px);
-  line-height: normal;
-  overflow: hidden;
+  height: var(--lg-control-size, 40px);
+  line-height: var(--lg-control-size, 40px);
+  padding: 0 38px 0 var(--lg-control-pad, 14px);
   white-space: nowrap;
   text-overflow: ellipsis;
   appearance: none !important;
