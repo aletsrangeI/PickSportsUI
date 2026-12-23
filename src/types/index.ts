@@ -139,6 +139,8 @@ export interface QuinielaMember {
 export interface QuinielaDetail extends Quiniela {
   currentUserMemberId?: number;
   members: QuinielaMember[];
+  /** Solo verdadero para el dueño, entre torneos (SPEC-036). La UI no recalcula fechas. */
+  canRemoveMembers?: boolean;
 }
 
 export interface CreateQuinielaRequest {

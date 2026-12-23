@@ -22,6 +22,7 @@ import {
   ChevronRight,
   Swords,
   CreditCard,
+  Trash2,
 } from 'lucide-react';
 import { useDashboard } from '../../hooks/useDashboard';
 import { usePicks } from '../../hooks/usePicks';
@@ -36,6 +37,8 @@ import { PendingChallengesBanner } from '../../components/challenges/PendingChal
 import { WrappedBanner } from '../Wrapped/WrappedBanner';
 import { CardsAccessCard } from '../../components/cards/CardsAccessCard';
 import { WeekCardUses } from '../../components/cards/WeekCardUses';
+import { RemoveMemberDialog } from '../../components/quiniela/RemoveMemberDialog';
+import type { QuinielaMember } from '../../types';
 import './DashboardPage.css';
 
 interface OutletContextType {
@@ -66,6 +69,7 @@ const WELCOME_STEPS = [
 export const DashboardPage: React.FC = () => {
   const { openCreateModal, openJoinModal } = useOutletContext<OutletContextType>();
   const [activeTab, setActiveTab] = useState<DashboardTab>('picks');
+  const [memberToRemove, setMemberToRemove] = useState<QuinielaMember | null>(null);
   const currentUser = useSelector((state: RootState) => state.auth.user);
 
   const {
@@ -604,6 +608,7 @@ export const DashboardPage: React.FC = () => {
                 <tbody>
                   {quiniela.members?.map((member, index) => {
                     const isThisUser = member.id === effectiveCurrentUserMemberId;
+                    const canRemove = Boolean(quiniela.canRemoveMembers) && member.userId !== quiniela.ownerId;
                     return (
                       <tr
                         key={member.id}
@@ -613,13 +618,26 @@ export const DashboardPage: React.FC = () => {
                       >
                         <td className="dashboard-members-table__rank">{index + 1}</td>
                         <td>
-                          <div className="dashboard-members-table__name">
-                            <span className="dashboard-members-table__alias">
-                              {member.alias}
-                              {isThisUser && <span className="telemetry-tag telemetry-tag--open">TÚ</span>}
-                            </span>
-                            {member.displayName && member.displayName !== member.alias && (
-                              <span className="dashboard-members-table__display">{member.displayName}</span>
+                          <div className={canRemove ? 'dashboard-members-table__removable' : undefined}>
+                            <div className="dashboard-members-table__name">
+                              <span className="dashboard-members-table__alias">
+                                {member.alias}
+                                {isThisUser && <span className="telemetry-tag telemetry-tag--open">TÚ</span>}
+                              </span>
+                              {member.displayName && member.displayName !== member.alias && (
+                                <span className="dashboard-members-table__display">{member.displayName}</span>
+                              )}
+                            </div>
+                            {canRemove && (
+                              <button
+                                type="button"
+                                className="btn btn--ghost btn--icon dashboard-members-table__remove"
+                                onClick={() => setMemberToRemove(member)}
+                                aria-label={`Eliminar a ${member.alias}`}
+                                title="Eliminar"
+                              >
+                                <Trash2 size={18} aria-hidden="true" />
+                              </button>
                             )}
                           </div>
                         </td>
@@ -671,6 +689,14 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {memberToRemove && (
+        <RemoveMemberDialog
+          quinielaId={quiniela.id}
+          member={memberToRemove}
+          onClose={() => setMemberToRemove(null)}
+        />
       )}
 
       {/* Notificación flotante de confirmación (siempre visible con scroll) */}

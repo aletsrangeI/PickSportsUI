@@ -352,6 +352,25 @@ export const api = createApi({
       ],
     }),
 
+    removeMember: builder.mutation<ApiResponse<unknown>, { quinielaId: number; memberId: number }>({
+      query: ({ quinielaId, memberId }) => ({
+        url: `/quinielas/${quinielaId}/members/${memberId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (_result, error, { quinielaId }) =>
+        error
+          ? []
+          : [
+              'Quinielas',
+              { type: 'QuinielaDetail', id: quinielaId },
+              'Duels',
+              'Challenges',
+              'Picks',
+              'Standings',
+              'Cards',
+            ],
+    }),
+
     // ─── Seasons ─────────────────────────────────────────────────────────────
     getSeasons: builder.query<ApiResponse<SeasonSummary[]>, number | null | undefined | void>({
       query: (leagueId) => (leagueId ? `/seasons?leagueId=${leagueId}` : '/seasons'),
@@ -1124,6 +1143,7 @@ export const {
   useJoinQuinielaMutation,
   useStartNextSeasonMutation,
   useUpdateMemberPaymentMutation,
+  useRemoveMemberMutation,
   // ESPN
   useGetSeasonsQuery,
   useGetWeeksBySeasonQuery,

@@ -735,6 +735,42 @@
   font-weight: 700;
 }
 
+/* Eliminar integrante (SPEC-036). El ancho acotado deja el botón dentro de 390px
+   sin deslizar la tabla, aunque el alias tenga 50 caracteres. */
+.dashboard-members-table__removable {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 180px;
+  max-width: 220px;
+}
+
+.dashboard-members-table__removable .dashboard-members-table__name {
+  overflow-wrap: anywhere;
+}
+
+.dashboard-members-table__remove {
+  flex-shrink: 0;
+  color: var(--ink-loss);
+}
+
+@media (min-width: 768px) {
+  .dashboard-members-table__removable {
+    max-width: 360px;
+  }
+}
+
+.remove-member-dialog__title {
+  overflow-wrap: anywhere;
+}
+
+.remove-member-dialog__text {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-primary);
+}
+
 /* --------------------------------------------------------------------------
    Empty states
    -------------------------------------------------------------------------- */
