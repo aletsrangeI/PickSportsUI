@@ -82,6 +82,7 @@ import type {
   UpdateNotificationPreferencesRequest,
   QuinielaNotificationLevel,
   NotificationInboxDto,
+  ProviderStatus,
 } from '../types';
 
 const baseQuery = fetchBaseQuery({
@@ -213,7 +214,7 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
 export const api = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithReauth,
-  tagTypes: ['Quinielas', 'QuinielaDetail', 'Auth', 'Seasons', 'Weeks', 'Matches', 'EspnHealth', 'Leagues', 'Picks', 'Standings', 'Awards', 'Bulletin', 'CustomEvents', 'Liguilla', 'Challenges', 'Wrapped', 'Achievements', 'Duels', 'Champions', 'NotificationPreferences', 'NotificationInbox'],
+  tagTypes: ['Quinielas', 'QuinielaDetail', 'Auth', 'Seasons', 'Weeks', 'Matches', 'EspnHealth', 'Leagues', 'Picks', 'Standings', 'Awards', 'Bulletin', 'CustomEvents', 'Liguilla', 'Challenges', 'Wrapped', 'Achievements', 'Duels', 'Champions', 'NotificationPreferences', 'NotificationInbox', 'ProviderStatus'],
   endpoints: (builder) => ({
     // ─── Leagues ─────────────────────────────────────────────────────────────
     getLeagues: builder.query<ApiResponse<League[]>, void>({
@@ -366,7 +367,7 @@ export const api = createApi({
         url: `/seasons/${seasonId}/sync-full`,
         method: 'POST',
       }),
-      invalidatesTags: ['Seasons', 'Weeks', 'Matches', 'Picks', 'Standings'],
+      invalidatesTags: ['Seasons', 'Weeks', 'Matches', 'Picks', 'Standings', 'EspnHealth', 'ProviderStatus'],
     }),
 
     // SPEC-033 Temporadas desde la app
@@ -396,7 +397,13 @@ export const api = createApi({
         url: `/weeks/${weekId}/sync-espn`,
         method: 'POST',
       }),
-      invalidatesTags: (_result, _error, weekId) => [{ type: 'Matches', id: weekId }, 'Picks', 'Standings'],
+      invalidatesTags: (_result, _error, weekId) => [
+        { type: 'Matches', id: weekId },
+        'Picks',
+        'Standings',
+        'EspnHealth',
+        'ProviderStatus',
+      ],
     }),
 
     importManualJson: builder.mutation<ApiResponse<SyncResult>, { weekId: number; rawJson: string }>({
@@ -433,6 +440,12 @@ export const api = createApi({
     getEspnHealth: builder.query<ApiResponse<EspnHealthStatus>, void>({
       query: () => '/admin/espn-health',
       providesTags: ['EspnHealth'],
+    }),
+
+    // SPEC-035 Proveedores de datos (solo ADMIN): sin sondeo automático
+    getProviderStatuses: builder.query<ApiResponse<ProviderStatus[]>, void>({
+      query: () => '/admin/provider-sync/providers',
+      providesTags: ['ProviderStatus'],
     }),
 
     // ─── Picks ───────────────────────────────────────────────────────────────
@@ -1065,6 +1078,8 @@ export const {
   useSyncWeekFromEspnMutation,
   useImportManualJsonMutation,
   useGetEspnHealthQuery,
+  // SPEC-035 Proveedores de datos
+  useGetProviderStatusesQuery,
   // SPEC-015 Dónde Ver
   useSyncWeekBroadcastersMutation,
   useUpdateMatchBroadcastersMutation,

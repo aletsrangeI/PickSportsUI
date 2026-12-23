@@ -30,6 +30,7 @@ const FALLBACKS: ReadonlyArray<{ path: string; end?: boolean; config: PageTeleme
   { path: '/share', config: { title: 'COMPARTIR' } },
   { path: '/settings', config: { title: 'PERFIL' } },
   { path: '/admin/temporadas', config: { title: 'TEMPORADAS' } },
+  { path: '/admin/proveedores', config: { title: 'PROVEEDORES' } },
   { path: '/admin/migracion', config: { title: 'MIGRACIÓN' } },
 ];
 

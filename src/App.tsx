@@ -14,6 +14,7 @@ import { BulletinPage } from './pages/Bulletin/BulletinPage';
 import { WrappedPage } from './pages/Wrapped/WrappedPage';
 import { MigrationPage } from './pages/Admin/MigrationPage';
 import { SeasonsAdminPage } from './pages/Admin/SeasonsAdminPage';
+import { ProvidersAdminPage } from './pages/Admin/ProvidersAdminPage';
 import { SettingsPage } from './pages/Settings/SettingsPage';
 import { ActivatePage } from './pages/Auth/ActivatePage';
 import { LiguillaPage } from './components/liguilla/LiguillaPage';
@@ -143,6 +144,8 @@ export const App: React.FC = () => {
           />
           {/* SPEC-033: la propia página redirige a /settings si el usuario no es ADMIN */}
           <Route path="admin/temporadas" element={<SeasonsAdminPage />} />
+          {/* SPEC-035: la propia página redirige a /settings si el usuario no es ADMIN */}
+          <Route path="admin/proveedores" element={<ProvidersAdminPage />} />
         </Route>
 
         {/* SPEC-014 Wrapped: pantalla completa, sin AppLayout (sin BottomNav) */}

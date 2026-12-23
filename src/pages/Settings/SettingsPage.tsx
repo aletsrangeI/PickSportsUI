@@ -6,6 +6,7 @@ import {
   ShieldCheck,
   FileSpreadsheet,
   CalendarDays,
+  Activity,
   LogOut,
   ChevronRight,
   Wrench,
@@ -482,6 +483,18 @@ export const SettingsPage: React.FC = () => {
                   <p className="settings-tool-card__desc">
                     Crea la siguiente temporada, márcala como vigente y finaliza la anterior.
                   </p>
+                </div>
+                <ChevronRight size={20} className="settings-tool-card__arrow" aria-hidden="true" />
+              </Link>
+            )}
+
+            {/* SPEC-035: Proveedores de datos (solo administrador del sistema) */}
+            {isAdmin && (
+              <Link to="/admin/proveedores" className="settings-tool-card">
+                <Activity size={18} className="settings-tool-card__glyph" aria-hidden="true" />
+                <div className="settings-tool-card__content">
+                  <h4 className="settings-tool-card__title">Proveedores de datos</h4>
+                  <p className="settings-tool-card__desc">Revisa el estado de ESPN y PandaScore.</p>
                 </div>
                 <ChevronRight size={20} className="settings-tool-card__arrow" aria-hidden="true" />
               </Link>

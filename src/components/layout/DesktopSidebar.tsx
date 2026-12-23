@@ -19,6 +19,7 @@ import {
   useSidebar,
 } from 'glisse';
 import {
+  Activity,
   Award,
   Calendar,
   CalendarDays,
@@ -232,6 +233,18 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ onCreateClick, o
                       >
                         <CalendarRange size={18} strokeWidth={1.75} />
                         <span>Temporadas</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
+                  {isGlobalAdmin && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={isPathActive(pathname, '/admin/proveedores')}
+                        tooltip="Proveedores"
+                        render={<Link to="/admin/proveedores" />}
+                      >
+                        <Activity size={18} strokeWidth={1.75} />
+                        <span>Proveedores</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   )}

@@ -331,6 +331,20 @@ export interface EspnHealthStatus {
   errorMessage?: string;
 }
 
+/** SPEC-035: estado de un proveedor de datos (GET /admin/provider-sync/providers). */
+export interface ProviderStatus {
+  provider: 'ESPN' | 'PANDASCORE';
+  enabled: boolean;
+  status: 'OK' | 'ERROR' | 'IDLE' | 'DISABLED';
+  lastRunUtc?: string | null;
+  /** null: el proveedor no registra sus consultas (PandaScore). */
+  calls24h?: number | null;
+  failures24h?: number | null;
+  lastError?: string | null;
+  /** null: el proveedor no informa cuota (ESPN) o aún no hay lectura. */
+  quotaRemaining?: number | null;
+}
+
 export interface SyncResult {
   isSuccess: boolean;
   weeksSynced: number;

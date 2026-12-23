@@ -25,6 +25,12 @@ import './FixturesPage.css';
 
 type ToastType = 'success' | 'warning' | 'error';
 
+/** Lee el mensaje de la API (forma { data?: { message?: string } }) o usa el texto de respaldo. */
+const readApiMessage = (err: unknown, fallback: string): string => {
+  const apiMessage = (err as { data?: { message?: string } } | null | undefined)?.data?.message;
+  return apiMessage || fallback;
+};
+
 export const FixturesPage: React.FC = () => {
   const [selectedLeagueId, setSelectedLeagueId] = useState<number | null>(null);
   // Temporada elegida a mano; solo vale para la quiniela y liga en las que se eligió (SPEC-033)
@@ -51,6 +57,9 @@ export const FixturesPage: React.FC = () => {
     activeQuiniela?.userRole === 'OWNER' ||
     activeQuiniela?.userRole === 'ADMIN' ||
     quinielas.some((q) => q.userRole === 'OWNER' || q.userRole === 'ADMIN');
+
+  // SPEC-035 (R1): importar JSON y Modo Contingencia solo para el ADMIN global
+  const isGlobalAdmin = user?.role?.toUpperCase() === 'ADMIN';
 
   const { data: leaguesResponse } = useGetLeaguesQuery();
   const leagues = leaguesResponse?.data ?? [];
@@ -153,8 +162,8 @@ export const FixturesPage: React.FC = () => {
     try {
       const result = await syncWeek(selectedWeekId).unwrap();
       showToast(result.message, 'success');
-    } catch {
-      showToast('Error al sincronizar la jornada.', 'error');
+    } catch (err) {
+      showToast(readApiMessage(err, 'Error al sincronizar la jornada.'), 'error');
     }
   };
 
@@ -175,8 +184,8 @@ export const FixturesPage: React.FC = () => {
       showToast(result.message, 'success');
       setShowImportModal(false);
       setImportJsonText('');
-    } catch {
-      showToast('Error al importar el JSON.', 'error');
+    } catch (err) {
+      showToast(readApiMessage(err, 'Error al importar el JSON.'), 'error');
     }
   };
 
@@ -209,7 +218,7 @@ export const FixturesPage: React.FC = () => {
           </p>
         </div>
         {isOwnerOrAdmin && !isPandaScoreLeague && (
-          <ApiHealthBadge onContingencyClick={() => setShowImportModal(true)} />
+          <ApiHealthBadge onContingencyClick={isGlobalAdmin ? () => setShowImportModal(true) : undefined} />
         )}
       </div>
 
@@ -315,15 +324,17 @@ export const FixturesPage: React.FC = () => {
               </button>
             )}
 
-            <button
-              type="button"
-              className="btn btn--secondary btn--sm"
-              onClick={() => setShowImportModal(true)}
-              title="Pegar JSON copiado del navegador"
-            >
-              <FileJson size={14} aria-hidden="true" />
-              Importar JSON
-            </button>
+            {isGlobalAdmin && (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => setShowImportModal(true)}
+                title="Pegar JSON copiado del navegador"
+              >
+                <FileJson size={14} aria-hidden="true" />
+                Importar JSON
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -417,7 +428,7 @@ export const FixturesPage: React.FC = () => {
 
       {/* Modal importación manual */}
       <GlisseModal
-        open={showImportModal}
+        open={isGlobalAdmin && showImportModal}
         onOpenChange={setShowImportModal}
         title="Importar JSON Manual"
         footer={

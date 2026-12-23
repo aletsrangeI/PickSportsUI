@@ -1,0 +1,225 @@
+/* ==========================================================================
+   ProvidersAdminPage.css — Proveedores de datos (SPEC-035 · R8)
+   Vanilla CSS + BEM · 100% tokens.css · Botones 44px · Cifras en mono
+   ========================================================================== */
+
+.providers-admin {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-12);
+  color: var(--ink-primary);
+  min-width: 0;
+}
+
+.providers-admin__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--radius-control);
+}
+
+.providers-admin__back:hover {
+  color: var(--ink-primary);
+  text-decoration: none;
+}
+
+.providers-admin__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.providers-admin__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.providers-admin__subtitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.providers-admin__toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.providers-admin__refresh {
+  min-height: 44px;
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
+}
+
+.providers-admin__refresh:disabled {
+  cursor: progress;
+}
+
+.providers-admin__state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.providers-admin__spinner {
+  flex-shrink: 0;
+  animation: providers-admin-spin 1s linear infinite;
+}
+
+@keyframes providers-admin-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .providers-admin__spinner {
+    animation: none;
+  }
+}
+
+.providers-admin__alert {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.providers-admin__retry {
+  min-height: 44px;
+  margin-left: auto;
+}
+
+/* Lista de proveedores */
+.providers-admin__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.providers-admin__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.providers-admin__card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.providers-admin__card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  color: var(--ink-primary);
+}
+
+.providers-admin__coverage {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+}
+
+/* Datos: mismo patrón de cajas que SeasonsAdminPage */
+.providers-admin__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.providers-admin__facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+}
+
+.providers-admin__facts dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.providers-admin__facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+/* Último error: el texto del prefijo indica el problema sin depender del color */
+.providers-admin__error {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--ink-loss);
+  background-color: var(--status-loss-tint);
+  border: 1px solid var(--status-loss);
+  border-radius: var(--radius-control);
+}
+
+.providers-admin__error-label {
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .providers-admin {
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+  }
+
+  .providers-admin__facts {
+    grid-template-columns: 1fr;
+  }
+
+  .providers-admin__card {
+    padding: var(--space-3);
+  }
+}
