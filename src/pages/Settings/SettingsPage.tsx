@@ -46,6 +46,7 @@ import { TrophyShowcase } from '../../components/achievements/TrophyShowcase';
 import { TitlePicker } from '../../components/achievements/TitlePicker';
 import { useTrophyShowcase } from '../../components/achievements/useTrophyShowcase';
 import { GamificationToggle } from '../../components/quiniela/GamificationToggle';
+import { CardsToggle } from '../../components/cards/CardsToggle';
 import './SettingsPage.css';
 
 const processImageToSquareBlob = (file: File, size = 512, quality = 0.88): Promise<Blob> => {
@@ -608,6 +609,7 @@ export const SettingsPage: React.FC = () => {
         </div>
 
         {activeQuiniela && <GamificationToggle quiniela={activeQuiniela} />}
+        {activeQuiniela && <CardsToggle quiniela={activeQuiniela} />}
 
         <div className="settings-card">
           {trophies.isLoading ? (

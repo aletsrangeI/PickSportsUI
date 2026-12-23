@@ -9,6 +9,7 @@ import { DashboardPage } from './pages/Dashboard/DashboardPage';
 import { FixturesPage } from './pages/Fixtures/FixturesPage';
 import { StandingsPage } from './pages/Standings/StandingsPage';
 import { AwardsPage } from './pages/Awards/AwardsPage';
+import { CardsPage } from './pages/Cards/CardsPage';
 import { WhatsAppPage } from './pages/WhatsApp/WhatsAppPage';
 import { BulletinPage } from './pages/Bulletin/BulletinPage';
 import { WrappedPage } from './pages/Wrapped/WrappedPage';
@@ -115,6 +116,7 @@ export const App: React.FC = () => {
           <Route index element={<DashboardPage />} />
           <Route path="standings" element={<StandingsPage />} />
           <Route path="awards" element={<AwardsPage />} />
+          <Route path="cards" element={<CardsPage />} />
           <Route path="bulletin" element={<BulletinPage />} />
           <Route
             path="liguilla"

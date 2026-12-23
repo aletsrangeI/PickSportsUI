@@ -1,0 +1,71 @@
+/* CardsToggle — SPEC-032 (glisse Switch, mismo patrón que GamificationToggle) */
+.cards-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-surface);
+}
+
+.cards-toggle__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cards-toggle__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.cards-toggle__title svg {
+  flex-shrink: 0;
+  color: var(--ink-gold);
+}
+
+.cards-toggle__desc {
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--ink-secondary);
+}
+
+.cards-toggle__error {
+  font-size: var(--text-xs);
+  color: var(--ink-loss);
+}
+
+/* Área táctil de 44px alrededor del interruptor */
+.cards-toggle__control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.cards-toggle__spinner {
+  color: var(--ink-muted);
+  animation: cards-toggle-spin 0.9s linear infinite;
+}
+
+@keyframes cards-toggle-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cards-toggle__spinner {
+    animation: none;
+  }
+}

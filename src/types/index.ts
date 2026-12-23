@@ -45,6 +45,8 @@ export interface Quiniela {
   isArchived: boolean;
   /** SPEC-013: interruptor de gamificación (trofeos, rachas). */
   gamificationEnabled?: boolean;
+  /** SPEC-032: sobres y álbum de cartas. */
+  cardsEnabled?: boolean;
 }
 
 // ─── SPEC-013 Gamificación: trofeos y rachas ───────────────────────────────
@@ -1352,4 +1354,73 @@ export interface NotificationInboxDto {
   items: NotificationInboxItemDto[];
   unreadCount: number;
   nextBeforeUtc?: string | null;
+}
+
+// ─── SPEC-032 Cartas coleccionables ───────────────────────────────────────
+export type CardRarityCode = 'COMMON' | 'FULL_ART' | 'SPECIAL_ILLUSTRATION' | 'MEGA' | 'GOLD';
+
+export interface CardHolderDto {
+  alias: string;
+  avatarUrl: string | null;
+  rarity: CardRarityCode;
+}
+
+export interface CardDto {
+  number: number;
+  baseNumber: number;
+  name: string;
+  rarity: CardRarityCode;
+  effectName: string;
+  effectText: string;
+  flavor: string;
+  shout: string | null;
+  /** Copias del usuario. */
+  copies: number;
+  hasImage: boolean;
+  imageCredit: string | null;
+  /** Solo en comunes: otros miembros con una versión más rara que la mejor del usuario. */
+  rarerHolders: CardHolderDto[];
+}
+
+export interface CardPackDto {
+  id: number;
+  weekId: number;
+  weekName: string;
+  openedAt: string | null;
+}
+
+export interface CardCollectorDto {
+  memberId: number;
+  alias: string;
+  avatarUrl: string | null;
+  baseOwned: number;
+  rareOwned: number;
+  isCurrentUser: boolean;
+}
+
+export interface CardAlbumDto {
+  isEligible: boolean;
+  cardsEnabled: boolean;
+  canManage: boolean;
+  setCode: string;
+  setName: string;
+  baseTotal: number;
+  baseOwned: number;
+  rareTotal: number;
+  rareOwned: number;
+  packs: CardPackDto[];
+  cards: CardDto[];
+  collectors: CardCollectorDto[];
+}
+
+export interface OpenedCardDto {
+  slot: number;
+  isNew: boolean;
+  card: CardDto;
+}
+
+export interface OpenedPackDto {
+  packId: number;
+  weekName: string;
+  cards: OpenedCardDto[];
 }

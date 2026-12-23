@@ -1,0 +1,162 @@
+/* Miniatura de la rejilla. Usa los tokens de tema claro y oscuro (SPEC-034).
+   La tipografía Barlow Condensed se carga en CollectibleCard.css. */
+
+.card-thumb {
+  --card-thumb-accent: var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-1);
+  box-sizing: border-box;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration-press) var(--ease-enter), box-shadow var(--duration-fast) var(--ease-enter);
+}
+
+.card-thumb:active {
+  transform: scale(0.97);
+}
+
+.card-thumb:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Colores por rareza */
+.card-thumb--full-art { --card-thumb-accent: var(--ink-turf); }
+.card-thumb--special { --card-thumb-accent: var(--ink-info); }
+.card-thumb--mega { --card-thumb-accent: var(--ink-live); }
+.card-thumb--gold { --card-thumb-accent: var(--ink-gold); }
+
+/* Rara: borde de color y brillo fijo (sin animación) */
+.card-thumb--rare {
+  border: 2px solid var(--card-thumb-accent);
+  box-shadow: 0 0 12px -4px var(--card-thumb-accent);
+}
+
+/* Marco 63:88 */
+.card-thumb__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--bg-surface-inset);
+}
+
+.card-thumb__img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-thumb__placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.75rem;
+  font-style: italic;
+  font-weight: 900;
+  color: var(--ink-secondary);
+  background: repeating-linear-gradient(45deg, var(--bg-surface) 0 8px, var(--bg-surface-elevated) 8px 16px);
+}
+
+/* Número sobre un fondo oscuro semitransparente: legible en ambos temas */
+.card-thumb__number {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--bg-scrim);
+  color: #f4f4f6;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Insignia con el alias del mejor de los demás */
+.card-thumb__holder {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  left: 4px;
+  overflow: hidden;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--bg-scrim);
+  color: #f4f4f6;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.card-thumb__holder-more {
+  color: var(--ink-gold);
+}
+
+/* Sin conseguir: gris, sin foto, número y nombre legibles */
+.card-thumb--missing {
+  border-style: dashed;
+  color: var(--ink-secondary);
+}
+
+.card-thumb--missing .card-thumb__frame {
+  background: repeating-linear-gradient(45deg, var(--bg-surface-elevated) 0 10px, var(--bg-surface-inset) 10px 20px);
+}
+
+.card-thumb__name {
+  display: -webkit-box;
+  min-height: 2.3em;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.15;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.card-thumb--missing .card-thumb__name {
+  color: var(--ink-secondary);
+}
+
+.card-thumb__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  font-size: 0.8125rem;
+  color: var(--ink-secondary);
+}
+
+.card-thumb__symbol {
+  color: var(--card-thumb-accent);
+}
+
+.card-thumb__copies {
+  font-weight: 900;
+  color: var(--ink-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-thumb,
+  .card-thumb:active {
+    transition: none;
+    transform: none;
+  }
+}

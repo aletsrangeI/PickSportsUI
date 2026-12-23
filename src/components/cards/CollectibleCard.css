@@ -1,0 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800;1,900&display=swap');
+
+/* Carta grande con foil. Los selectores van con `.holo-card.collectible-card`
+   para ganar a holo.css sin depender del orden de carga.
+   Arreglo del parpadeo en celular (v1.css del demo): el toque se mide en la
+   caja fija y las capas del brillo quedan en un solo plano. */
+
+.holo-card.collectible-card {
+  width: 100%;
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  will-change: auto;
+}
+
+.holo-card.collectible-card .card__translater,
+.holo-card.collectible-card .card__rotator,
+.holo-card.collectible-card .card__rotator * {
+  pointer-events: none;
+  touch-action: none;
+}
+
+.holo-card.collectible-card .card__front {
+  transform-style: flat;
+  isolation: isolate;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.holo-card.collectible-card .card__front *,
+.holo-card.collectible-card .card__front *::before,
+.holo-card.collectible-card .card__front *::after {
+  transform: none;
+  transform-style: flat;
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  outline: 0;
+}
+
+.holo-card.collectible-card canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo-card.collectible-card,
+  .holo-card.collectible-card * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,5 +1,6 @@
 import { createApi, fetchBaseQuery, type BaseQueryFn, type FetchArgs, type FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
 import { logout, setCredentials } from '../store/authSlice';
+import type { CardAlbumDto, OpenedPackDto } from '../types';
 import { Mutex } from 'async-mutex';
 import type { RootState } from '../store';
 import type {
@@ -214,7 +215,7 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
 export const api = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithReauth,
-  tagTypes: ['Quinielas', 'QuinielaDetail', 'Auth', 'Seasons', 'Weeks', 'Matches', 'EspnHealth', 'Leagues', 'Picks', 'Standings', 'Awards', 'Bulletin', 'CustomEvents', 'Liguilla', 'Challenges', 'Wrapped', 'Achievements', 'Duels', 'Champions', 'NotificationPreferences', 'NotificationInbox', 'ProviderStatus'],
+  tagTypes: ['Quinielas', 'QuinielaDetail', 'Auth', 'Seasons', 'Weeks', 'Matches', 'EspnHealth', 'Leagues', 'Picks', 'Standings', 'Awards', 'Bulletin', 'CustomEvents', 'Liguilla', 'Challenges', 'Wrapped', 'Achievements', 'Duels', 'Champions', 'NotificationPreferences', 'NotificationInbox', 'ProviderStatus', 'Cards'],
   endpoints: (builder) => ({
     // ─── Leagues ─────────────────────────────────────────────────────────────
     getLeagues: builder.query<ApiResponse<League[]>, void>({
@@ -1044,6 +1045,34 @@ export const api = createApi({
       }),
       invalidatesTags: ['Champions'],
     }),
+
+    // ─── SPEC-032 Cartas coleccionables ──────────────────────────────────────
+    getCardAlbum: builder.query<ApiResponse<CardAlbumDto>, number>({
+      query: (quinielaId) => `/quinielas/${quinielaId}/cards`,
+      providesTags: (_result, _error, quinielaId) => [{ type: 'Cards', id: quinielaId }],
+    }),
+    // No invalida 'Cards': el álbum se refresca al cerrar la apertura, para no revelar la sorpresa.
+    openCardPack: builder.mutation<
+      ApiResponse<OpenedPackDto>,
+      { quinielaId: number; packId: number }
+    >({
+      query: ({ quinielaId, packId }) => ({
+        url: `/quinielas/${quinielaId}/cards/packs/${packId}/open`,
+        method: 'POST',
+      }),
+    }),
+    setCardsEnabled: builder.mutation<ApiResponse<boolean>, { quinielaId: number; enabled: boolean }>({
+      query: ({ quinielaId, enabled }) => ({
+        url: `/quinielas/${quinielaId}/cards/settings`,
+        method: 'PUT',
+        body: { enabled },
+      }),
+      invalidatesTags: (_result, _error, { quinielaId }) => [
+        'Quinielas',
+        { type: 'QuinielaDetail', id: quinielaId },
+        { type: 'Cards', id: quinielaId },
+      ],
+    }),
   }),
 });
 
@@ -1169,6 +1198,10 @@ export const {
   // SPEC-024 Salón de Campeones
   useGetChampionsHallQuery,
   useUpdateQuinielaCupMutation,
+  // SPEC-032 Cartas coleccionables
+  useGetCardAlbumQuery,
+  useOpenCardPackMutation,
+  useSetCardsEnabledMutation,
 } = api;
 
 

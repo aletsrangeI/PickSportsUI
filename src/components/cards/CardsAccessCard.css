@@ -1,0 +1,87 @@
+/* CardsAccessCard — SPEC-032. Mismo lenguaje que ChampionsAccessCard (banner arena). */
+.cards-access {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  overflow: hidden;
+  padding: var(--space-4);
+  background-color: var(--accent-turf);
+  border: 1px solid var(--accent-turf);
+  border-radius: var(--radius-card);
+  color: var(--ink-on-accent);
+  text-decoration: none;
+  transition: transform var(--duration-fast) var(--ease-enter);
+}
+
+.cards-access:hover {
+  color: var(--ink-on-accent);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.cards-access__content {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  color: var(--ink-on-accent);
+}
+
+.cards-access__title {
+  color: var(--ink-on-accent);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.cards-access__text {
+  color: var(--ink-on-accent);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+/* Sobres pendientes: destacados sobre el fondo verde con una etiqueta dorada */
+.cards-access__packs {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+  padding: 2px var(--space-2);
+  background-color: var(--arena-gold);
+  border-radius: var(--radius-control);
+  color: var(--ink-on-gold);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.cards-access__arrow {
+  position: relative;
+  flex-shrink: 0;
+  color: var(--ink-on-accent);
+  transition: transform var(--duration-fast) var(--ease-enter);
+}
+
+.cards-access:hover .cards-access__arrow {
+  transform: translateX(3px);
+}
+
+.cards-access .arena-banner__watermark {
+  color: var(--ink-on-accent);
+}
+
+@media (max-width: 480px) {
+  .cards-access {
+    padding: var(--space-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cards-access,
+  .cards-access:hover,
+  .cards-access__arrow,
+  .cards-access:hover .cards-access__arrow {
+    transform: none;
+  }
+}

@@ -34,6 +34,7 @@ import { PicksMatrix } from '../../components/picks/PicksMatrix';
 import { CustomEventsArena } from '../../components/events/CustomEventsArena';
 import { PendingChallengesBanner } from '../../components/challenges/PendingChallengesBanner';
 import { WrappedBanner } from '../Wrapped/WrappedBanner';
+import { CardsAccessCard } from '../../components/cards/CardsAccessCard';
 import './DashboardPage.css';
 
 interface OutletContextType {
@@ -298,6 +299,9 @@ export const DashboardPage: React.FC = () => {
         ) : (
           <div className="dashboard-split">
             <div className="dashboard-main">
+              {/* Acceso al álbum de cartas (SPEC-032); solo si la quiniela activa tiene cartas */}
+              <CardsAccessCard />
+
               {/* Franja plana de estado de la quiniela */}
               {totalMatchesCount > 0 && (
                 <div

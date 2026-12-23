@@ -12,6 +12,7 @@ import type { WeeklyAward } from '../../types';
 import { Trophy, Zap, Skull, Moon, HelpCircle, Flame, AlertCircle } from 'lucide-react';
 import { UserAvatar } from '../../components/common/UserAvatar';
 import { ChampionsAccessCard } from '../../components/champions/ChampionsAccessCard';
+import { CardsAccessCard } from '../../components/cards/CardsAccessCard';
 import { usePageTelemetry } from '../../components/layout/PageTelemetryContext';
 import { getMostRelevantWeekForAwards } from '../../utils/weekSelection';
 import { resolveQuinielaSeason } from '../../utils/quinielaSeason';
@@ -278,6 +279,9 @@ export const AwardsPage: React.FC = () => {
 
       {/* Acceso destacado al Salón de Campeones (SPEC-024) */}
       <ChampionsAccessCard />
+
+      {/* Acceso al álbum de cartas coleccionables (SPEC-032) */}
+      <CardsAccessCard />
 
       {/* Grid de Tarjetas de Galardones */}
       {loadingAwards ? (

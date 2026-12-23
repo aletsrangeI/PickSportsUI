@@ -1,0 +1,379 @@
+/* CardsPage — SPEC-032. Álbum en modo Arena (tokens SPEC-034, tema claro y oscuro). */
+
+.cards-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: var(--content-max-width);
+  padding-bottom: var(--space-12);
+}
+
+.cards-page__heading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.cards-page__state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  color: var(--ink-secondary);
+}
+
+.cards-page__state h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  color: var(--ink-primary);
+}
+
+.cards-page__state p {
+  margin: 0;
+  max-width: 48ch;
+  line-height: 1.5;
+}
+
+.cards-page__action {
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  background-color: var(--accent-turf);
+  border: 1px solid var(--accent-turf);
+  border-radius: var(--radius-control);
+  color: var(--ink-on-accent);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cards-page__action:hover {
+  background-color: var(--accent-turf-hover);
+}
+
+/* Progreso */
+.cards-page__progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.cards-page__progress-counts {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+.cards-page__progress-main {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.cards-page__progress-rare {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-gold);
+}
+
+.cards-page__bar {
+  height: 10px;
+  overflow: hidden;
+  background-color: var(--bg-surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+}
+
+.cards-page__bar-fill {
+  display: block;
+  height: 100%;
+  background-color: var(--accent-turf);
+  transition: width var(--duration-normal) var(--ease-enter);
+}
+
+.cards-page__how {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+/* Sobres por abrir */
+.cards-page__packs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.cards-page__pack-list,
+.cards-page__collector-list,
+.cards-page__holders-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards-page__pack {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--arena-gold-tint);
+  border: 1px solid var(--arena-gold);
+  border-radius: var(--radius-card);
+}
+
+.cards-page__pack-name {
+  min-width: 0;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+/* Filtros */
+.cards-page__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.cards-page__filter {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--ink-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cards-page__filter:hover {
+  background-color: var(--bg-surface-elevated);
+}
+
+.cards-page__filter--active,
+.cards-page__filter[aria-pressed='true'] {
+  background-color: var(--accent-turf);
+  border-color: var(--accent-turf);
+  color: var(--ink-on-accent);
+}
+
+.cards-page__empty {
+  margin: 0;
+  padding: var(--space-6) 0;
+  text-align: center;
+  color: var(--ink-secondary);
+}
+
+/* Rejilla: 3 columnas en 390 px, más en escritorio */
+.cards-page__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards-page__grid-item {
+  min-width: 0;
+}
+
+.cards-page__rares {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .cards-page__grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+@media (min-width: 1100px) {
+  .cards-page__grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* Coleccionistas */
+.cards-page__collectors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.cards-page__collector {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.cards-page__collector-alias {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.cards-page__collector-you {
+  font-weight: 400;
+  color: var(--ink-secondary);
+}
+
+.cards-page__collector-counts {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+}
+
+/* Crédito de los efectos */
+.cards-page__credit {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.cards-page__credit p {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.cards-page__credit a {
+  color: var(--ink-info);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Detalle dentro del modal */
+.cards-page__detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.cards-page__detail-art {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-2) 0;
+}
+
+.cards-page__detail-card {
+  width: min(320px, 80vw);
+}
+
+.cards-page__detail-rarity {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-gold);
+}
+
+.cards-page__detail-effect {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-primary);
+}
+
+.cards-page__detail-effect strong {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+}
+
+.cards-page__detail-copies,
+.cards-page__detail-credit {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.cards-page__detail-credit {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.cards-page__holders {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cards-page__holders-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.cards-page__holder {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-size: var(--text-sm);
+  color: var(--ink-primary);
+}
+
+.cards-page__holder-alias {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cards-page__holder-rarity {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  color: var(--ink-gold);
+}
+
+.cards-page__notice {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--arena-gold-tint);
+  border-left: 3px solid var(--arena-gold);
+  font-size: var(--text-sm);
+  color: var(--ink-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cards-page__bar-fill {
+    transition: none;
+  }
+}
