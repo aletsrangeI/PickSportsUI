@@ -113,6 +113,14 @@
 
 /* Insignia de Boletín no leído (sin brillo de color) */
 .desktop-sidebar .lg-sidebar-menu-badge {
+  top: 50%;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 5px;
+  box-sizing: border-box;
+  border-radius: var(--radius-pill);
+  transform: translateY(-50%);
   font-family: var(--font-mono);
   font-weight: 700;
   color: var(--ink-on-accent);

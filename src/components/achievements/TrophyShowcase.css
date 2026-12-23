@@ -159,7 +159,8 @@
 
 .trophy-showcase__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  /* Según el ancho del contenedor, no de la ventana: 224px es lo que ocupan 4 medallas en una fila. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 224px), 1fr));
   gap: var(--space-3);
   margin: 0;
   padding: 0;
@@ -307,17 +308,6 @@
   }
 }
 
-@media (min-width: 640px) {
-  .trophy-showcase__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .trophy-showcase__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .trophy-showcase,

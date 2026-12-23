@@ -534,6 +534,8 @@ export const api = createApi({
         { type: 'QuinielaDetail', id: quinielaId },
         // El boletín de la quiniela se calcula con los puntajes recién guardados.
         { type: 'Bulletin', id: quinielaId },
+        // Calificar otorga trofeos y mueve el progreso.
+        { type: 'Achievements', id: 'SHOWCASE' },
       ],
     }),
 
@@ -972,6 +974,8 @@ export const api = createApi({
         'Quinielas',
         { type: 'QuinielaDetail', id: quinielaId },
         'Standings',
+        // Activar la gamificación define la temporada y el progreso de la vitrina.
+        { type: 'Achievements', id: 'SHOWCASE' },
       ],
     }),
     // ─── SPEC-013 Etapa 2: Duelos y Salón de la Fama ──────────────────────────
