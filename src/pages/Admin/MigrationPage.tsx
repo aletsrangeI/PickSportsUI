@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   UploadCloud,
@@ -22,7 +22,16 @@ import type {
   MigrationResultData,
 } from '../../types';
 
+/** Solo el administrador del sistema puede migrar quinielas (guardia de rol, como ProvidersAdminPage). */
 export const MigrationPage: React.FC = () => {
+  const user = useSelector((state: RootState) => state.auth.user);
+  if (user?.role?.toUpperCase() !== 'ADMIN') {
+    return <Navigate to="/settings" replace />;
+  }
+  return <MigrationContent />;
+};
+
+const MigrationContent: React.FC = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { user } = useSelector((state: RootState) => state.auth);

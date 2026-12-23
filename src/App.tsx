@@ -134,14 +134,8 @@ export const App: React.FC = () => {
           />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="fixtures" element={<FixturesPage />} />
-          <Route
-            path="admin/migracion"
-            element={
-              <OwnerOrAdminRoute>
-                <MigrationPage />
-              </OwnerOrAdminRoute>
-            }
-          />
+          {/* SPEC-035: la propia página redirige a /settings si el usuario no es ADMIN */}
+          <Route path="admin/migracion" element={<MigrationPage />} />
           {/* SPEC-033: la propia página redirige a /settings si el usuario no es ADMIN */}
           <Route path="admin/temporadas" element={<SeasonsAdminPage />} />
           {/* SPEC-035: la propia página redirige a /settings si el usuario no es ADMIN */}

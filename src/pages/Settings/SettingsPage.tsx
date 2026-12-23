@@ -459,20 +459,22 @@ export const SettingsPage: React.FC = () => {
           </div>
 
           <div className="settings-grid">
-            {/* Tarjeta de Migración XLSX */}
-            <Link to="/admin/migracion" className="settings-tool-card settings-tool-card--featured">
-              <FileSpreadsheet size={18} className="settings-tool-card__glyph" aria-hidden="true" />
-              <div className="settings-tool-card__content">
-                <div className="settings-tool-card__heading">
-                  <h4 className="settings-tool-card__title">Migración XLSX (SPEC-007)</h4>
-                  <span className="badge badge--success">Recomendado</span>
+            {/* Tarjeta de Migración XLSX (solo administrador del sistema) */}
+            {isAdmin && (
+              <Link to="/admin/migracion" className="settings-tool-card settings-tool-card--featured">
+                <FileSpreadsheet size={18} className="settings-tool-card__glyph" aria-hidden="true" />
+                <div className="settings-tool-card__content">
+                  <div className="settings-tool-card__heading">
+                    <h4 className="settings-tool-card__title">Migración XLSX (SPEC-007)</h4>
+                    <span className="badge badge--success">Recomendado</span>
+                  </div>
+                  <p className="settings-tool-card__desc">
+                    Sube el archivo Excel de la quiniela activa para importar los 9 participantes, 90 partidos, picks históricos y calcular la tabla de posiciones oficial.
+                  </p>
                 </div>
-                <p className="settings-tool-card__desc">
-                  Sube el archivo Excel de la quiniela activa para importar los 9 participantes, 90 partidos, picks históricos y calcular la tabla de posiciones oficial.
-                </p>
-              </div>
-              <ChevronRight size={20} className="settings-tool-card__arrow" aria-hidden="true" />
-            </Link>
+                <ChevronRight size={20} className="settings-tool-card__arrow" aria-hidden="true" />
+              </Link>
+            )}
 
             {/* SPEC-033: Temporadas (solo administrador del sistema) */}
             {isAdmin && (
@@ -549,7 +551,9 @@ export const SettingsPage: React.FC = () => {
                   <span className="badge badge--admin">Owner</span>
                 </div>
                 <p className="settings-tool-card__desc">
-                  Envía la notificación de bienvenida a los miembros de tu quiniela o ejecuta la comprobación de recordatorios de jornada.
+                  {isAdmin
+                    ? 'Envía la notificación de bienvenida a los miembros de tu quiniela o ejecuta la comprobación de recordatorios de jornada para todas las quinielas.'
+                    : 'Envía la notificación de bienvenida a los miembros de tu quiniela.'}
                 </p>
 
                 {pushActionSuccess && (
@@ -576,15 +580,17 @@ export const SettingsPage: React.FC = () => {
                     <span>{isSendingPush ? 'Enviando...' : 'Mandar Notificación a la Quiniela'}</span>
                   </button>
 
-                  <button
-                    type="button"
-                    className="btn btn--secondary btn--sm"
-                    onClick={handleTriggerRemindersCycle}
-                    disabled={isSendingPush || isTriggeringReminders}
-                  >
-                    {isTriggeringReminders ? <Loader2 size={14} className="spin" aria-hidden="true" /> : <RefreshCw size={14} aria-hidden="true" />}
-                    <span>{isTriggeringReminders ? 'Ejecutando...' : 'Detonar Recordatorios Ahora'}</span>
-                  </button>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--sm"
+                      onClick={handleTriggerRemindersCycle}
+                      disabled={isSendingPush || isTriggeringReminders}
+                    >
+                      {isTriggeringReminders ? <Loader2 size={14} className="spin" aria-hidden="true" /> : <RefreshCw size={14} aria-hidden="true" />}
+                      <span>{isTriggeringReminders ? 'Ejecutando...' : 'Detonar Recordatorios Ahora'}</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

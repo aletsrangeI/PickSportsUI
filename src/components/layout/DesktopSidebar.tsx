@@ -248,16 +248,18 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ onCreateClick, o
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   )}
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      isActive={isPathActive(pathname, '/admin/migracion')}
-                      tooltip="Migración"
-                      render={<Link to="/admin/migracion" />}
-                    >
-                      <FileSpreadsheet size={18} strokeWidth={1.75} />
-                      <span>Migración</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                  {isGlobalAdmin && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={isPathActive(pathname, '/admin/migracion')}
+                        tooltip="Migración"
+                        render={<Link to="/admin/migracion" />}
+                      >
+                        <FileSpreadsheet size={18} strokeWidth={1.75} />
+                        <span>Migración</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>

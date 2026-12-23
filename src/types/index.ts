@@ -348,7 +348,12 @@ export interface ProviderStatus {
 export interface SyncResult {
   isSuccess: boolean;
   weeksSynced: number;
+  /** Partidos nuevos insertados. */
   matchesUpserted: number;
+  /** Partidos existentes actualizados. */
+  matchesUpdated: number;
+  /** El proveedor respondió bien pero no devolvió ningún partido. */
+  providerReturnedEmpty: boolean;
   teamsUpserted: number;
   /** 'L1_CALENDAR' | 'L2_SCOREBOARD' | 'L3_CONFIG' | 'MANUAL' | 'ERROR' */
   fallbackLevel: string;
