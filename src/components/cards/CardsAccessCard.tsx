@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Layers } from 'lucide-react';
-import { useGetCardAlbumQuery } from '../../services/api';
+import { useGetCardAlbumQuery, useGetCardPlayQuery } from '../../services/api';
 import { useActiveQuiniela } from '../../hooks/useCardAlbum';
 import './CardsAccessCard.css';
 
@@ -11,6 +11,10 @@ export const CardsAccessCard: React.FC = () => {
   const enabled = quiniela?.cardsEnabled === true;
   const { data } = useGetCardAlbumQuery(quiniela?.id ?? 0, { skip: !enabled });
   const album = data?.data;
+  // Solo se consulta si la quiniela tiene cartas activadas.
+  const { data: playData } = useGetCardPlayQuery({ quinielaId: quiniela?.id ?? 0 }, { skip: !enabled });
+  const play = playData?.isSuccess ? playData.data : null;
+  const canPlayNow = play !== null && play.canPlay && play.myUse === null;
 
   if (!enabled || !album) return null;
 
@@ -26,6 +30,7 @@ export const CardsAccessCard: React.FC = () => {
             Tienes {unopened} {unopened === 1 ? 'sobre' : 'sobres'} por abrir
           </span>
         )}
+        {canPlayNow && <span className="cards-access__packs">Puedes jugar una carta</span>}
       </span>
       <ArrowRight size={18} className="cards-access__arrow" aria-hidden="true" />
       <Layers size={68} strokeWidth={1.5} className="arena-banner__watermark" aria-hidden="true" />

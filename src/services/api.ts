@@ -1,6 +1,6 @@
 import { createApi, fetchBaseQuery, type BaseQueryFn, type FetchArgs, type FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
 import { logout, setCredentials } from '../store/authSlice';
-import type { CardAlbumDto, OpenedPackDto } from '../types';
+import type { CardAlbumDto, CardPlayStateDto, CardUseDto, OpenedPackDto, UseCardRequest } from '../types';
 import { Mutex } from 'async-mutex';
 import type { RootState } from '../store';
 import type {
@@ -1073,6 +1073,34 @@ export const api = createApi({
         { type: 'Cards', id: quinielaId },
       ],
     }),
+
+    // ─── SPEC-032 entrega 2: usar cartas ──────────────────────────────────────
+    getCardPlay: builder.query<ApiResponse<CardPlayStateDto>, { quinielaId: number; weekId?: number }>({
+      query: ({ quinielaId, weekId }) => ({
+        url: `/quinielas/${quinielaId}/cards/play`,
+        params: weekId ? { weekId } : undefined,
+      }),
+      providesTags: (_result, _error, { quinielaId }) => [{ type: 'Cards', id: `PLAY-${quinielaId}` }],
+    }),
+    playCard: builder.mutation<ApiResponse<CardUseDto>, { quinielaId: number; body: UseCardRequest }>({
+      query: ({ quinielaId, body }) => ({
+        url: `/quinielas/${quinielaId}/cards/uses`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Cards', 'Standings'],
+    }),
+    chooseReservedPick: builder.mutation<
+      ApiResponse<CardUseDto>,
+      { quinielaId: number; useId: number; pickAbbr: string }
+    >({
+      query: ({ quinielaId, useId, pickAbbr }) => ({
+        url: `/quinielas/${quinielaId}/cards/uses/${useId}/pick`,
+        method: 'PUT',
+        body: { pickAbbr },
+      }),
+      invalidatesTags: ['Cards', 'Standings'],
+    }),
   }),
 });
 
@@ -1202,6 +1230,9 @@ export const {
   useGetCardAlbumQuery,
   useOpenCardPackMutation,
   useSetCardsEnabledMutation,
+  useGetCardPlayQuery,
+  usePlayCardMutation,
+  useChooseReservedPickMutation,
 } = api;
 
 

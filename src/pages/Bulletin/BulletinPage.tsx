@@ -95,7 +95,12 @@ const PodiumCard: React.FC<{ member: PodiumMember; isPandaScore?: boolean }> = (
       <UserAvatar src={member.avatarUrl} alt={member.alias} size="lg" />
       <h3 className="podium-item__alias">{member.alias}</h3>
       <p className="podium-item__stats mono tabular-nums">
-        {member.hits} aciertos · {member.accuracyPct}%
+        {member.hits} aciertos
+        {member.cardPoints !== 0 && (
+          <> · {member.cardPoints > 0 ? `+${member.cardPoints}` : member.cardPoints} de cartas</>
+        )}
+        {' · '}
+        {member.accuracyPct}%
       </p>
       {(member.upsetHits > 0 || (!isPandaScore && member.humillaciones > 0)) && (
         <p className="podium-item__extra">

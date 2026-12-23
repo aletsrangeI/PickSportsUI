@@ -21,6 +21,9 @@ interface StandingsTableProps {
 
 const columnHelper = createColumnHelper<MemberStanding>();
 
+/** SPEC-032: +1, -1 o 0 con signo explícito para los puntos de cartas. */
+const formatSignedPoints = (value: number): string => (value > 0 ? `+${value}` : `${value}`);
+
 export const StandingsTable: React.FC<StandingsTableProps> = ({
   data,
   isWeeklyView = true,
@@ -28,6 +31,8 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({
 }) => {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [expandedRowId, setExpandedRowId] = useState<string | null>(null);
+  /** SPEC-032: solo si alguna fila tiene puntos de cartas se muestra la columna Puntos. */
+  const hasCards = (data ?? []).some((row) => row.cardPoints !== 0);
 
   const columns = useMemo(
     () => [
@@ -122,12 +127,35 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({
           );
         },
       }),
+      ...(hasCards ? [
+        columnHelper.accessor('points', {
+          header: 'Puntos',
+          cell: (info) => {
+            const cardPoints = info.row.original.cardPoints;
+            return (
+              <div className="standings-table__points-cell">
+                <span className="standings-table__points standings-table__num">{info.getValue()}</span>
+                {cardPoints !== 0 && (
+                  <span
+                    className="standings-table__cards-badge"
+                    title="Puntos ganados o perdidos con cartas"
+                  >
+                    {formatSignedPoints(cardPoints)} cartas
+                  </span>
+                )}
+              </div>
+            );
+          },
+        }),
+      ] : []),
       columnHelper.accessor('hits', {
         header: 'Aciertos',
         cell: (info) => (
           <div className="standings-table__hits-cell">
             <span className="standings-table__hits standings-table__num">{info.getValue()}</span>
-            <span className="standings-table__pct-mobile standings-table__num">{info.row.original.accuracyPct}%</span>
+            {!hasCards && (
+              <span className="standings-table__pct-mobile standings-table__num">{info.row.original.accuracyPct}%</span>
+            )}
           </div>
         ),
       }),
@@ -222,7 +250,7 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({
         },
       }),
     ],
-    [isWeeklyView, isPandaScore]
+    [isWeeklyView, isPandaScore, hasCards]
   );
 
   const table = useReactTable({
@@ -246,7 +274,7 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({
 
   return (
     <div className="standings-table__wrapper">
-      <table className="standings-table">
+      <table className={hasCards ? 'standings-table standings-table--with-cards' : 'standings-table'}>
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>

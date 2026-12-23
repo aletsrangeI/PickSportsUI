@@ -1,0 +1,144 @@
+/* Carta usada en la jornada (SPEC-032 entrega 2). Tokens de tema claro y oscuro (SPEC-034). */
+
+.card-use-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  color: var(--ink-primary);
+}
+
+.card-use-item__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.card-use-item__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.card-use-item__alias {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.card-use-item__card {
+  overflow-wrap: anywhere;
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+}
+
+.card-use-item__points {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.card-use-item__points--up {
+  color: var(--ink-turf);
+}
+
+.card-use-item__points--down {
+  color: var(--ink-loss);
+}
+
+.card-use-item__matches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-use-item__match {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.card-use-item__teams {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.card-use-item__picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+}
+
+.card-use-item__picks strong {
+  color: var(--ink-primary);
+}
+
+.card-use-item__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.card-use-item__option {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--ink-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.card-use-item__option:hover:not(:disabled) {
+  background-color: var(--bg-surface-inset);
+}
+
+.card-use-item__option:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.card-use-item__option--active,
+.card-use-item__option[aria-pressed='true'] {
+  background-color: var(--accent-turf);
+  border-color: var(--accent-turf);
+  color: var(--ink-on-accent);
+}
+
+.card-use-item__option:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.card-use-item__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--arena-gold-tint);
+  border-left: 3px solid var(--arena-gold);
+  list-style: none;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-primary);
+}

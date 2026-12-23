@@ -219,6 +219,11 @@ export const StandingsPage: React.FC = () => {
   const [scoreWeek, { isLoading: scoringWeek }] = useScoreWeekMutation();
 
   const standingsData = standingsResponse?.data;
+  /** SPEC-032: con puntos de cartas, el desempate cambia y la tabla muestra Puntos. */
+  const hasCardPoints = [
+    ...(standingsData?.weeklyStandings ?? []),
+    ...(standingsData?.generalStandings ?? []),
+  ].some((row) => row.cardPoints !== 0);
   // En LoL no se muestran Humillado, Somnífero ni Empate Fallido (ni aunque haya ganadores)
   const awards = (awardsResponse?.data ?? []).filter(
     (a) => !(isPandaScore && FOOTBALL_ONLY_AWARD_TYPES.has(a.awardType))
@@ -753,8 +758,8 @@ export const StandingsPage: React.FC = () => {
               <Info size={18} className="standings-page__rules-icon" aria-hidden="true" />
               <div className="standings-page__rules-text">
                 <strong>Regla de Desempate Oficial:</strong>{isPandaScore
-                  ? ' 1° Más aciertos totales (Hits) → 2° Más sorpresas acertadas (Upsets ≤25%).'
-                  : ' 1° Más aciertos totales (Hits) → 2° Más sorpresas acertadas (Upsets ≤25%) → 3° Menos humillaciones (derrotas por 3+ goles).'}
+                  ? ` 1° ${hasCardPoints ? 'Más puntos (aciertos más cartas)' : 'Más aciertos totales (Hits)'} → 2° Más sorpresas acertadas (Upsets ≤25%).`
+                  : ` 1° ${hasCardPoints ? 'Más puntos (aciertos más cartas)' : 'Más aciertos totales (Hits)'} → 2° Más sorpresas acertadas (Upsets ≤25%) → 3° Menos humillaciones (derrotas por 3+ goles).`}
               </div>
             </div>
 

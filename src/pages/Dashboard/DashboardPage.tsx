@@ -35,6 +35,7 @@ import { CustomEventsArena } from '../../components/events/CustomEventsArena';
 import { PendingChallengesBanner } from '../../components/challenges/PendingChallengesBanner';
 import { WrappedBanner } from '../Wrapped/WrappedBanner';
 import { CardsAccessCard } from '../../components/cards/CardsAccessCard';
+import { WeekCardUses } from '../../components/cards/WeekCardUses';
 import './DashboardPage.css';
 
 interface OutletContextType {
@@ -542,6 +543,11 @@ export const DashboardPage: React.FC = () => {
                 currentUserMemberId={effectiveCurrentUserMemberId}
                 allowsDraw={allowsDraw}
               />
+            )}
+
+            {/* Cartas de la jornada de los rivales (SPEC-032 entrega 2); solo con cartas activadas */}
+            {quiniela.cardsEnabled && selectedWeekId != null && (
+              <WeekCardUses quinielaId={quiniela.id} weekId={selectedWeekId} />
             )}
           </div>
         )

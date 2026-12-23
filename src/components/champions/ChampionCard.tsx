@@ -55,6 +55,13 @@ export const ChampionCard: React.FC<ChampionCardProps> = ({
         {card.displayName && card.displayName !== card.alias && (
           <p className="champion-card__display-name">{card.displayName}</p>
         )}
+        {/* SPEC-032: en quiniela, los puntos incluyen cartas; se explica la diferencia con los aciertos. */}
+        {!isDuel && card.points !== card.totalHits && (
+          <p className="champion-card__cards">
+            {card.points - card.totalHits > 0 ? '+' : ''}
+            {card.points - card.totalHits} de cartas · {card.totalHits} aciertos
+          </p>
+        )}
 
         {isDuel && hasRecord ? (
           <dl className="toty-card__record">

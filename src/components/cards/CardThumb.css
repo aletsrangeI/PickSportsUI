@@ -153,6 +153,13 @@
   color: var(--ink-primary);
 }
 
+/* Copias que el usuario ya gastó en una jugada */
+.card-thumb__used {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card-thumb,
   .card-thumb:active {

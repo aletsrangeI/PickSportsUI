@@ -1,0 +1,351 @@
+/* Asistente para usar una carta (SPEC-032 entrega 2). Tokens de tema claro y oscuro (SPEC-034). */
+
+/* Contenedor: el contenido se desplaza y la barra de acciones queda fija al pie.
+   La barra compensa el padding de .glisse-modal__body y el del cuerpo de glisse para llegar a los bordes. */
+.play-card-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  color: var(--ink-primary);
+}
+
+.play-card-modal__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.play-card-modal__step {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--ink-secondary);
+  scroll-margin-top: var(--space-2);
+}
+
+.play-card-modal__step:focus {
+  outline: none;
+}
+
+.play-card-modal__bar {
+  /* Relleno propio del cuerpo de Sheet y Modal en glisse. */
+  --overlay-gap: 20px;
+  position: sticky;
+  bottom: calc(var(--overlay-gap) * -1);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-4) calc((var(--space-4) + var(--overlay-gap)) * -1) calc((var(--space-4) + var(--overlay-gap)) * -1);
+  padding: var(--space-3) calc(var(--space-4) + var(--overlay-gap)) max(var(--space-3), env(safe-area-inset-bottom));
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.play-card-modal__bar-effect {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.play-card-modal__effect-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.play-card-modal__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.play-card-modal__blocked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.play-card-modal__blocked-summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.play-card-modal__blocked-summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.play-card-modal__empty,
+.play-card-modal__hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.play-card-modal__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.play-card-modal__legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.play-card-modal__effects,
+.play-card-modal__matches,
+.play-card-modal__summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.play-card-modal__effect {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-3);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  color: var(--ink-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.play-card-modal__effect:hover:not(:disabled) {
+  background-color: var(--bg-surface-elevated);
+}
+
+.play-card-modal__effect:focus-visible,
+.play-card-modal__button:focus-visible,
+.play-card-modal__option:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.play-card-modal__effect--selected,
+.play-card-modal__effect[aria-pressed='true'] {
+  border-color: var(--accent-turf);
+  box-shadow: inset 0 0 0 1px var(--accent-turf);
+}
+
+.play-card-modal__effect--blocked,
+.play-card-modal__effect:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.play-card-modal__effect-name {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+.play-card-modal__effect-text {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.play-card-modal__effect-meta {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.play-card-modal__effect-reason {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-warning);
+}
+
+.play-card-modal__radio,
+.play-card-modal__match {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  font-size: var(--text-sm);
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.play-card-modal__radio input,
+.play-card-modal__match input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--accent-turf);
+}
+
+.play-card-modal__match--off {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.play-card-modal__match-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.play-card-modal__match-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.play-card-modal__match-teams {
+  font-weight: 600;
+}
+
+.play-card-modal__match-date {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.play-card-modal__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.play-card-modal__option {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--ink-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.play-card-modal__option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.play-card-modal__option--active,
+.play-card-modal__option[aria-pressed='true'] {
+  background-color: var(--accent-turf);
+  border-color: var(--accent-turf);
+  color: var(--ink-on-accent);
+}
+
+.play-card-modal__summary-title {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--ink-primary);
+}
+
+.play-card-modal__summary-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  font-size: var(--text-sm);
+}
+
+.play-card-modal__warning {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--arena-gold-tint);
+  border-left: 3px solid var(--arena-gold);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.play-card-modal__actions {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.play-card-modal__button {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.play-card-modal__button--primary {
+  flex: 1 1 auto;
+  background-color: var(--accent-turf);
+  border-color: var(--accent-turf);
+  color: var(--ink-on-accent);
+}
+
+.play-card-modal__button--primary:hover:not(:disabled) {
+  background-color: var(--accent-turf-hover);
+}
+
+.play-card-modal__button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.play-card-modal__error {
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--bg-surface-inset);
+  border-left: 3px solid var(--ink-loss);
+  font-size: var(--text-sm);
+  color: var(--ink-loss);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-card-modal__effect,
+  .play-card-modal__button {
+    transition: none;
+  }
+}

@@ -432,6 +432,10 @@ export interface MemberStanding {
   displayName?: string;
   avatarUrl?: string;
   hits: number;
+  /** SPEC-032: puntos ganados o perdidos con cartas (puede ser negativo). */
+  cardPoints: number;
+  /** Aciertos más puntos de cartas: lo que ordena la tabla. */
+  points: number;
   totalPicks: number;
   accuracyPct: number;
   upsetHits: number;
@@ -525,6 +529,8 @@ export interface PodiumMember {
   displayName?: string;
   avatarUrl?: string;
   hits: number;
+  /** SPEC-032: puntos de cartas del miembro en el podio (0 si no usó cartas). */
+  cardPoints: number;
   totalPicks: number;
   accuracyPct: number;
   upsetHits: number;
@@ -1370,12 +1376,15 @@ export interface CardDto {
   baseNumber: number;
   name: string;
   rarity: CardRarityCode;
+  effectKey: string;
   effectName: string;
   effectText: string;
   flavor: string;
   shout: string | null;
   /** Copias del usuario. */
   copies: number;
+  /** Copias del usuario que ya usó. */
+  usedCopies: number;
   hasImage: boolean;
   imageCredit: string | null;
   /** Solo en comunes: otros miembros con una versión más rara que la mejor del usuario. */
@@ -1423,4 +1432,89 @@ export interface OpenedPackDto {
   packId: number;
   weekName: string;
   cards: OpenedCardDto[];
+}
+
+export type CardPhase = 'BEFORE' | 'DURING' | 'CLOSED';
+export type CardPickMode = 'NONE' | 'OUTCOME' | 'TEAM';
+
+export interface CardPlayMatchDto {
+  matchId: number;
+  homeAbbr: string;
+  homeName: string;
+  awayAbbr: string;
+  awayName: string;
+  dateUtc: string;
+  myPick: string | null;
+  /** Todavía se puede elegir. */
+  isOpen: boolean;
+  /** Lo acepta «Refuerzo de invierno». */
+  isSunday: boolean;
+}
+
+export interface PlayableCardDto {
+  number: number;
+  name: string;
+  rarity: CardRarityCode;
+  availableCopies: number;
+}
+
+export interface PlayableEffectDto {
+  effectKey: string;
+  effectName: string;
+  effectText: string;
+  minMatches: number;
+  maxMatches: number;
+  pickMode: CardPickMode;
+  usesLeft: number;
+  canUse: boolean;
+  reason: string | null;
+  cards: PlayableCardDto[];
+}
+
+export interface CardUseItemDto {
+  matchId: number;
+  homeAbbr: string;
+  awayAbbr: string;
+  /** Pick guardado en la quiniela, que no cambia. */
+  originalPick: string | null;
+  /** Resultado elegido con la carta. */
+  cardPick: string | null;
+}
+
+export interface CardUseDto {
+  id: number;
+  memberId: number;
+  alias: string;
+  avatarUrl: string | null;
+  cardNumber: number;
+  cardName: string;
+  rarity: CardRarityCode;
+  effectKey: string;
+  effectName: string;
+  /** Null = la jornada no se ha calificado. */
+  points: number | null;
+  items: CardUseItemDto[];
+  info: string[];
+  canChoosePick: boolean;
+}
+
+export interface CardPlayStateDto {
+  weekId: number;
+  weekName: string;
+  phase: CardPhase;
+  gap: number | null;
+  minGap: number;
+  leaderAlias: string | null;
+  canPlay: boolean;
+  reason: string | null;
+  myUse: CardUseDto | null;
+  matches: CardPlayMatchDto[];
+  effects: PlayableEffectDto[];
+  otherUses: CardUseDto[];
+}
+
+export interface UseCardRequest {
+  weekId: number;
+  cardNumber: number;
+  items: { matchId: number; pickAbbr?: string | null }[];
 }

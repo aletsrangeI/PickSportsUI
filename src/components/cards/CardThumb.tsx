@@ -62,6 +62,9 @@ export const CardThumb: FC<{ card: CardDto; onSelect?: (card: CardDto) => void }
 
   const labelParts = [`${numberText} ${card.name}`, meta.label];
   labelParts.push(missing ? 'no conseguida' : `${card.copies} ${card.copies === 1 ? 'copia' : 'copias'}`);
+  if (card.usedCopies > 0) {
+    labelParts.push(`${card.usedCopies} ${card.usedCopies === 1 ? 'usada' : 'usadas'}`);
+  }
   if (firstHolder) {
     const more = extraHolders > 0 ? ` y ${extraHolders} más` : '';
     labelParts.push(`${firstHolder.alias} tiene ${RARITY_META[firstHolder.rarity].label}${more}`);
@@ -108,6 +111,7 @@ export const CardThumb: FC<{ card: CardDto; onSelect?: (card: CardDto) => void }
       <span className="card-thumb__meta" aria-hidden="true">
         <span className="card-thumb__symbol">{meta.symbol}</span>
         {card.copies > 1 && <span className="card-thumb__copies">×{card.copies}</span>}
+        {card.usedCopies > 0 && <span className="card-thumb__used">{card.usedCopies} usada{card.usedCopies === 1 ? '' : 's'}</span>}
       </span>
     </button>
   );

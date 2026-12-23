@@ -7,6 +7,7 @@ import { CardThumb } from '../../components/cards/CardThumb';
 import { CollectibleCard } from '../../components/cards/CollectibleCard';
 import { CardsToggle } from '../../components/cards/CardsToggle';
 import { PackOpening } from '../../components/cards/PackOpening';
+import { CardPlayPanel } from '../../components/cards/CardPlayPanel';
 import { RARITY_META } from '../../components/cards/rarity';
 import { useCardAlbum, type CardFilter } from '../../hooks/useCardAlbum';
 import type { CardDto, CardPackDto } from '../../types';
@@ -18,6 +19,9 @@ const FILTERS: { value: CardFilter; label: string }[] = [
   { value: 'duplicates', label: 'Repetidas' },
   { value: 'rare', label: 'Raras' },
 ];
+
+/** Efectos que todavía no se pueden usar (SPEC-032 entrega 2, §15). */
+const UNAVAILABLE_EFFECTS = ['cambio', 'medio'];
 
 interface CardDetailProps {
   card: CardDto;
@@ -48,6 +52,7 @@ const CardDetail: React.FC<CardDetailProps> = ({ card }) => {
         <>
           <p className="cards-page__detail-copies">
             {card.copies === 1 ? 'Tienes 1 copia.' : `Tienes ${card.copies} copias.`}
+            {card.usedCopies > 0 && (card.usedCopies === 1 ? ' 1 usada.' : ` ${card.usedCopies} usadas.`)}
           </p>
           {card.imageCredit && (
             <p className="cards-page__detail-credit">Foto: {card.imageCredit}</p>
@@ -74,8 +79,9 @@ const CardDetail: React.FC<CardDetailProps> = ({ card }) => {
         </section>
       )}
 
-      {owned && (
-        <p className="cards-page__notice">Los efectos se activarán más adelante en el torneo.</p>
+
+      {UNAVAILABLE_EFFECTS.includes(card.effectKey) && (
+        <p className="cards-page__notice">Próximamente.</p>
       )}
     </div>
   );
@@ -192,6 +198,8 @@ export const CardsPage: React.FC = () => {
           Llena a mano todos los partidos antes del primero de la jornada. Si se autollena alguno, esa jornada no da sobre.
         </p>
       </section>
+
+      <CardPlayPanel quinielaId={quinielaId} />
 
       {unopenedPacks.length > 0 && (
         <section className="cards-page__packs" aria-labelledby="cards-packs-title">

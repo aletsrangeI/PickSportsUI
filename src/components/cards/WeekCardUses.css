@@ -1,0 +1,35 @@
+/* Cartas de la jornada en la pestaña de rivales (SPEC-032 entrega 2). */
+
+.week-card-uses {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.week-card-uses__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.week-card-uses__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .week-card-uses__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.week-card-uses__item {
+  min-width: 0;
+}

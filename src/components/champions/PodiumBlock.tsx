@@ -72,7 +72,8 @@ export const PodiumBlock: React.FC<PodiumBlockProps> = ({ title, variant, entrie
               </span>
 
               <span className="podium-block__stats">
-                {variant === 'quiniela' ? (
+                {/* SPEC-032: en quiniela, los puntos solo aparecen si cambian los aciertos (cartas). */}
+                {variant === 'quiniela' && entry.points === entry.hits ? (
                   <span className="podium-block__points">{entry.hits} aciertos</span>
                 ) : (
                   <>

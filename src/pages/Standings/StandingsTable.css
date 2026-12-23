@@ -231,6 +231,38 @@
 }
 
 /* --------------------------------------------------------------------------
+   Puntos de cartas (SPEC-032): columna Puntos solo si hay puntos de cartas
+   -------------------------------------------------------------------------- */
+.standings-table__points-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.standings-table__points {
+  color: var(--ink-turf);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.standings-table__cards-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--arena-gold);
+  border-radius: var(--radius-pill);
+  background: var(--arena-gold-tint);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink-gold);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
    Gestas y rachas
    -------------------------------------------------------------------------- */
 .standings-table__badge {
@@ -472,6 +504,34 @@
 
   /* Etiquetas inyectadas para las métricas secundarias */
   .standings-table td:nth-child(n + 5)::before {
+    content: attr(data-label);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    font-weight: 700;
+    color: var(--ink-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* SPEC-032: con puntos de cartas, la col. 3 es Puntos (visibles sin desplegar)
+     y Aciertos (col. 4) pasa a la zona expandida, con su etiqueta. */
+  .standings-table--with-cards td:nth-child(3) .standings-table__points {
+    font-size: var(--text-xl);
+    line-height: 1;
+  }
+
+  .standings-table--with-cards tr.is-expanded td:nth-child(4) {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 10px 0 0;
+    margin-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .standings-table--with-cards td:nth-child(4)::before {
     content: attr(data-label);
     font-family: var(--font-mono);
     font-size: var(--text-micro);
