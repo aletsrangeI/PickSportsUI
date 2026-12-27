@@ -31,8 +31,8 @@
   }
 
   /* Liquid Glass: lo de atrás se distingue (casi sin desenfoque) y el tinte da el contraste.
-     Chromium además curva el contenido en el borde; Safari no permite esa curvatura en la web
-     y conserva el tinte, la saturación y el borde iluminado. */
+     Chrome de escritorio además curva el contenido en el borde; Safari no lo permite en la web
+     y en Android se apaga por rendimiento (ver main.tsx). */
   .bottom-nav .bottom-nav__tabs > .lg-tab-bar-glass {
     --lg-glass: var(--glass-nav-tint);
     --lg-blur: 1.5px;

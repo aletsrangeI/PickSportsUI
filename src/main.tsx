@@ -19,6 +19,12 @@ window.addEventListener('vite:preloadError', (event) => {
   }
 });
 
+// Android: la refracción de glisse (filtro SVG sobre el fondo en vivo) baja el scroll de 120 a 24 fps
+// en un Pixel 6 Pro. Sin ella el vidrio conserva desenfoque, tinte y borde, igual que en Safari.
+if (/Android/i.test(navigator.userAgent)) {
+  document.documentElement.dataset.glisseRefraction = 'off';
+}
+
 // Registro de Service Worker para PWA
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
