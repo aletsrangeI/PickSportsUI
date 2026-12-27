@@ -395,6 +395,7 @@ export const StandingsPage: React.FC = () => {
     return (
       <SegmentedControl
         size="md"
+        className="standings-page__main-tabs"
         aria-label="Secciones de posiciones, retos y premios"
         items={items}
         value={mainTab}
