@@ -521,6 +521,23 @@ select option {
   max-width: 100%;
 }
 
+/* Móvil: las pestañas se reparten todo el ancho disponible. Glisse usa --lg-tab-width para las
+   etiquetas y para el resaltado, así que se ajusta esa medida y no el ancho de la barra
+   (--lg-tabs, el número de pestañas, lo publica glisse). Cada contenedor con padding propio
+   declara su ancho en --segmented-room. */
+@media (max-width: 767px) {
+  /* Clase repetida: debe ganarle a .lg-segmented[data-size] de glisse, que se inyecta después */
+  .app-shell__inset .lg-segmented.lg-segmented {
+    --lg-control-size: 40px;
+    --lg-tab-width: max(
+      66px,
+      calc(var(--segmented-room, calc(100vw - 2 * var(--space-3))) / max(var(--lg-tabs), 2))
+    );
+    flex: none;
+    max-width: none;
+  }
+}
+
 .lg-menu-popover,
 .lg-menu-list,
 .lg-menu-surface.lg-glass,

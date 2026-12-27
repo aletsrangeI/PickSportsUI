@@ -38,20 +38,24 @@
   letter-spacing: 0.06em;
 }
 
-/* Glisse da a cada pestaña un ancho fijo (--lg-tab-width) y mueve el resaltado con él: si solo se
-   encoge la barra, las etiquetas se cortan y el resaltado queda corrido. En móvil se reparte el
-   ancho entre las pestañas (--lg-tabs lo publica glisse); si ni así caben, la barra se desliza. */
 @media (max-width: 767px) {
-  .standings-page__main-tabs {
-    --lg-tab-width: clamp(66px, calc((100vw - 2 * var(--space-3)) / var(--lg-tabs)), 84px);
-    flex: none;
-    max-width: none;
-    /* Con 4-5 pestañas aprovecha el padding lateral de la barra de contexto */
-    margin-inline: clamp(
-      calc(-1 * var(--space-3)),
-      calc((100vw - 4 * var(--space-3) - var(--lg-tabs) * var(--lg-tab-width)) / 2),
-      0px
-    );
+  .standings-page__controls {
+    --segmented-room: calc(100vw - 2 * var(--space-3) - 2 * var(--space-4) - 2px);
+  }
+
+  .standings-page__selector-group {
+    flex: 1 1 100%;
+  }
+
+  .standings-page__controls .lg-select[data-size] {
+    --lg-control-size: 40px;
+  }
+
+  /* Con 4-5 pestañas aprovecha el padding lateral de la barra de contexto; si ni así caben
+     (mínimo de 66px en global.css), la barra se desliza. */
+  .standings-page__main-tabs:has(.lg-tab:nth-of-type(4)) {
+    --segmented-room: calc(100vw - 2 * var(--space-3));
+    margin-inline: calc(-1 * var(--space-3));
   }
 
   .standings-page__main-tabs:has(.lg-tab:nth-of-type(5)) :is(.lg-tab, .lg-tab-copy) {

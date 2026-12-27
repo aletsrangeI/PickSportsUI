@@ -23,6 +23,25 @@
   flex-wrap: wrap;
 }
 
+/* Móvil: pestañas en un renglón; jornada y «Actualizar» comparten el siguiente */
+@media (max-width: 767px) {
+  .top-telemetry-bar__slot:has(> .dashboard-telemetry-controls),
+  .dashboard-telemetry-controls {
+    display: contents;
+  }
+
+  .dashboard-telemetry-controls .lg-select[data-size] {
+    --lg-control-size: 40px;
+    flex: 1;
+  }
+
+  .top-telemetry-bar__actions:has(.dashboard-telemetry-controls) .btn {
+    min-height: 40px;
+    padding-inline: var(--space-5);
+    border-radius: var(--radius-pill);
+  }
+}
+
 /* --------------------------------------------------------------------------
    Welcome / Sin Quinielas
    -------------------------------------------------------------------------- */
