@@ -80,6 +80,24 @@
     margin: var(--space-2) var(--space-3) 0;
   }
 
+  /* Borde de scroll: el contenido se desvanece antes de pasar bajo la píldora translúcida */
+  .header--mobile-pill::before {
+    --scroll-edge-gap: var(--space-2);
+    --scroll-edge-fade: var(--space-3);
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: calc(-1 * (var(--safe-top) + var(--space-2)));
+    bottom: calc(-1 * (var(--scroll-edge-gap) + var(--scroll-edge-fade)));
+    inset-inline: calc(-1 * var(--space-3));
+    background: linear-gradient(
+      to top,
+      transparent,
+      color-mix(in srgb, var(--bg-canvas) 94%, transparent) var(--scroll-edge-fade)
+    );
+    pointer-events: none;
+  }
+
   .header--guest {
     padding-inline: var(--space-3);
   }
