@@ -527,9 +527,9 @@ select option {
     --lg-tab-width: 104px;
   }
 
-  /* 5 pestañas: algo más angostas para que quepan junto al título en tablet sin encogerse */
+  /* 5 pestañas: algo más angostas para que la barra de contexto quepa en un renglón a 1280px */
   main .lg-segmented:has(.lg-tab:nth-of-type(5)) {
-    --lg-tab-width: 92px;
+    --lg-tab-width: 88px;
   }
 }
 
