@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0",
-  "buildTime": "2026-12-23T04:53:41.303Z",
-  "gitCommit": "c9aa1f1",
+  "version": "2.0.1",
+  "buildTime": "2026-12-27T18:15:51.420Z",
+  "gitCommit": "bc22455",
   "env": "production"
 }
