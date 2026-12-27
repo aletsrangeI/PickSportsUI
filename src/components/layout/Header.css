@@ -77,7 +77,8 @@
     top: calc(var(--safe-top) + var(--space-2));
     z-index: var(--z-topbar);
     display: block;
-    margin: var(--space-2) var(--space-3) 0;
+    /* Mismo desplazamiento que `top`: sin el hueco del iPhone aquí, la píldora tapa el título en reposo */
+    margin: calc(var(--safe-top) + var(--space-2)) var(--space-3) 0;
   }
 
   /* Borde de scroll: el contenido se desvanece antes de pasar bajo la píldora translúcida */
