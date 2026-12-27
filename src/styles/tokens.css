@@ -61,6 +61,9 @@
   --glass-field-active: rgba(255, 255, 255, 0.16);
   --glass-modal-tint: rgba(18, 18, 22, 0.44);
   --glass-menu-tint: rgba(18, 18, 22, 0.52);
+  --glass-nav-tint: rgba(44, 44, 48, 0.62);
+  --glass-nav-well: rgba(0, 0, 0, 0.5);
+  --glass-toast-tint: rgba(38, 38, 42, 0.82);
   --glass-border: rgba(255, 255, 255, 0.22);
 
   /* Glisse Native Token Overrides (overrides :where() cleanly without !important) */
@@ -252,6 +255,9 @@
   --glass-field-active: rgba(255, 255, 255, 0.42);
   --glass-modal-tint: rgba(255, 255, 255, 0.56);
   --glass-menu-tint: rgba(255, 255, 255, 0.62);
+  --glass-nav-tint: rgba(250, 250, 250, 0.66);
+  --glass-nav-well: rgba(17, 17, 20, 0.1);
+  --glass-toast-tint: rgba(255, 255, 255, 0.86);
   --glass-border: rgba(17, 17, 20, 0.16);
 
   /* Glisse Native Token Overrides (Light) */
@@ -306,5 +312,7 @@
     --glass-field-tint: var(--bg-surface);
     --glass-modal-tint: var(--bg-surface);
     --glass-menu-tint: var(--bg-surface);
+    --glass-nav-tint: var(--bg-surface);
+    --glass-toast-tint: var(--bg-surface);
   }
 }

@@ -6,7 +6,8 @@
   z-index: var(--z-toast);
   width: auto;
   max-width: min(440px, calc(100vw - var(--space-8)));
-  animation: update-banner-in var(--duration-normal) var(--ease-enter) forwards;
+  /* Sin `forwards`: retener la opacidad animada aísla la capa y anula el backdrop-filter del vidrio */
+  animation: update-banner-in var(--duration-normal) var(--ease-enter) backwards;
 }
 
 @keyframes update-banner-in {
@@ -27,6 +28,12 @@
   width: 100%;
   padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
   border-radius: var(--radius-pill);
+}
+
+/* Lleva texto sobre texto: más tinte y desenfoque que la barra inferior para que se lea */
+.update-banner .update-banner__pill.lg-glass {
+  --lg-blur: 10px;
+  background-color: var(--glass-toast-tint);
 }
 
 .update-banner__icon {

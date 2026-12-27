@@ -521,6 +521,18 @@ select option {
   max-width: 100%;
 }
 
+/* Tablet y escritorio: aire a los lados de las etiquetas largas (glisse trae 84px) */
+@media (min-width: 768px) {
+  main .lg-segmented {
+    --lg-tab-width: 104px;
+  }
+
+  /* 5 pestañas: algo más angostas para que quepan junto al título en tablet sin encogerse */
+  main .lg-segmented:has(.lg-tab:nth-of-type(5)) {
+    --lg-tab-width: 92px;
+  }
+}
+
 /* Móvil: las pestañas se reparten todo el ancho disponible. Glisse usa --lg-tab-width para las
    etiquetas y para el resaltado, así que se ajusta esa medida y no el ancho de la barra
    (--lg-tabs, el número de pestañas, lo publica glisse). Cada contenedor con padding propio

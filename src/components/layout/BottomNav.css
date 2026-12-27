@@ -24,7 +24,22 @@
     pointer-events: auto;
     /* Glisse calcula el indicador a partir de --lg-tab-width: 4 pestañas simétricas */
     --lg-tab-width: clamp(78px, calc((100vw - 32px) / 4), 116px);
-    --lg-tab-height: 50px;
+    --lg-tab-height: 52px;
+    --lg-tab-well: var(--glass-nav-well);
+    --lg-tab-selection: transparent;
+    --lg-tab-selected: var(--ink-turf);
+  }
+
+  /* Liquid Glass: lo de atrás se distingue (casi sin desenfoque) y el tinte da el contraste.
+     Chromium además curva el contenido en el borde; Safari no permite esa curvatura en la web
+     y conserva el tinte, la saturación y el borde iluminado. */
+  .bottom-nav .bottom-nav__tabs > .lg-tab-bar-glass {
+    --lg-glass: var(--glass-nav-tint);
+    --lg-blur: 1.5px;
+    --lg-saturate: 1.8;
+    --lg-gain: 1.1;
+    --lg-glass-bend: 3;
+    --lg-rim-shine: 0.5;
   }
 }
 
